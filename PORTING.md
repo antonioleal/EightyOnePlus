@@ -1096,9 +1096,6 @@ Windows).  Test: the picture is replaced and the manual's URL is there.
 
 macOS, still to try:
 
-- The display window: at start-up there are black bars left and right of
-  the picture, and View > Zoom 200 % / 300 % does not resize the window
-  to the picture (the bars stay).
 - Sound (SDL3 audio) and game controllers on a Mac with them; the gamepad
   tests pass with SDL's virtual gamepad.
 - `packages/macOS/make-dmg.sh` end to end, and the disk image on a Mac
