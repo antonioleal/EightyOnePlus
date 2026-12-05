@@ -4670,7 +4670,13 @@ void __fastcall THW::DefaultsButtonClick(TObject *Sender)
         HiResBoxChange(NULL);
         ColourBoxChange(NULL);
         SpeechBoxChange(NULL);
+#ifdef EO_LINUX_PORT
+        // JoystickBoxChange reads the interface from Sender: NULL crashed
+        // (the VCL catches the access violation on Windows).
+        JoystickBoxChange(JoystickBox);
+#else
         JoystickBoxChange(NULL);
+#endif
         RomCartridgeBoxChange(NULL);
         FDCBoxChange(NULL);
         IDEBoxChange(NULL);

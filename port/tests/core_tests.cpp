@@ -1207,6 +1207,20 @@ static void testUserFolders(const std::string& config)
         CHECK(found, "Help > examples menu lists the user's copy");
 }
 
+// Hardware > Defaults resets the dialog's controls (not applied until OK);
+// upstream passed NULL to JoystickBoxChange, which reads Sender: a crash.
+// Run last, as the controls are left at their defaults.
+static void testHardwareDefaults()
+{
+        printf("hardware-defaults\n");
+        HW->JoystickBox->ItemIndex = HW->SelectEntry(HW->JoystickBox, "Programmable");
+        HW->JoystickBoxChange(HW->JoystickBox);
+        CHECK(HW->JoystickUpBox->Text != "-", "programmable joystick: keys shown");
+        HW->DefaultsButtonClick(HW->DefaultsButton);
+        CHECK(HW->JoystickBox->ItemIndex == 0, "Defaults: no joystick interface");
+        CHECK(HW->JoystickUpBox->Text == "-", "... and its keys cleared, no crash");
+}
+
 // ZXpand SD card: the ZX81 asks for upper-case names (LOAD "GAME" opens
 // "GAME.P"); they find the card's files whatever their case, as on Windows.
 extern void SetRoot(const char* root);
@@ -1765,6 +1779,7 @@ int main()
         testLiveMemory();
         testMenuItems(config);
         testQuestions(host);
+        testHardwareDefaults();
 
         eo::Shutdown();
         SetHost(NULL);
