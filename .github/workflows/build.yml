@@ -1,7 +1,8 @@
 # Builds and tests EightyOne+ on every push:
 #   linux  Debian 13 and Arch Linux (containers on GitHub's Ubuntu runner,
-#          whose Ubuntu 24.04 has no SDL3): build, tests, the same screens
-#          as on the Mac, the program started under Xvfb, and each
+#          whose Ubuntu 24.04 has no SDL3), and Debian 13 on 64-bit ARM
+#          (as Raspberry Pi OS "trixie"): build, tests, the same screens as
+#          on the Mac, the program started under Xvfb, and each
 #          distribution's own package, built and installed.
 #   macos  GitHub's Apple Silicon Macs: build, tests natively (arm64), the
 #          same screens as on Intel, the app started, and the disk image.
@@ -14,15 +15,15 @@ on:
 
 env:
   # Screens drawn by eightyone-headless on an Intel Mac (x86_64) and on
-  # Linux (x86_64).  The emulation is deterministic, so every system must
-  # draw the same pixels.
+  # Linux (x86_64).  The emulation is deterministic, so every system,
+  # ARM included (Apple Silicon, arm64 Linux), must draw the same pixels.
   ZX81_SHA256: d872d21917a7ca123f8a0620f53e76b9cbb3944ccfd563b30fa69000356d1713
   SPEC48_SHA256: 67bd4fe824e1f63893d4945c84c1471d29387f79ca137e7a1951ce2030685530
 
 jobs:
   linux:
     name: ${{ matrix.distro }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     container: ${{ matrix.image }}
     strategy:
       fail-fast: false
@@ -30,8 +31,14 @@ jobs:
         include:
           - distro: debian-13
             image: debian:trixie
+            runner: ubuntu-latest
+          # 64-bit ARM, as Raspberry Pi OS "trixie" (a Pi 400, Pi 4, Pi 5).
+          - distro: debian-13-arm64
+            image: debian:trixie
+            runner: ubuntu-24.04-arm
           - distro: arch
             image: archlinux:latest
+            runner: ubuntu-latest
     steps:
       # Before the checkout, so that it uses git.
       - name: Build dependencies

@@ -70,6 +70,8 @@ sudo apt install build-essential cmake pkgconf python3 zlib1g-dev \
                  libwxgtk3.2-dev libgtk-3-dev libsdl3-dev
 ```
 
+**Raspberry Pi OS "trixie"** (64-bit, e.g. on a Pi 400): as Debian.
+
 **Linux Mint 22** (Ubuntu 24.04 base): as Debian, but there is no SDL3
 package. `packages/Mint/build-deb.sh` builds and installs one first
 (`libsdl3-0`, `libsdl3-dev`, from the SDL release kept in
@@ -155,8 +157,10 @@ Packages are the preferred way to install:
 
 - **Slackware:** `packages/Slackware/EightyOnePlus.SlackBuild` builds an
   `EightyOnePlus` package (see `packages/Slackware/README`).
-- **Debian:** `packages/Debian/build-deb.sh` builds an `eightyoneplus`
-  .deb (see `packages/Debian/README`).
+- **Debian** and **Raspberry Pi OS:** `packages/Debian/build-deb.sh`
+  builds an `eightyoneplus` .deb (see `packages/Debian/README`).
+  It also needs `sudo apt install devscripts equivs`, as does the Mint
+  script.
 - **Linux Mint:** `packages/Mint/build-deb.sh` builds an `eightyoneplus`
   .deb, and the SDL3 packages Mint 22 lacks (see `packages/Mint/README`).
 - **Arch Linux:** `packages/Arch/build-pkg.sh` builds and installs an

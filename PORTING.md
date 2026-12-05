@@ -34,7 +34,8 @@ menu item of the Windows version is available.
 | macOS app and disk image | `EightyOne.app` (universal), `packages/macOS/make-dmg.sh`; checked on an Intel iMac (macOS 14): ZX81 typing, menus, Hardware and debugger windows, Spectrum games; built and tested on Apple Silicon by GitHub Actions (`.github/workflows/build.yml`) |
 
 Continuous integration: `.github/workflows/build.yml` runs on every push
-(see the Actions tab on GitHub).  Linux: Debian 13 and Arch Linux
+(see the Actions tab on GitHub).  Linux: Debian 13 (x86-64 and 64-bit ARM,
+the latter standing for Raspberry Pi OS "trixie") and Arch Linux
 containers (GitHub's Ubuntu 24.04 has no SDL3) build with `./build.sh -t`,
 draw the ZX81 and Spectrum 48K test screens with `eightyone-headless` and
 compare them with the Mac's (same SHA-256), run the program for 15 seconds
@@ -1093,6 +1094,13 @@ keypad's picture has one (it toggles the keyboard map's size, as on
 Windows).  Test: the picture is replaced and the manual's URL is there.
 
 ## Next steps
+
+- **Raspberry Pi OS "trixie", 64-bit ARM** (Debian 13 for the Pi): I
+  cloned the tree on a Pi 400 and followed the Debian instructions; I
+  only had to install `devscripts` besides the listed packages (for
+  `packages/Debian/build-deb.sh`).  The CI builds, tests and packages it
+  on arm64 (the `debian-13-arm64` job).  Still to try on the Pi itself: speed, sound, game
+  controllers.
 
 macOS, still to try:
 
