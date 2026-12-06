@@ -1171,7 +1171,8 @@ Wayland), and the fixes:
   there: Raspberry Pi OS's own GTK build (3.24.49-3+rpt9) ignores fonts
   set through CSS, which is how wxWidgets sets them, even in a plain GTK
   program; Pango markup (`<b>`) still works.  Not worth a workaround for
-  two labels.
+  two labels.  Its buttons look a little greyed out, as in other GTK
+  programs there (I compared with Geany): that is the theme (PiXtrix).
 
 ## Next steps
 
