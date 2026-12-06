@@ -1107,10 +1107,16 @@ Windows).  Test: the picture is replaced and the manual's URL is there.
 
 macOS, still to try:
 
-- Sound (SDL3 audio) and game controllers on a Mac with them; the gamepad
-  tests pass with SDL's virtual gamepad.
-- `packages/macOS/make-dmg.sh` end to end, and the disk image on a Mac
-  that has never built the project (Gatekeeper, ad hoc signature).
+- Game controllers on a Mac with one; the gamepad tests pass with SDL's
+  virtual gamepad.  Sound works: on my Mac (macOS 14, Intel, in qemu) the
+  Spectrum beeps and Automania plays its music.
+- The disk image, installed from by someone on a Mac (or account) that has
+  never built the project.  `packages/macOS/make-dmg.sh` works end to end
+  on my Mac: EightyOnePlus-1.41.dmg (28 MB) holds the app (arm64 and
+  x86_64, macOS 11 or later, no library outside macOS's own, ad hoc
+  signature valid), a link to Applications and the licences; marked as
+  downloaded, Gatekeeper refuses it until allowed, as packages/macOS/README
+  explains.
 - The forms with Cocoa's small controls, form by form, as was done for GTK.
 
 Deferred (I said "forget it for now"):

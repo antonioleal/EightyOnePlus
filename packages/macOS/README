@@ -18,11 +18,21 @@ deps/ (tools/macos/build-deps.sh; about 15 minutes, done once).
 
 Install: open the disk image and drag EightyOne to Applications.
 
-Without an Apple Developer ID the app is signed "ad hoc", so the first
-launch is refused by Gatekeeper: right-click EightyOne in Applications and
-choose Open, or allow it in System Settings > Privacy & Security.  With a
-Developer ID the script signs and notarises it instead (see the comments at
-the top of make-dmg.sh).
+Without an Apple Developer ID the app is signed "ad hoc", so when the disk
+image was downloaded, the first launch is refused by Gatekeeper ("Apple
+could not verify..."):
+
+  - macOS 15 (Sequoia) or later: try to open it once, then System
+    Settings > Privacy & Security > "Open Anyway" (near the bottom), and
+    confirm.
+  - macOS 11 to 14: right-click EightyOne in Applications, choose Open,
+    and confirm (or Open Anyway in Privacy & Security, as above).
+  - Or, in Terminal, remove the download mark once:
+        xattr -dr com.apple.quarantine /Applications/EightyOne.app
+
+macOS asks only once.  With a Developer ID the script signs and notarises
+it instead (see the comments at the top of make-dmg.sh), and Gatekeeper
+lets it open at once.
 
 Each user's settings, writable copies of the examples, the non-volatile
 memory images and the ZXpand SD card are kept in

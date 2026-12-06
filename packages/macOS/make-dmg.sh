@@ -11,8 +11,9 @@
 # disk; wxWidgets and SDL3 are built into deps/ first if needed.
 #
 # Signing: by default the app is signed "ad hoc", which lets it run but
-# makes Gatekeeper ask on its first launch (right-click > Open, or System
-# Settings > Privacy & Security > Open Anyway).  With an Apple Developer ID:
+# makes Gatekeeper refuse its first launch when downloaded (System Settings
+# > Privacy & Security > Open Anyway; right-click > Open before macOS 15;
+# see README).  With an Apple Developer ID:
 #
 #   CODESIGN_IDENTITY="Developer ID Application: Name (TEAMID)" \
 #   NOTARY_PROFILE=<notarytool keychain profile> packages/macOS/make-dmg.sh
@@ -30,7 +31,7 @@ BUILD=$TOP/build-release
 while [ $# -gt 0 ]; do
         case "$1" in
         -o) shift; OUT=$(cd "${1:?-o needs a directory}" && pwd) ;;
-        -h|--help) sed -n '3,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *)  echo "Unknown option: $1" >&2; exit 2 ;;
         esac
         shift
