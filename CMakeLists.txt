@@ -32,6 +32,12 @@ if(EO_HAVE_NO_LIFETIME_DSE)
   add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fno-lifetime-dse>)
 endif()
 
+# A plain char is signed on Windows, which upstream was written for (and on
+# x86 and Apple's ARM), but unsigned on ARM Linux (Raspberry Pi): there the
+# -1 ("none") upstream keeps in its char settings became 255, e.g. an
+# unplugged game controller stayed mapped.  Windows' meaning everywhere.
+add_compile_options(-fsigned-char)
+
 find_package(ZLIB REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
