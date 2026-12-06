@@ -38,6 +38,15 @@ endif()
 # unplugged game controller stayed mapped.  Windows' meaning everywhere.
 add_compile_options(-fsigned-char)
 
+# Upstream's sources are Latin-1: the BASIC listers' keyword lists use '¦'
+# (0xA6) as a separator.  Clang warns about every such byte in a string
+# (over a thousand warnings, which Terminal shows as <A6>), though it keeps
+# the bytes as written, which is what the code compares against.  GCC
+# does not warn.
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    add_compile_options(-Wno-invalid-source-encoding)
+endif()
+
 find_package(ZLIB REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
