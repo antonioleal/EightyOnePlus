@@ -1544,6 +1544,24 @@ void FormView::AfterUserAction()
         if (OnModelChanged) OnModelChanged();
 }
 
+std::vector<TControl*> FormView::TabSheets() const
+{
+        std::vector<TControl*> sheets;
+        for (TComponent* comp : form_->Components)
+                if (TTabSheet* ts = As<TTabSheet>(comp))
+                        if (pages_.count(ts)) sheets.push_back(ts);
+        return sheets;
+}
+
+void FormView::ShowTabSheet(TControl* sheet)
+{
+        TPageControl* pc = As<TPageControl>(sheet->Parent);
+        if (!pc) return;
+        pc->ActivePage = static_cast<TTabSheet*>(sheet);
+        pc->Change();
+        Sync();
+}
+
 // Like Windows when a form appears: it gets its size (OnResize), then a
 // repaint on an erased background (OnPaint).
 void FormView::Shown()

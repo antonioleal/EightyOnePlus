@@ -15,6 +15,7 @@
 #include "formview.h"
 #include "menubar.h"
 #include "appicon.h"
+#include "gallery.h"
 
 #include <wx/menu.h>
 #include <wx/statusbr.h>
@@ -355,6 +356,12 @@ FormView* MainFrame::ViewFor(TForm* form)
         view->OnModelChanged = [this]() { OnModelChanged(false); };
         formViews_[form] = view;
         return view;
+}
+
+void MainFrame::RunFormGallery(const wxString& dir, std::function<void(int)> done)
+{
+        StartFormGallery(this, dir, [this](TForm* f) { return ViewFor(f); },
+                         [this, done](int failures) { done(failures); Close(); });
 }
 
 void MainFrame::ShowForm(TForm* form)

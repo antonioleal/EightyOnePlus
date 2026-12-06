@@ -1,6 +1,11 @@
 /* EightyOne+ - wxWidgets application.
  *
  *   eightyone [FILE...]     tapes, programs, listings or snapshots to load
+ *   eightyone --form-gallery DIR
+ *                           a picture of every form in DIR, with an
+ *                           index.html, then quit (gallery.h); its settings
+ *                           are the defaults, in DIR/EightyOne-gallery-settings
+ *                           (removed afterwards)
  *
  * Data (ROMs/ ...): $EIGHTYONE_DATADIR, else the directory chosen at build
  * time (EO_DATADIR; in the macOS app, its Resources folder).  Settings:
@@ -19,6 +24,7 @@
 #include <wx/image.h>
 #include <wx/imagpng.h>
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <string>
@@ -35,6 +41,7 @@ public:
         void OnInitCmdLine(wxCmdLineParser& parser) override;  // adds the file arguments
         bool OnCmdLineParsed(wxCmdLineParser& parser) override; // keeps them (absolute)
         int OnExit() override;                  // restarts the program if asked
+        int OnRun() override;                   // the gallery's failures: exit code 1
 #ifdef __WXOSX__
         // Files opened from the Finder or dropped on the Dock icon.
         void MacOpenFiles(const wxArrayString& names) override;
@@ -42,6 +49,9 @@ public:
 
 private:
         wxArrayString files_;                   // files to open once started
+        wxString gallery_;                      // --form-gallery DIR (absolute)
+        std::string configDir_;                 // the settings folder in use
+        bool galleryFailed_ = false;
         MainFrame* frame_ = nullptr;            // the main window, once started
 };
 
@@ -49,10 +59,18 @@ wxIMPLEMENT_APP(EightyOneApp);
 
 extern bool Restart;    // forms.cpp: Options > Configuration > Reset to Default Settings
 
+int EightyOneApp::OnRun()
+{
+        int code = wxApp::OnRun();
+        return galleryFailed_ && code == 0 ? 1 : code;
+}
+
 // Upstream starts itself again after resetting its settings.
 int EightyOneApp::OnExit()
 {
         int code = wxApp::OnExit();
+        if (!gallery_.empty())          // the gallery's own settings (made by OnInit)
+                wxFileName::Rmdir(wxString(configDir_), wxPATH_RMDIR_RECURSIVE);
         if (Restart)
         {
                 std::string self = eo::ProgramPath();
@@ -92,12 +110,17 @@ static std::string ConfigDir()
 void EightyOneApp::OnInitCmdLine(wxCmdLineParser& parser)
 {
         wxApp::OnInitCmdLine(parser);
+        parser.AddOption("", "form-gallery", "save a picture of every form in DIR (see index.html there), then quit",
+                         wxCMD_LINE_VAL_STRING);
         parser.AddParam("file to load (tape, program, BASIC listing or snapshot)",
                         wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL | wxCMD_LINE_PARAM_MULTIPLE);
 }
 
 bool EightyOneApp::OnCmdLineParsed(wxCmdLineParser& parser)
 {
+        wxString gallery;
+        if (parser.Found("form-gallery", &gallery))
+                gallery_ = wxFileName(gallery).GetAbsolutePath();
         for (size_t i = 0; i < parser.GetParamCount(); i++)
                 files_.Add(wxFileName(parser.GetParam(i)).GetAbsolutePath());
         return wxApp::OnCmdLineParsed(parser);
@@ -108,8 +131,18 @@ bool EightyOneApp::OnInit()
         if (!wxApp::OnInit()) return false;
         SetAppName("EightyOne");
         wxImage::AddHandler(new wxPNGHandler);  // the port's pictures (port/resources)
-        wxFileName::Mkdir(wxString(ConfigDir()), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
-        InstallCrashHandler(ConfigDir());       // <config>/crash.log
+        // The gallery: default settings, not the user's, in a folder of its
+        // own (removed at the end, so it must not be there already).
+        configDir_ = gallery_.empty() ? ConfigDir() : std::string((gallery_ + "/EightyOne-gallery-settings").utf8_str());
+        if (!gallery_.empty() && wxFileName::DirExists(wxString(configDir_)))
+        {
+                fprintf(stderr, "eightyone: %s exists (left by a gallery that did not finish?): remove it first\n",
+                        configDir_.c_str());
+                gallery_.clear();
+                return false;
+        }
+        wxFileName::Mkdir(wxString(configDir_), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
+        InstallCrashHandler(configDir_);        // <config>/crash.log
 
         std::string data = DataDir();
         if (!wxFileName::DirExists(wxString(data) + "/ROMs"))
@@ -120,7 +153,7 @@ bool EightyOneApp::OnInit()
                 return false;
         }
 
-        MainFrame* frame = new MainFrame(data, ConfigDir());
+        MainFrame* frame = new MainFrame(data, configDir_);
         if (!frame->Start())
         {
                 frame->Destroy();
@@ -131,6 +164,8 @@ bool EightyOneApp::OnInit()
 
         for (const wxString& f : files_) frame->OpenFile(f);
         files_.clear();
+        if (!gallery_.empty())
+                frame->RunFormGallery(gallery_, [this](int failures) { galleryFailed_ = failures > 0; });
         return true;
 }
 

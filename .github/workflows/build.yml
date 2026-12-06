@@ -88,6 +88,22 @@ jobs:
           crash="${XDG_CONFIG_HOME:-$HOME/.config}/EightyOne/crash.log"
           if [ -f "$crash" ]; then cat "$crash"; exit 1; fi
 
+      # A picture of every form (gallery/index.html in the artifact), to
+      # compare the forms on GTK and Cocoa.
+      - name: Form gallery
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: |
+          xvfb-run -a -s '-screen 0 1920x1080x24' build/eightyone --form-gallery "$PWD/gallery" ||
+            { cat gallery/EightyOne-gallery-settings/crash.log 2>/dev/null; exit 1; }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: always()
+        with:
+          name: gallery-${{ matrix.distro }}
+          path: gallery/
+          if-no-files-found: ignore
+
       - name: Package
         run: |
           mkdir -p packages-out
@@ -173,6 +189,20 @@ jobs:
           crash="$HOME/Library/Application Support/EightyOne/crash.log"
           if [ -f "$crash" ]; then cat "$crash"; exit 1; fi
           pkill -x EightyOne
+
+      # A picture of every form (gallery/index.html in the artifact), to
+      # compare the forms on Cocoa and GTK.
+      - name: Form gallery
+        run: |
+          build/EightyOne.app/Contents/MacOS/EightyOne --form-gallery "$PWD/gallery" ||
+            { cat gallery/EightyOne-gallery-settings/crash.log 2>/dev/null; exit 1; }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: always()
+        with:
+          name: gallery-${{ matrix.os }}
+          path: gallery/
+          if-no-files-found: ignore
 
       - name: Disk image
         if: matrix.os == 'macos-26'

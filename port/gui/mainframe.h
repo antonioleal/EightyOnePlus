@@ -6,6 +6,7 @@
 #include <wx/frame.h>
 #include <wx/timer.h>
 #include <chrono>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -34,6 +35,10 @@ public:
         // Load a tape, program, listing or snapshot (by extension; a .zip:
         // the program in it).  False (after a message) if it failed.
         bool OpenFile(const wxString& path);
+
+        // "--form-gallery DIR": a picture of every form in DIR (gallery.h),
+        // then the program quits; 'done' gets the number of failed pictures.
+        void RunFormGallery(const wxString& dir, std::function<void(int failures)> done);
 
         // IHost (see host.h)
         void ShowMessage(const char* title, const char* text, HostMessageKind kind) override;

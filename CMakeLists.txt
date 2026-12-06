@@ -360,17 +360,21 @@ if(EO_BUILD_GUI)
     ${PORT}/gui/menubar.cpp
     ${PORT}/gui/crashhandler.cpp
     ${PORT}/gui/appicon.cpp
-    ${PORT}/gui/gamepads.cpp)
+    ${PORT}/gui/gamepads.cpp
+    ${PORT}/gui/gallery.cpp)
   if(APPLE)
     # Objective-C++: Cocoa details wxWidgets leaves out.
     enable_language(OBJCXX)
-    target_sources(eightyone PRIVATE ${PORT}/gui/macchoice.mm)
+    target_sources(eightyone PRIVATE ${PORT}/gui/macchoice.mm ${PORT}/gui/capture_mac.mm)
+  else()
+    target_sources(eightyone PRIVATE ${PORT}/gui/capture.cpp)
   endif()
   # Function names in crash reports (crashhandler.cpp).
   set_target_properties(eightyone PROPERTIES ENABLE_EXPORTS ON)
-  # The form view works directly on the headless VCL controls: it alone sees
-  # the compatibility headers (included after the wx headers).
-  set_source_files_properties(${PORT}/gui/formview.cpp ${PORT}/gui/menubar.cpp PROPERTIES
+  # The form view (and the form gallery) work directly on the headless VCL
+  # controls: they alone see the compatibility headers (included after the
+  # wx headers).
+  set_source_files_properties(${PORT}/gui/formview.cpp ${PORT}/gui/menubar.cpp ${PORT}/gui/gallery.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${PORT}/facade;${PORT}/compat;${SRC}")
   # The GUI sees only the emulator API, not the Win32/VCL compatibility
   # headers (their macros and type names would clash with wx).

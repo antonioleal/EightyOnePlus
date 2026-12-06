@@ -59,6 +59,12 @@ public:
         // True if the form has visible controls to show.
         bool HasControls() const { return !widgets_.empty(); }
 
+        // The form gallery (gallery.cpp): the tab sheets of the form's page
+        // controls, in .dfm order, and making one the active page (as a
+        // click on its tab does).
+        std::vector<TControl*> TabSheets() const;
+        void ShowTabSheet(TControl* sheet);
+
 private:
         // Where a control's widget goes: the wx parent (the dialog, or a
         // notebook page) and the offset added to the control's Left/Top

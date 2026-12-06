@@ -39,10 +39,11 @@ the latter standing for Raspberry Pi OS "trixie") and Arch Linux
 containers (GitHub's Ubuntu 24.04 has no SDL3) build with `./build.sh -t`,
 draw the ZX81 and Spectrum 48K test screens with `eightyone-headless` and
 compare them with the Mac's (same SHA-256), run the program for 15 seconds
-under Xvfb (no crash log allowed), and build and install their own package
-(`eightyoneplus`, kept as a download with the screens).  macOS: the same on
-GitHub's Apple Silicon Macs (macOS 15 and 26), plus a check that the
-program is universal, and the disk image.
+under Xvfb (no crash log allowed), make the form gallery (below), and
+build and install their own package (`eightyoneplus`, kept as a download
+with the screens).  macOS: the same on GitHub's Apple Silicon Macs (macOS
+15 and 26), plus a check that the program is universal, and the disk
+image.
 
 Tests: `ctest` in the build directory runs `eo-core-tests` (one test per
 feature, 29: Z80 core, machines booting, tapes and listings,
@@ -1093,6 +1094,41 @@ its OnClick, with a hand cursor, as the VCL does; besides the "i", the 128
 keypad's picture has one (it toggles the keyboard map's size, as on
 Windows).  Test: the picture is replaced and the manual's URL is there.
 
+## The macOS disk image, end to end
+
+`packages/macOS/make-dmg.sh` works end to end on my Mac (macOS 14, Intel,
+in qemu): EightyOnePlus-1.41.dmg (28 MB) holds the app (arm64 and x86_64,
+macOS 11 or later, no library outside macOS's own, ad hoc signature
+valid), a link to Applications and the licences.  Marked as downloaded,
+Gatekeeper refuses it until allowed, as packages/macOS/README explains
+(since macOS 15 only Privacy & Security > Open Anyway lets it through, no
+longer right-click > Open).  I installed it from the disk image by
+dragging it to Applications, and it works.
+
+## The form gallery
+
+`eightyone --form-gallery DIR` (`port/gui/gallery.cpp`) makes a picture of
+every form: the main window first, then each form opened in turn as its
+menu would (the form's `Show()`, so upstream's OnShow runs), one picture
+per tab sheet if it has page controls (the hardware dialog gives 8), then
+hidden again without its OnClose (which may apply settings or report to
+the form that opened it: the profiler's entry dialog calls back the
+profiler).  DIR gets `<form>[-<tab sheet>].png` and `index.html`, which
+shows them all with their titles; 52 pictures in about 40 seconds.  The
+settings are the defaults, in `DIR/EightyOne-gallery-settings` (removed
+afterwards; the gallery refuses to start if it is there).  The exit code
+is 1 if a picture failed.  The gallery waits 2 seconds first, until the
+start-up splash screen has gone (its timer would close the gallery's).
+
+The program draws its own windows (`port/gui/capture.cpp`: GTK draws the
+window into a cairo image; `capture_mac.mm`: AppKit draws the content
+view into a bitmap, over the window's background colour, which its frame
+draws), so no screen-recording permission is needed (macOS refuses a
+program started over SSH a screen grab; Wayland too), other windows on
+top don't matter, and it works under Xvfb.  The CI runs it on every job
+(the `gallery-*` artifacts), so the forms can be compared on GTK and
+Cocoa after any layout change.
+
 ## Next steps
 
 - **Raspberry Pi OS "trixie", 64-bit ARM** (Debian 13 for the Pi): I
@@ -1110,14 +1146,9 @@ macOS, still to try:
 - Game controllers on a Mac with one; the gamepad tests pass with SDL's
   virtual gamepad.  Sound works: on my Mac (macOS 14, Intel, in qemu) the
   Spectrum beeps and Automania plays its music.
-- The disk image, installed from by someone on a Mac (or account) that has
-  never built the project.  `packages/macOS/make-dmg.sh` works end to end
-  on my Mac: EightyOnePlus-1.41.dmg (28 MB) holds the app (arm64 and
-  x86_64, macOS 11 or later, no library outside macOS's own, ad hoc
-  signature valid), a link to Applications and the licences; marked as
-  downloaded, Gatekeeper refuses it until allowed, as packages/macOS/README
-  explains.
-- The forms with Cocoa's small controls, form by form, as was done for GTK.
+- The forms with Cocoa's small controls, form by form, as was done for
+  GTK: the form gallery of a macOS job against a Linux one.  First
+  finding: the About box's longest line is cut off on the right.
 
 Deferred (I said "forget it for now"):
 
