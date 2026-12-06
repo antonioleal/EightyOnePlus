@@ -175,6 +175,8 @@ __fastcall TAbout::TAbout(TComponent* Owner)
 {
 #ifdef EO_LINUX_PORT
         InitialiseComponents(this);     // the VCL streams the .dfm here
+        // This port is the original program plus improvements of its own.
+        Label8->Caption = "EightyOne+";
 #endif
         int w=0;
 

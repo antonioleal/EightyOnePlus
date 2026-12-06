@@ -232,8 +232,10 @@ if set).  A debugger is run as `lldb` from `build/`.
 The project is **EightyOne+** (GitHub: `antonioleal/EightyOnePlus`).  The
 name shows in
 the window title ("EightyOne+ - ZX81"), the desktop entry, the macOS app's
-menu (`CFBundleName`), the About box ("© 2026 Antonio Leal (EightyOne+
-for Linux)", or "for macOS") and the disk image.  Where a `+` is not
+menu (`CFBundleName`), the About box (its title, "EightyOne+", set in
+`About_.cpp`: this port is the original program plus improvements of its
+own; and "© 2026 Antonio Leal (EightyOne+ for Linux)", or "for macOS")
+and the disk image.  Where a `+` is not
 allowed or awkward it is written `EightyOnePlus` / `eightyoneplus`
 (packages, bundle id, file names).  What upstream calls EightyOne keeps
 its name: the command `eightyone`,
@@ -390,7 +392,7 @@ opens the user's `ZXpand_SD_Card` folder; the ZXpand "i" opened a
 manual), `HW_.cpp`/`kb_.cpp`/`About_.cpp`/`Artifacts_.cpp`/`Speed_.cpp`/`zx97Config.cpp`/
 `tzx/tzxEdit*.cpp`/`Interface1.cpp`/`Plus3Drives.cpp`/`MakeHDF.cpp`/
 `zxprinter/zxprinter.cpp`/`memoryWindow.cpp`/`SoundOP.cpp`/`SplashScreen.cpp`/BasicLister forms (one guarded line creating the controls; `About_.cpp` also guards its Win32
-version-resource code), the Z80 core including `configuration.h` instead of a stray
+version-resource code and names the program EightyOne+), the Z80 core including `configuration.h` instead of a stray
 `config.h`, and fixes for compiler warnings that are real bugs:
 `BasicLister/IBasicLister.cpp` (a line's length read with two `++` in one
 expression: the byte order was up to the compiler), `Keypad/keypad.cpp`
