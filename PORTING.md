@@ -1156,10 +1156,18 @@ Wayland), and the fixes:
 - **GTK text boxes**: 4 pixels on each side instead of the theme's 8
   (Windows has 2-3): the HDF dialog's "512Mb" showed "512Mt".
 - The Pi 400 needed none of these (a larger font: forms 1.21 times as
-  large as here).
+  large as here).  The About box's two bold lines show in normal weight
+  there: Raspberry Pi OS's own GTK build (3.24.49-3+rpt9) ignores fonts
+  set through CSS, which is how wxWidgets sets them, even in a plain GTK
+  program; Pango markup (`<b>`) still works.  Not worth a workaround for
+  two labels.
 
 ## Next steps
 
+- **Windows 11, x86_64 and aarch64**: a build of EightyOne+ for both,
+  to be discussed (how it relates to upstream's own Windows build, the
+  toolchain, the CI jobs, packaging).  I have a Windows 11 x86_64 machine
+  for testing, but no Windows on ARM; perhaps later in QEMU.
 - **Raspberry Pi OS "trixie", 64-bit ARM** (Debian 13 for the Pi): I
   cloned the tree on a Pi 400 and followed the Debian instructions; I
   only had to install `devscripts` besides the listed packages (for
