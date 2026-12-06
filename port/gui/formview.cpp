@@ -127,6 +127,14 @@ static bool WrapsLabel(TControl* c)
         return label && label->WordWrap && label->Height > 19;
 }
 
+// A one-line label whose caption is right-justified or centred in it.
+static bool AlignsLabel(TControl* c)
+{
+        TLabel* label = As<TLabel>(c);
+        if (!label || WrapsLabel(c)) return false;
+        return label->Alignment == taRightJustify || (label->Alignment == taCenter && !label->AutoSize);
+}
+
 // A control's own font (style and size from the .dfm) on top of the
 // dialog's default one.
 void ApplyFont(wxWindow* w, TControl* c, double scale)
@@ -836,6 +844,22 @@ void FormView::Build()
         SetClientSize((int)(form_->ClientWidth * scale_), (int)(form_->ClientHeight * scale_) + top_);
 }
 
+// A right-justified label ends at its right edge, a centred one is centred
+// in its box (AlignsLabel), as in the VCL; a caption wider than the box
+// (this toolkit's font) grows to the left, or both ways.  (The hardware
+// information editor's labels end where their lines start.)
+void FormView::AlignLabel(TControl* c, wxStaticText* s)
+{
+        if (!AlignsLabel(c)) return;
+        TLabel* label = As<TLabel>(c);
+        wxPoint pos = Pos(c, Place(c));
+        int box = Size(c).x;
+        wxSize text = s->GetTextExtent(s->GetLabel());
+        int width = std::max(box, text.x + 1);
+        int x = pos.x + (label->Alignment == taRightJustify ? box - width : (box - width) / 2);
+        s->SetSize(x, pos.y, width, std::max(text.y, s->GetSize().y));
+}
+
 // Editable combos and tool bar buttons are made wider than the .dfm says
 // (this toolkit's controls need more room than the VCL's); one that now
 // reaches past the form's right edge widens the form by as much, as if it
@@ -908,9 +932,14 @@ wxWindow* FormView::Create(TControl* c, const Placement& p)
 
         if (As<TLabel>(c))
         {
-                wxStaticText* s = new wxStaticText(parent, wxID_ANY, W(c->Caption), pos);
+                long align = 0;         // (GTK takes it only here)
+                if (AlignsLabel(c))
+                        align = wxST_NO_AUTORESIZE |
+                                (As<TLabel>(c)->Alignment == taRightJustify ? wxALIGN_RIGHT : wxALIGN_CENTRE_HORIZONTAL);
+                wxStaticText* s = new wxStaticText(parent, wxID_ANY, W(c->Caption), pos, wxDefaultSize, align);
                 ApplyFont(s, c, scale_);
                 if (WrapsLabel(c)) s->Wrap(size.x);
+                AlignLabel(c, s);
                 if (c->OnClick)         // e.g. the web link in the About box
                 {
                         s->SetCursor(wxCursor(wxCURSOR_HAND));
@@ -1376,6 +1405,7 @@ void FormView::Sync()
                                 }
                         }
                         geometry_[c] = g;
+                        if (wxStaticText* s = wxDynamicCast(w, wxStaticText)) AlignLabel(c, s);
                 }
 
                 w->Show(EffectivelyVisible(c));
@@ -1414,6 +1444,7 @@ void FormView::Sync()
                         {
                                 s->SetLabel(W(c->Caption));
                                 if (WrapsLabel(c)) s->Wrap(Size(c).x);
+                                AlignLabel(c, s);
                         }
                         wxColour fg = Colour(c->Font->Color);
                         if (fg.IsOk() && c->Font->Color != clWindowText && s->GetForegroundColour() != fg)

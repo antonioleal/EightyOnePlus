@@ -710,11 +710,17 @@ typedef TControl TGraphicControl;
 /* -------------------------------------------------------- simple controls */
 
 // Static text (Caption).
+enum TAlignment { taLeftJustify, taRightJustify, taCenter };
 class TLabel : public TControl
 {
 public:
-        explicit TLabel(TComponent* o = NULL) : TControl(o), WordWrap(false) {}
+        explicit TLabel(TComponent* o = NULL) : TControl(o), WordWrap(false), Alignment(taLeftJustify), AutoSize(true) {}
         bool WordWrap;          // the caption wrapped to the label's width
+        // The caption's place in the label: a right-justified one ends at
+        // its right edge (also when AutoSize, which keeps that edge); a
+        // centred one is centred in it unless AutoSize (which keeps Left).
+        TAlignment Alignment;
+        bool AutoSize;
 };
 // A push button; a ModalResult other than mrNone closes a modal form with it.
 class TButton : public TControl { public: explicit TButton(TComponent* o = NULL) : TControl(o), ModalResult(mrNone) {} int ModalResult; };

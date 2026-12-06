@@ -1155,6 +1155,15 @@ Wayland), and the fixes:
 - **Radio buttons on the Mac**: see "Form controls" above (the hardware
   information editor showed one selection in the whole form, the full
   screen settings none).
+- **Right-justified and centred labels** (`AlignLabel`): `dfm2cpp.py`
+  dropped a label's `Alignment`, so every caption was left-aligned.  A
+  right-justified label now ends at its right edge (with `AutoSize` too:
+  the VCL keeps that edge), a centred one without `AutoSize` is centred
+  in its box; a caption wider than the box grows to the left (or both
+  ways).  The hardware information editor's labels ran into their
+  connecting lines; captions such as "Title:", "Sound:" and the
+  debugger's register names now sit next to their fields, as on Windows.
+  (GTK takes the alignment only when the label is created.)
 - **GTK text boxes**: 4 pixels on each side instead of the theme's 8
   (Windows has 2-3): the HDF dialog's "512Mb" showed "512Mt".
 - The Pi 400 needed none of these (a larger font: forms 1.21 times as
@@ -1186,8 +1195,7 @@ macOS, still to try:
   virtual gamepad.  Sound works: on my Mac (macOS 14, Intel, in qemu) the
   Spectrum beeps and Automania plays its music.
 - The forms with Cocoa's small controls: looked over in the form gallery
-  and fixed (see "The form gallery"); the hardware information editor's
-  labels still touch their connecting lines (on every system).
+  and fixed (see "The form gallery").
 
 Deferred (I said "forget it for now"):
 

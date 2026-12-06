@@ -14,6 +14,7 @@ class TListView;
 struct TPoint;
 class TStringGrid;
 class wxNotebook;
+class wxStaticText;
 class wxListCtrl;
 
 // Builds wx widgets for a form's controls at their .dfm positions (scaled
@@ -121,6 +122,8 @@ private:
         void AutoSizeForm();
         // Widens the form if a combo or tool bar button outgrew it (Build).
         void FitControls();
+        // Places a right-justified or centred label's text (Create, Sync).
+        void AlignLabel(TControl* c, wxStaticText* s);
 
         TForm* form_;
         double scale_;                  // .dfm pixels -> screen pixels (DfmScale)

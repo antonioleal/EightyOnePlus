@@ -53,7 +53,7 @@ CONTROL_PROPS = {"Left", "Top", "Width", "Height", "Enabled", "Visible",
                  "Caption", "Hint", "ShowHint", "TabOrder", "Anchors", "Tag"}
 PROPS = {
     "control": CONTROL_PROPS,
-    "label": CONTROL_PROPS | {"WordWrap"},
+    "label": CONTROL_PROPS | {"WordWrap", "AutoSize"},
     "button": CONTROL_PROPS | {"ModalResult"},
     "tabsheet": CONTROL_PROPS | {"TabVisible"},
     "pagecontrol": CONTROL_PROPS | {"ActivePage"},
@@ -656,6 +656,10 @@ def emit(root, members, handlers, cls, includes):
             if cat == "listbox" and items:
                 for it in items[1]:
                     w(f"        {p}->Items->Add({cvalue(it)});")
+            if cat == "label":
+                al = o.props.get("Alignment")
+                if al and al[0] == "ident" and al[1] in ("taRightJustify", "taCenter"):
+                    w(f"        {p}->Alignment = {al[1]};")
             if cat == "combobox":
                 style = o.props.get("Style")
                 if style and style[0] == "ident":
