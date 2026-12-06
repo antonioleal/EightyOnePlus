@@ -1099,8 +1099,11 @@ Windows).  Test: the picture is replaced and the manual's URL is there.
   cloned the tree on a Pi 400 and followed the Debian instructions; I
   only had to install `devscripts` besides the listed packages (for
   `packages/Debian/build-deb.sh`).  The CI builds, tests and packages it
-  on arm64 (the `debian-13-arm64` job).  Still to try on the Pi itself: speed, sound, game
-  controllers.
+  on arm64 (the `debian-13-arm64` job).  On the Pi 400, sound and the
+  keyboard work, and the emulation has room to spare: with no window,
+  125 frames a second for the ZX81 and 159-184 for the Spectrums (50 are
+  needed), on one of its four cores; the program at 50 frames a second
+  uses about half a core.  Still to try: game controllers.
 
 macOS, still to try:
 
