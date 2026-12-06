@@ -163,7 +163,7 @@ void CompactStyle(wxWindow* w)
                 installed = true;
                 GtkCssProvider* css = gtk_css_provider_new();
                 gtk_css_provider_load_from_data(css,
-                        "entry.eo-compact { min-height: 0; padding-top: 1px; padding-bottom: 1px; }\n"
+                        "entry.eo-compact { min-height: 0; padding: 1px 4px; }\n"
                         "combobox.eo-compact button, combobox.eo-compact entry "
                         "{ min-height: 0; padding-top: 1px; padding-bottom: 1px; }\n"
                         "button.eo-compact { min-height: 0; min-width: 0; padding: 2px 4px; }\n", -1, NULL);
@@ -484,10 +484,18 @@ private:
 
 double FormView::DfmScale(wxWindow* w)
 {
+        // MS Sans Serif 8pt: 13-pixel lines, 6 pixels an average character
+        // (Windows' dialog base units).  The larger of the two ratios, so
+        // the text fits both ways: GTK's fonts are relatively taller (the
+        // height decides), the Mac's relatively wider (the width does:
+        // scaled by height its text overran its labels and buttons).
         wxClientDC dc(w);
         dc.SetFont(w->GetFont());
-        int textHeight = dc.GetCharHeight();
-        return textHeight > 13 ? textHeight / 13.0 : 1.0;
+        double byHeight = dc.GetCharHeight() / 13.0;
+        wxCoord width = 0, height = 0;
+        dc.GetTextExtent("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", &width, &height);
+        double byWidth = width / 52.0 / 6.0;
+        return std::max(1.0, std::max(byHeight, byWidth));
 }
 
 FormView::FormView(wxWindow* parent, TForm* form)
@@ -640,8 +648,16 @@ void FormView::SyncSize()
                                                         : form_->Width - lastWidth_;
         int dh = form_->ClientHeight != lastClientHeight_ ? form_->ClientHeight - lastClientHeight_
                                                           : form_->Height - lastHeight_;
-        if (!dw && !dh) return;
-        form_->ClientWidth = std::max(lastClientWidth_ + dw, 1);
+        // Not narrower than its controls need (FitControls), even when the
+        // form's code sets its width (the BASIC lister: its listing's).
+        int width = std::max(std::max(lastClientWidth_ + dw, 1), minClientWidth_);
+        dw = width - lastClientWidth_;
+        if (!dw && !dh)
+        {
+                NoteSize();             // the form's sizes back to those shown
+                return;
+        }
+        form_->ClientWidth = width;
         form_->ClientHeight = std::max(lastClientHeight_ + dh, 1);
         form_->ApplyAnchors(dw, dh);
         SetClientSize((int)(form_->ClientWidth * scale_), (int)(form_->ClientHeight * scale_) + top_);
@@ -816,7 +832,41 @@ void FormView::Build()
                         BindMouseAndKeys(c, w);
                 }
         }
+        FitControls();
         SetClientSize((int)(form_->ClientWidth * scale_), (int)(form_->ClientHeight * scale_) + top_);
+}
+
+// Editable combos and tool bar buttons are made wider than the .dfm says
+// (this toolkit's controls need more room than the VCL's); one that now
+// reaches past the form's right edge widens the form by as much, as if it
+// had been designed so (anchored controls follow, tool bars widen), and
+// stays at least that wide (SyncSize).
+void FormView::FitControls()
+{
+        int right = 0;          // the furthest right edge, in pixels
+        for (auto& kv : widgets_)
+        {
+                TControl* c = kv.first;
+                wxWindow* w = kv.second;
+                if (!As<TComboBox>(c) && !As<TToolButton>(c)) continue;
+                if (!EffectivelyVisible(c)) continue;
+                // Its left edge in the dialog, through its parents (a tool
+                // bar's panel); not on a notebook page, which keeps its size.
+                int x = 0;
+                wxWindow* win = w;
+                while (win && win != this && !wxDynamicCast(win->GetParent(), wxNotebook))
+                {
+                        x += win->GetPosition().x;
+                        win = win->GetParent();
+                }
+                if (win == this) right = std::max(right, x + w->GetSize().x);
+        }
+        int margin = (int)(4 * scale_);
+        int need = (int)std::ceil((right + margin) / scale_) - form_->ClientWidth;
+        if (right <= 0 || need <= 0) return;
+        form_->ClientWidth += need;
+        form_->ApplyAnchors(need, 0);
+        minClientWidth_ = form_->ClientWidth;
 }
 
 wxWindow* FormView::Create(TControl* c, const Placement& p)
@@ -921,8 +971,16 @@ wxWindow* FormView::Create(TControl* c, const Placement& p)
         if (TRadioButton* rb = As<TRadioButton>(c))
         {
                 // Grouping is done by the model (same parent), so each wx
-                // button is on its own and only reflects the model.
-                wxRadioButton* w = new wxRadioButton(parent, wxID_ANY, W(c->Caption), pos, wxDefaultSize, wxRB_SINGLE);
+                // button is on its own and only reflects the model.  (wxOSX
+                // ignores wxRB_SINGLE: a button without wxRB_GROUP joins the
+                // previous one's group, so a group box's buttons turned each
+                // other off.  There each starts a group of its own.)
+#ifdef __WXOSX__
+                const long single = wxRB_GROUP;
+#else
+                const long single = wxRB_SINGLE;
+#endif
+                wxRadioButton* w = new wxRadioButton(parent, wxID_ANY, W(c->Caption), pos, wxDefaultSize, single);
                 w->Bind(wxEVT_RADIOBUTTON, [this, rb](wxCommandEvent&) {
                         if (syncing_) return;
                         rb->Checked = true;             // unchecks the others, fires OnClick
@@ -1006,13 +1064,20 @@ wxWindow* FormView::Create(TControl* c, const Placement& p)
                         return w;
                 }
                 wxComboBox* w = new wxComboBox(parent, wxID_ANY, "", pos, sz, 0, NULL, wxTE_PROCESS_ENTER);
-                // GTK's editable combo needs room for its entry and button:
-                // the widest item (or 4 characters) and the button.
+                // An editable combo needs room for its entry and button: the
+                // widest item (or 4 characters) and the button (GTK's is
+                // wider than Cocoa's).  The form grows if it no longer fits
+                // (FitControls).
+#ifdef __WXOSX__
+                const int button = 30;
+#else
+                const int button = 52;
+#endif
                 int text = 4 * GetCharWidth();
                 for (int i = 0; i < combo->Items->Count; i++)
                         text = std::max(text, GetTextExtent(W(combo->Items->Strings[i])).x);
                 text = std::max(text, GetTextExtent(W(combo->Text)).x);
-                w->SetSize(wxSize(std::max(sz.x, text + 52), -1));
+                w->SetSize(wxSize(std::max(sz.x, text + button), -1));
                 CompactStyle(w);
                 w->Bind(wxEVT_COMBOBOX, [this, combo, w](wxCommandEvent&) {
                         if (syncing_) return;

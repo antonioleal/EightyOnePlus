@@ -44,7 +44,8 @@ public:
         // with the form's result, or hide a modeless form.
         void FormHidden();
 
-        // Form units (.dfm pixels at 13-pixel text) to this toolkit's pixels.
+        // Form units (.dfm pixels for MS Sans Serif 8pt) to this toolkit's
+        // pixels: the text's height or average width, whichever is larger.
         static double DfmScale(wxWindow* w);
 
         // The form is being shown: let it draw on its canvas (OnPaint).
@@ -118,6 +119,8 @@ private:
         void OnKeyWindow(wxKeyEvent& event);
         void SyncPosition();
         void AutoSizeForm();
+        // Widens the form if a combo or tool bar button outgrew it (Build).
+        void FitControls();
 
         TForm* form_;
         double scale_;                  // .dfm pixels -> screen pixels (DfmScale)
@@ -137,6 +140,7 @@ private:
         void BuildMenuStrip();
         int MouseTop(const wxMouseEvent& e) const;      // top_ if 'e' is on the form itself
         int lastClientWidth_ = -1, lastClientHeight_ = -1;
+        int minClientWidth_ = 0;        // what its controls need (FitControls)
         void SyncSize();
         void NoteSize();                // records the sizes now applied (last*_)
         std::map<TControl*, wxSize> imageSizes_;        // TImage -> bitmap size shown

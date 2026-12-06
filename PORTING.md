@@ -127,7 +127,9 @@ case (`git ls-files | sort -f | uniq -di` lists none).
 - **Form controls** (`formview.cpp`, `CompactStyle`): Cocoa's small
   control variant (`wxWINDOW_VARIANT_SMALL`, the form's font kept) stands
   in for the GTK CSS that makes text boxes and buttons as compact as the
-  Windows ones.
+  Windows ones.  Radio buttons each get `wxRB_GROUP` (wxOSX ignores
+  `wxRB_SINGLE` and joins a button to the previous one's group, so a
+  group box's buttons turned each other off); the model groups them.
 - **Pictures and icons**: all are the project's own PNGs
   (`port/resources/`), the same on Linux and macOS; none come from the
   desktop's icon theme.
@@ -1129,6 +1131,33 @@ top don't matter, and it works under Xvfb.  The CI runs it on every job
 (the `gallery-*` artifacts), so the forms can be compared on GTK and
 Cocoa after any layout change.
 
+What the first galleries showed (Linux here, my Mac, my Pi 400 under
+Wayland), and the fixes:
+
+- **The scale** (`FormView::DfmScale`): forms were scaled by text height
+  alone (MS Sans Serif 8pt: 13-pixel lines).  The Mac's font is
+  relatively wider (16-pixel lines, 7.8 pixels an average character,
+  against 19 and 7.7 here), so its text overran labels and buttons: the
+  About box's longest line, the CPU history's "48K-64K", the profiler
+  entry's note, overlapping word-wrapped paragraphs.  The scale is now the
+  larger of height/13 and average width/6 (Windows' dialog base units for
+  that font): unchanged on GTK, where the height wins, 5% larger forms on
+  the Mac.
+- **Controls wider than the .dfm** (`FitControls`): editable combos (room
+  for the button: 52 pixels on GTK, 30 on Cocoa) and tool bar buttons
+  that reach past the form's right edge widen the form by as much, and it
+  stays at least that wide (`minClientWidth_`) even when the form's code
+  sets its width (the BASIC lister fits its listing; its "Info" button
+  was cut off on the Mac).  The BASIC loader options' increment box was
+  cut off on both.
+- **Radio buttons on the Mac**: see "Form controls" above (the hardware
+  information editor showed one selection in the whole form, the full
+  screen settings none).
+- **GTK text boxes**: 4 pixels on each side instead of the theme's 8
+  (Windows has 2-3): the HDF dialog's "512Mb" showed "512Mt".
+- The Pi 400 needed none of these (a larger font: forms 1.21 times as
+  large as here).
+
 ## Next steps
 
 - **Raspberry Pi OS "trixie", 64-bit ARM** (Debian 13 for the Pi): I
@@ -1146,9 +1175,9 @@ macOS, still to try:
 - Game controllers on a Mac with one; the gamepad tests pass with SDL's
   virtual gamepad.  Sound works: on my Mac (macOS 14, Intel, in qemu) the
   Spectrum beeps and Automania plays its music.
-- The forms with Cocoa's small controls, form by form, as was done for
-  GTK: the form gallery of a macOS job against a Linux one.  First
-  finding: the About box's longest line is cut off on the right.
+- The forms with Cocoa's small controls: looked over in the form gallery
+  and fixed (see "The form gallery"); the hardware information editor's
+  labels still touch their connecting lines (on every system).
 
 Deferred (I said "forget it for now"):
 
