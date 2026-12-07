@@ -1315,6 +1315,10 @@ Windows, like macOS, does not tell upper from lower case in file names, so
   (those of `wx/msw/wx.rc`) come before numbered ones, so ours (`1 ICON`
   in `port/resources/windows/EightyOne.rc.in`) is not first; wxWidgets'
   own samples name theirs `aaaa` for this reason.
+- **Windows: the About box's credit**: on Windows it should read
+  "© 2026 Antonio Leal (EightyOne+ for Windows)"; it says "for Linux",
+  as `port/forms/forms.cpp` has only a macOS (`__APPLE__`) and a Linux
+  caption.
 - **Keyboard map and emulator, back and forth**: switching between the
   keyboard map window (F1) and the emulator window should work, Alt-Tab
   included, so the map can stay open beside the emulator.
