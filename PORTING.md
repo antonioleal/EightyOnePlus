@@ -1319,6 +1319,16 @@ Windows, like macOS, does not tell upper from lower case in file names, so
   "© 2026 Antonio Leal (EightyOne+ for Windows)"; it says "for Linux",
   as `port/forms/forms.cpp` has only a macOS (`__APPLE__`) and a Linux
   caption.
+- **Windows: the Hardware window's machine buttons**: their captions come
+  in different sizes: "ZX80" and "ZX81" in the normal font, "16K
+  Spectrum", "48K Spectrum" and "Spectrum 128" smaller, "48K Spectrum+"
+  smaller still (form gallery, `HW-Sinclair.png` and the other tabs).
+  `FitLabel` in `port/gui/formview.cpp` shrinks each button's font on its
+  own until its caption fits the 65-pixel button.  They should all be the
+  same size: preferably make the buttons (and the window) wider so every
+  caption fits in the normal font; otherwise give all of them the
+  smallest size any needs.  (GTK shrinks only "48K Spectrum+", less
+  visibly; check that it and macOS stay right.)
 - **Keyboard map and emulator, back and forth**: switching between the
   keyboard map window (F1) and the emulator window should work, Alt-Tab
   included, so the map can stay open beside the emulator.
