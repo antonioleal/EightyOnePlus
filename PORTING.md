@@ -1163,7 +1163,12 @@ Wayland), and the fixes:
   its page (the page controls are anchored to the right).  Upstream
   anchors Apply to the left though it sits right of OK and Cancel, which
   follow the right edge; on a wider form they covered it, so the port
-  anchors it to the right too (`port/forms/forms.cpp`).
+  anchors it to the right too (`port/forms/forms.cpp`).  On Windows the
+  machines' pictures stayed at their 32 pixels (the form's scale, about
+  1.17, is under the 1.2 from which pictures are enlarged), at the top
+  edge of the button, far from the caption: there a captioned picture
+  button's picture is half the button's height, scaled from the full-size
+  PNG, with a margin over and under it.
 - **Radio buttons on the Mac**: see "Form controls" above (the hardware
   information editor showed one selection in the whole form, the full
   screen settings none).

@@ -1278,8 +1278,37 @@ wxWindow* FormView::Create(TControl* c, const Placement& p)
                                 glyph.IsOk() ? "ok" : "FAILED", glyph.IsOk() ? glyph.GetWidth() : 0, glyph.IsOk() ? glyph.GetHeight() : 0);
                 if (glyph.IsOk())
                 {
+#ifdef __WXMSW__
+                        // Windows' scale (about 1.17) leaves the picture
+                        // at its 32 pixels, at the top edge of the button,
+                        // the caption at the bottom (GTK, at 1.4, has it at
+                        // half the button's height).  So: half the
+                        // button's height, from the full-size PNG, and a
+                        // margin over and under it that spreads the space
+                        // left (Windows centres the caption under it).
+                        if (!c->Caption.IsEmpty())
+                        {
+                                int side = size.y / 2;
+                                // (Scale DataScale: the PNG as stored, four times enlarged.)
+                                wxBitmap full = GlyphBitmap(sb->Glyph, sb->Glyph->DataScale);
+                                if (full.IsOk() && side > glyph.GetHeight())
+                                {
+                                        wxImage image = full.ConvertToImage();
+                                        image.Rescale(side * image.GetWidth() / image.GetHeight(), side, wxIMAGE_QUALITY_HIGH);
+                                        glyph = wxBitmap(image);
+                                }
+                                int text = w->GetTextExtent(W(c->Caption)).y;
+                                int margin = std::max(1, (size.y - glyph.GetHeight() - text) / 4);
+                                w->SetBitmap(glyph);
+                                w->SetBitmapPosition(wxTOP);
+                                w->SetBitmapMargins(0, margin);
+                        }
+                        else
+                                w->SetBitmap(glyph);
+#else
                         w->SetBitmap(glyph);
                         if (!c->Caption.IsEmpty()) w->SetBitmapPosition(wxTOP);
+#endif
                 }
                 FitLabel(w, size.x);
                 w->Bind(wxEVT_TOGGLEBUTTON, [this, sb](wxCommandEvent&) {
