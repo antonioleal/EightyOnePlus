@@ -1309,6 +1309,12 @@ Windows, like macOS, does not tell upper from lower case in file names, so
   portable zip for each; later, serial ports and sockets, and perhaps an
   installer and code signing.  I build and test on my
   Windows 11 x86_64 PC; ARM64 is tested in CI (perhaps later in QEMU).
+- **Windows: the program's icon**: `EightyOne.exe` shows the wxWidgets
+  icon (in Explorer and elsewhere), not the EightyOne+ logo.  Probable
+  cause: Windows takes the first icon in the resources, and named ones
+  (those of `wx/msw/wx.rc`) come before numbered ones, so ours (`1 ICON`
+  in `port/resources/windows/EightyOne.rc.in`) is not first; wxWidgets'
+  own samples name theirs `aaaa` for this reason.
 - **Keyboard map and emulator, back and forth**: switching between the
   keyboard map window (F1) and the emulator window should work, Alt-Tab
   included, so the map can stay open beside the emulator.
