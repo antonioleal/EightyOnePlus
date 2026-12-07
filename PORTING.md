@@ -1193,8 +1193,6 @@ macOS, still to try:
 - Game controllers on a Mac with one; the gamepad tests pass with SDL's
   virtual gamepad.  Sound works: on my Mac (macOS 14, Intel, in qemu) the
   Spectrum beeps and Automania plays its music.
-- The forms with Cocoa's small controls: looked over in the form gallery
-  and fixed (see "The form gallery").
 
 Deferred (I said "forget it for now"):
 
