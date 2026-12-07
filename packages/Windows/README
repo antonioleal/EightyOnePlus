@@ -12,7 +12,8 @@ wxWidgets, SDL3, zlib and the C runtime are linked into it.
 
 Build, in PowerShell (needs Visual Studio 2022 or later, or its Build
 Tools, with the C++ tools for the architecture and the C++ CMake tools,
-and Python 3):
+and Python 3; tools\windows\get-toolchain.ps1 installs what is missing,
+see README.md, "Windows"):
 
     packages\Windows\make-zip.ps1                # this machine's architecture
     packages\Windows\make-zip.ps1 -Arch arm64    # ARM64, cross-compiled on x64

@@ -14,11 +14,11 @@ function Get-HostArch {
 
 function Enter-VsEnv([ValidateSet('x64', 'arm64')] [string] $Arch) {
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-    if (-not (Test-Path $vswhere)) { throw 'Visual Studio 2022 (or its Build Tools) is not installed' }
+    if (-not (Test-Path $vswhere)) { throw 'Visual Studio 2022 or later (or its Build Tools) is not installed: run tools\windows\get-toolchain.ps1' }
     $component = if ($Arch -eq 'arm64') { 'Microsoft.VisualStudio.Component.VC.Tools.ARM64' }
                  else { 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64' }
     $vs = & $vswhere -latest -products * -requires $component -property installationPath
-    if (-not $vs) { throw "Visual Studio's C++ tools for $Arch are not installed ($component)" }
+    if (-not $vs) { throw "Visual Studio's C++ tools for $Arch are not installed ($component): run tools\windows\get-toolchain.ps1" }
     $hostArch = Get-HostArch
     $vcArch = if ($hostArch -eq $Arch) { $Arch } else { "${hostArch}_$Arch" }
     $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvarsall.bat'
@@ -29,7 +29,7 @@ function Enter-VsEnv([ValidateSet('x64', 'arm64')] [string] $Arch) {
     }
     foreach ($tool in 'cl', 'cmake', 'ninja') {
         if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
-            throw "Missing required tool: $tool (Visual Studio's C++ CMake tools)"
+            throw "Missing required tool: $tool (Visual Studio's C++ CMake tools): run tools\windows\get-toolchain.ps1"
         }
     }
 }

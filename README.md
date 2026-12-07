@@ -135,17 +135,92 @@ sudo pacman -S --needed base-devel cmake python pkgconf wxwidgets-gtk3 sdl3
 
 - **To run:** Windows 10 or 11 on x86_64 (64-bit), or Windows 11 on ARM64.
   The program needs nothing installed (no Visual C++ redistributable).
-- **To build:** **Visual Studio 2022** or later, or its free **Build
-  Tools**, with the workload "Desktop development with C++" and these
-  components: the C++ x64/x86 build tools, the C++ ARM64 build tools (for
-  ARM64), and the C++ CMake tools for Windows; and **Python 3**
-  (python.org, or `winget install Python.Python.3.13`). Git for Windows
-  to get the source.
+- **To build:** Visual Studio 2022 or later (any edition, or the free
+  Build Tools) with its C++ tools for x64 and ARM64 and its C++ CMake
+  tools, Python 3, and Git. The script `tools\windows\get-toolchain.ps1`
+  installs whatever of these is missing, as described below.
 
-> **Note:** as on macOS, zlib 1.4, wxWidgets 3.2.12 and SDL3 3.4.22 are
-> downloaded (checked against SHA-256 digests) and built as static
-> libraries into `deps\` in the source tree by the build itself
-> (`tools\windows\build-deps.ps1`; a few minutes, once per architecture).
+Setting up a Windows PC to build EightyOne+, step by step:
+
+1. **Open PowerShell:** right-click the Start button and choose
+   *Terminal* (Windows 11) or *Windows PowerShell* (Windows 10). There is
+   no need to run it as administrator.
+2. **Get the source.** With Git already installed:
+
+   ```powershell
+   cd $HOME\Documents
+   git clone https://github.com/antonioleal/EightyOnePlus.git
+   ```
+
+   Without Git: on the GitHub page choose *Code > Download ZIP*, and
+   unpack the zip into your Documents folder (rename the unpacked
+   `EightyOnePlus-main` folder to `EightyOnePlus` to match the steps
+   below). The script installs Git for later.
+3. **Go to the source folder:**
+
+   ```powershell
+   cd $HOME\Documents\EightyOnePlus
+   ```
+
+4. **Run the toolchain script:**
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\windows\get-toolchain.ps1
+   ```
+
+   (`-ExecutionPolicy Bypass` lets this one command run a script that
+   Windows would otherwise refuse as downloaded; it changes no setting.)
+   The script lists what it found, for example:
+
+   ```text
+   ==> Found
+       Visual Studio 2022 or later: MISSING
+       Python 3: MISSING
+       Git: git version 2.56.1.windows.2
+   ==> To install:
+       the Build Tools for Visual Studio 2026 with the C++ tools above (a few GB)
+       Python 3 (Python.Python.3.14)
+   Install these now? [y/N]:
+   ```
+
+   Type `y` and press Enter. Everything is installed with `winget`
+   (part of Windows 10 and 11; if it is missing, install *App Installer*
+   from the Microsoft Store first):
+   - **Visual Studio:** when none is installed, the free Build Tools for
+     Visual Studio 2026 with only the C++ tools; when one is installed,
+     only the missing components are added to it. Windows asks once for
+     administrator rights (click *Yes*), and Visual Studio's installer
+     shows its progress in a window of its own. It downloads a few GB and
+     can take 10 to 30 minutes.
+   - **Python 3** (for your user only) and **Git**, if missing.
+
+   At the end the script checks again and prints
+   `==> Done.  Open a new PowerShell window, then run .\build.ps1 in the source folder.`
+   When everything is already there it says so and installs nothing.
+   `-Check` only reports what is missing (and installs nothing); `-Yes`
+   installs without asking.
+5. **Close PowerShell and open a new window** (only a new window sees
+   the newly installed Python and Git), go to the source folder again
+   and build, as in [Building](#building):
+
+   ```powershell
+   cd $HOME\Documents\EightyOnePlus
+   powershell -ExecutionPolicy Bypass -File build.ps1 -Test
+   ```
+
+   The first build also downloads and builds zlib, wxWidgets and SDL3
+   (a few minutes, once per architecture). The emulator is then
+   `build-x64\EightyOne.exe` (on an ARM64 PC, `build-arm64\EightyOne.exe`).
+
+> **Note:** to install the tools by hand instead: in the Visual Studio
+> Installer, the workload *Desktop development with C++* (in the Build
+> Tools, *C++ build tools*) with the individual components *MSVC ... x64/x86
+> build tools*, *MSVC ... ARM64/ARM64EC build tools* and *C++ CMake tools
+> for Windows*; then Python 3 from python.org and Git for Windows. As on
+> macOS, zlib 1.4, wxWidgets 3.2.12 and SDL3 3.4.22 are not installed:
+> the build downloads them (checked against SHA-256 digests) and builds
+> them as static libraries into `deps\` in the source tree
+> (`tools\windows\build-deps.ps1`).
 
 ## Building
 
@@ -303,7 +378,7 @@ build/eightyone-headless --machine zx81 --frames 250 --type "p2+2|" --ppm out.pp
 | `port/tests/` | The regression tests run by `ctest` |
 | `tools/` | Build-time generators. `dfm2cpp.py` turns the forms' .dfm files into C++. `keyboards/` holds scans of real keyboards and the tracer that turns them into the keyboard map's SVGs (`port/resources/keyboards/`). |
 | `tools/macos/` | `build-deps.sh` builds wxWidgets and SDL3 into `deps/`; `get-cmake.sh` finds or downloads CMake |
-| `tools/windows/` | `build-deps.ps1` builds zlib, wxWidgets and SDL3 into `deps\`; `vsenv.ps1` sets up Visual Studio's compiler |
+| `tools/windows/` | `get-toolchain.ps1` installs Visual Studio's C++ tools, Python and Git; `build-deps.ps1` builds zlib, wxWidgets and SDL3 into `deps\`; `vsenv.ps1` sets up Visual Studio's compiler |
 | `packages/` | Slackware, Debian (and Ubuntu, Raspberry Pi OS), Linux Mint and Arch Linux packaging; the macOS disk image (`packages/macOS/make-dmg.sh`); the Windows zips (`packages/Windows/make-zip.ps1`); licences |
 | `.github/workflows/` | The CI: every push built and tested on Linux (x86_64, ARM64), macOS and Windows (x64, ARM64) |
 

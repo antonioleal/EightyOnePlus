@@ -20,7 +20,8 @@ Output goes to .\build-ARCH: the emulator (EightyOne.exe),
 eightyone-headless.exe and eo-core-tests.exe.  The first build also builds
 zlib, SDL3 and wxWidgets into .\deps (tools\windows\build-deps.ps1; once
 per architecture).  Needs Visual Studio 2022 or its Build Tools, with the
-C++ tools for the architecture and the C++ CMake tools, and Python 3.
+C++ tools for the architecture and the C++ CMake tools, and Python 3:
+tools\windows\get-toolchain.ps1 installs what is missing.
 #>
 param(
     [ValidateSet('x64', 'arm64')] [string] $Arch,

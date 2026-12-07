@@ -264,6 +264,13 @@ jobs:
           python --version
           if ($env:PROCESSOR_ARCHITECTURE -ne '${{ matrix.cpu }}') { throw "not a ${{ matrix.cpu }} machine" }
 
+      # What tools/windows/get-toolchain.ps1 finds on the runner's Visual
+      # Studio (it installs nothing with -Check).  Informative: the build
+      # below is what counts.
+      - name: Toolchain check
+        continue-on-error: true
+        run: .\tools\windows\get-toolchain.ps1 -Check
+
       # zlib, SDL3 and wxWidgets built by tools/windows/build-deps.ps1.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0
         with:
