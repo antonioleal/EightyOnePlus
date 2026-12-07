@@ -113,12 +113,14 @@ ZXPAND = [
          lines=[dict(text="CAT/COPY")])]
 
 LAYOUTS = {
-    "zx81kb": ZX81,
-    "zx81zxpandkb": dict(ZX81, relabel=ZX81["relabel"] + ZXPAND),
+    # The ZX81's four (and the ZX97's): retouched by hand after tracing, the
+    # stray hook on the >= of Y's (2026-12-07): --force to trace them again.
+    "zx81kb": dict(ZX81, retouched=True),
+    "zx81zxpandkb": dict(ZX81, relabel=ZX81["relabel"] + ZXPAND, retouched=True),
     # The Timex Sinclair 1000: the ZX81's keyboard with DELETE and ENTER,
     # as the scanned (later) membrane has them: no RUBOUT / NEW LINE relabels.
-    "ts1000kb": dict(ZX81, relabel=[]),
-    "ts1000zxpandkb": dict(ZX81, relabel=ZXPAND),
+    "ts1000kb": dict(ZX81, relabel=[], retouched=True),
+    "ts1000zxpandkb": dict(ZX81, relabel=ZXPAND, retouched=True),
     # The ZX97 Lite: the ZX81's keyboard (RUBOUT, NEW LINE) with its words
     # under the number keys, as upstream's picture: DIR, HLOAD, HSAVE and
     # the function keys F4 to F0, the number row moved up to make room.

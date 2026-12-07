@@ -114,7 +114,9 @@ in LAYOUTS.  For the membrane:
   the weight of the legend they stand beside.  --list-words shows the
   membrane's words with the numbers 'glyphs' uses.  The TS1000 has the
   scanned membrane's DELETE and ENTER: ts1000kb is the scan with no
-  relabels, ts1000zxpandkb with only the ZXpand's.
+  relabels, ts1000zxpandkb with only the ZXpand's.  All four were then
+  retouched by hand (a stray hook on the > of Y's >=), so kbtrace.py
+  refuses to trace them again without --force.
   The ZX97 Lite (zx97kb) is the ZX81's picture with words under the
   number keys, as upstream's: DIR, HLOAD, HSAVE, F4 ... F9, F0.  The scan
   has no room there, so 'lift' moves the number row (keys, legends,
@@ -128,7 +130,7 @@ in LAYOUTS.  For the membrane:
   printed), so thick strokes thin, thin joints stay whole and the ends
   stay square; then smoothed and scaled down smoothly.  The PNG was then
   retouched by hand (the words' base lines, HLOAD and HSAVE, the
-  keyboard centred up and down), so kbtrace.py zx97kb
+  keyboard centred up and down, the hook on Y's >=), so kbtrace.py zx97kb
   refuses to trace it again without --force ('retouched' in LAYOUTS).
 
 For tiles: the tiles and the keycaps in them are drawn clean where the
