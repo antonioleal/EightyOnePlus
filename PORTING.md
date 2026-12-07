@@ -482,8 +482,8 @@ scanned membrane's DELETE and ENTER.  The ZX97 Lite's (`zx97kb`) is the
 ZX81's with the words under its number keys (DIR, HLOAD, HSAVE, F4 ... F0)
 set from the scan's letters, the number row moved up to make room.
 The TS1500 (`ts1500kb`) is a picture I made by hand: its keycaps on the
-brushed plate, with grey margins above and below so it fills the
-505x223 box without being squeezed.  The TS1500 with ZXpand is traced,
+brushed plate, in the proportions of the 505x223 box, so nothing is
+squeezed.  The TS1500 with ZXpand is traced,
 in another style: keycaps in tiles on a
 plate, its words on the tiles, white characters and dark legends on the
 keycaps (`style="tiles"`); its layout and dark print come from a scan,
