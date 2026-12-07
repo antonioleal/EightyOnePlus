@@ -27,7 +27,9 @@ endif()
 # OutFile at start-up); -fno-lifetime-dse keeps it.  Only that optimisation
 # changes; compilers without the option are left as they are.
 include(CheckCXXCompilerFlag)
-check_cxx_compiler_flag(-fno-lifetime-dse EO_HAVE_NO_LIFETIME_DSE)
+if(NOT MSVC)
+  check_cxx_compiler_flag(-fno-lifetime-dse EO_HAVE_NO_LIFETIME_DSE)
+endif()
 if(EO_HAVE_NO_LIFETIME_DSE)
   add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fno-lifetime-dse>)
 endif()
@@ -36,7 +38,9 @@ endif()
 # x86 and Apple's ARM), but unsigned on ARM Linux (Raspberry Pi): there the
 # -1 ("none") upstream keeps in its char settings became 255, e.g. an
 # unplugged game controller stayed mapped.  Windows' meaning everywhere.
-add_compile_options(-fsigned-char)
+if(NOT MSVC)
+  add_compile_options(-fsigned-char)
+endif()
 
 # Upstream's sources are Latin-1: the BASIC listers' keyword lists use '¦'
 # (0xA6) as a separator.  Clang warns about every such byte in a string
@@ -45,6 +49,45 @@ add_compile_options(-fsigned-char)
 # does not warn.
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     add_compile_options(-Wno-invalid-source-encoding)
+endif()
+
+# Windows: Visual Studio's compiler.  zlib, SDL3 and wxWidgets are built
+# by the project itself as static libraries (tools/windows/build-deps.ps1,
+# for the architecture being built: x64 or ARM64), with the static C
+# runtime as here, so the program needs no DLLs and no Visual C++
+# redistributable.  The script does nothing when they are already built.
+if(WIN32)
+  if(NOT MSVC)
+    message(FATAL_ERROR "On Windows, build with Visual Studio's compiler (build.ps1)")
+  endif()
+  set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+  string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" EO_WINDOWS_ARCH)
+  if(NOT EO_WINDOWS_ARCH MATCHES "^(x64|arm64)$")
+    message(FATAL_ERROR "Unsupported Windows architecture '${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}' (x64 or ARM64)")
+  endif()
+  set(EO_WINDOWS_DEPS ${CMAKE_CURRENT_SOURCE_DIR}/deps/windows-${EO_WINDOWS_ARCH})
+  execute_process(COMMAND ${CMAKE_COMMAND} -E env CMAKE=${CMAKE_COMMAND}
+                          powershell -NoProfile -ExecutionPolicy Bypass
+                          -File ${CMAKE_CURRENT_SOURCE_DIR}/tools/windows/build-deps.ps1
+                          -Arch ${EO_WINDOWS_ARCH}
+                  RESULT_VARIABLE EO_DEPS_RESULT)
+  if(NOT EO_DEPS_RESULT EQUAL 0)
+    message(FATAL_ERROR "Building zlib, SDL3 and wxWidgets failed (tools/windows/build-deps.ps1)")
+  endif()
+  list(PREPEND CMAKE_PREFIX_PATH ${EO_WINDOWS_DEPS})
+  file(GLOB EO_ZLIB_LIBRARY ${EO_WINDOWS_DEPS}/lib/*z*.lib)
+  set(ZLIB_LIBRARY ${EO_ZLIB_LIBRARY} CACHE FILEPATH "zlib (static)" FORCE)
+  set(ZLIB_INCLUDE_DIR ${EO_WINDOWS_DEPS}/include CACHE PATH "zlib's headers" FORCE)
+
+  # Upstream's Latin-1 strings keep their bytes, as GCC and Clang keep them
+  # (the port's own sources are ASCII): read and written as Windows-1252,
+  # so nothing is converted.  POSIX names (strdup, unlink ...) and the C
+  # functions Visual Studio calls unsafe are used as they are.
+  add_compile_options(/source-charset:windows-1252 /execution-charset:windows-1252
+                      /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_WARNINGS /MP)
+  # libdsk's header wants to know, under WIN32 (which CMake defines), that
+  # it is not a DLL; its own Windows config.h says so too.
+  add_compile_definitions(NOTWINDLL)
 endif()
 
 find_package(ZLIB REQUIRED)
@@ -58,9 +101,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # finds ../src/..., ../port/... and the generated ./forms/... from there).
 # The last map is tried first; the compiler's working directory (the build
 # directory) becomes ".".
-add_compile_options(-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=..
-                    -ffile-prefix-map=${CMAKE_CURRENT_BINARY_DIR}=.
-                    $<$<NOT:$<CONFIG:Release>>:-gdwarf-4>)  # DWARF 5 (GCC 11) stores the build directory regardless
+if(NOT MSVC)
+  add_compile_options(-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=..
+                      -ffile-prefix-map=${CMAKE_CURRENT_BINARY_DIR}=.
+                      $<$<NOT:$<CONFIG:Release>>:-gdwarf-4>)  # DWARF 5 (GCC 11) stores the build directory regardless
+endif()
 
 set(SRC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 set(PORT ${CMAKE_CURRENT_SOURCE_DIR}/port)
@@ -86,15 +131,23 @@ set(EO_INCLUDE_DIRS
   ${SRC}
 )
 # Upstream includes <Windows.h> and "iniFiles.hpp": aliases for file systems
-# that tell case apart (on a Mac they would clash with windows.h and
-# IniFiles.hpp, which it finds by either name).
-if(NOT APPLE)
+# that tell case apart (on a Mac or Windows they would clash with windows.h
+# and IniFiles.hpp, which they find by either name).
+if(NOT APPLE AND NOT WIN32)
   list(APPEND EO_INCLUDE_DIRS ${PORT}/compat/case-aliases)
 endif()
 
-set(EO_WARNINGS -Wall -Wno-unknown-pragmas -Wno-unused-variable
-  -Wno-unused-but-set-variable -Wno-unused-function -Wno-parentheses
-  -Wno-sign-compare -Wno-char-subscripts -Wno-misleading-indentation)
+if(MSVC)
+  # Level 3, without the conversions upstream's code is full of (int to
+  # char, size_t to int, double to float, signed and unsigned compared).
+  set(EO_WARNINGS /W3 /wd4244 /wd4267 /wd4305 /wd4018 /wd4146 /wd4800)
+  set(EO_NO_WARNINGS /w)
+else()
+  set(EO_WARNINGS -Wall -Wno-unknown-pragmas -Wno-unused-variable
+    -Wno-unused-but-set-variable -Wno-unused-function -Wno-parentheses
+    -Wno-sign-compare -Wno-char-subscripts -Wno-misleading-indentation)
+  set(EO_NO_WARNINGS -w)
+endif()
 
 # ---------------------------------------------------------------- libdsk ---
 # Bundled copy, built with a Linux config.h (see src/libdsk/config.h).
@@ -109,7 +162,7 @@ set(LIBDSK_SOURCES
 list(TRANSFORM LIBDSK_SOURCES PREPEND ${SRC}/libdsk/)
 add_library(eo_libdsk STATIC ${LIBDSK_SOURCES})
 target_include_directories(eo_libdsk PUBLIC ${SRC}/libdsk)
-target_compile_options(eo_libdsk PRIVATE -w)
+target_compile_options(eo_libdsk PRIVATE ${EO_NO_WARNINGS})
 target_link_libraries(eo_libdsk PUBLIC ZLIB::ZLIB)
 
 # ------------------------------------------------------------- emu core ---
@@ -298,7 +351,9 @@ add_library(eo_core STATIC ${CORE_SOURCES} ${PORT_SOURCES} ${FORM_SOURCES} ${RES
 target_include_directories(eo_core PRIVATE ${EO_INCLUDE_DIRS} PUBLIC ${PORT}/core ${PORT}/host)
 target_compile_options(eo_core PRIVATE ${EO_WARNINGS})
 target_compile_definitions(eo_core PRIVATE EO_LINUX_PORT)
-set_source_files_properties(${SRC}/zxpand/zxpandcom.cpp PROPERTIES COMPILE_OPTIONS -Wno-narrowing)
+if(NOT MSVC)
+  set_source_files_properties(${SRC}/zxpand/zxpandcom.cpp PROPERTIES COMPILE_OPTIONS -Wno-narrowing)
+endif()
 # minizip's decryption keeps the CRC table as unsigned long, the system
 # zlib's get_crc_table() returns z_crc_t (32 bits); ZipFile_.cpp never
 # opens password-protected entries, so leave decryption out.
@@ -352,14 +407,20 @@ if(EO_BUILD_GUI AND APPLE)
   set(wxWidgets_CONFIG_OPTIONS --static=yes)
 endif()
 if(EO_BUILD_GUI)
-  if(NOT APPLE)
-    set(wxWidgets_CONFIG_OPTIONS --version=3.2)
+  if(WIN32)
+    # The CMake package wxWidgets installs (deps/windows-ARCH).
+    find_package(wxWidgets 3.2 REQUIRED CONFIG COMPONENTS core base)
+    set(wxWidgets_LIBRARIES wx::core wx::base)
+  else()
+    if(NOT APPLE)
+      set(wxWidgets_CONFIG_OPTIONS --version=3.2)
+    endif()
+    find_package(wxWidgets 3.2 REQUIRED COMPONENTS core base)
+    include(${wxWidgets_USE_FILE})
   endif()
-  find_package(wxWidgets 3.2 REQUIRED COMPONENTS core base)
   find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3)
-  include(${wxWidgets_USE_FILE})
 
-  add_executable(eightyone MACOSX_BUNDLE
+  add_executable(eightyone WIN32 MACOSX_BUNDLE
     ${PORT}/gui/app.cpp
     ${PORT}/gui/mainframe.cpp
     ${PORT}/gui/displaypanel.cpp
@@ -375,6 +436,9 @@ if(EO_BUILD_GUI)
     # Objective-C++: Cocoa details wxWidgets leaves out.
     enable_language(OBJCXX)
     target_sources(eightyone PRIVATE ${PORT}/gui/macchoice.mm ${PORT}/gui/capture_mac.mm)
+  elseif(WIN32)
+    target_sources(eightyone PRIVATE ${PORT}/gui/capture_win.cpp)
+    set_target_properties(eightyone PROPERTIES OUTPUT_NAME EightyOne)
   else()
     target_sources(eightyone PRIVATE ${PORT}/gui/capture.cpp)
   endif()
@@ -474,6 +538,10 @@ endif()
 # to (and the examples) are copied to each user's ~/.config/EightyOne on
 # first run (seedUserFolders in port/core/emulator.cpp).
 include(GNUInstallDirs)
+if(WIN32)
+  # Windows: packaging comes later (PORTING.md, "Windows port (plan)").
+  return()
+endif()
 if(APPLE)
   # macOS: the app is self-contained; "cmake --install" puts it in
   # <prefix>/Applications (packages/macOS makes a disk image instead).

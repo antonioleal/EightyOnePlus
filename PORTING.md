@@ -1175,12 +1175,73 @@ Wayland), and the fixes:
   two labels.  Its buttons look a little greyed out, as in other GTK
   programs there (I compared with Geany): that is the theme (PiXtrix).
 
+## Windows port (plan)
+
+Upstream's EightyOne is a 32-bit Windows program (C++Builder, which cannot
+make ARM64 programs); people have asked me for x86_64 and ARM builds.  The
+plan: EightyOne+ itself, 64-bit, for Windows 11 on x86_64 and ARM64 (and
+Windows 10 on x86_64, which costs nothing), wxWidgets drawing with real
+Win32 controls.  I build on my Windows 11 x86_64 PC with Visual Studio 2022
+(its Build Tools, x64 and ARM64 compilers); GitHub's CI builds both and
+runs the ARM64 one on real ARM64 Windows.
+
+The design point: the emulator core (`eo_core`: upstream's sources and
+`port/compat`) is the only part that sees our own `windows.h` and VCL
+headers; the front end (wxWidgets, SDL3) sees only the emulator's API.  So
+on Windows the core keeps our compatibility layer, as on Linux and macOS,
+rather than going back to the real Win32 API: the same emulation code
+everywhere, which the test screens' SHA-256 confirms.  The real
+`windows.h` (wxWidgets', SDL3's) and ours must never meet in one file;
+Windows, like macOS, does not tell upper from lower case in file names, so
+`port/compat/case-aliases` is left out.
+
+1. **Dependencies and build.**  `tools/windows/build-deps.ps1`, as
+   `tools/macos/build-deps.sh`: static wxWidgets 3.2.12 (wxMSW), SDL3
+   3.4.22 and zlib, the Mac's versions, downloads checked against their
+   SHA-256, one set per architecture in `deps/windows-x64` and
+   `deps/windows-arm64`, rebuilt only when the versions change.
+   `CMakeLists.txt` gets a Windows branch: MSVC with the static runtime
+   (no Visual C++ redistributable needed), the Latin-1 sources read as
+   Windows-1252, no GTK parts.  `build.ps1` does what `build.sh` does
+   (`-Arch x64|arm64`, `-Test`, `-Clean`, `-Debug`, `-Release`, and
+   `-NoGui` for the core and tests alone), into `build-x64` or
+   `build-arm64`.  *Done:* zlib 1.4, SDL3 and wxWidgets build in about
+   three minutes for each architecture on my PC (ARM64 cross-compiled),
+   every library with the static runtime (`LIBCMT`), the ARM64 ones ARM64
+   code (though wxWidgets names their folder `vc_x64_lib`); the port
+   configures.  Its first compile stops at phase 2: the compatibility
+   layer's `unistd.h`, `strings.h` and `dirent.h`, and `DWORD` (an
+   `unsigned long`) where a `uint32_t` is expected.
+2. **Compile and run.**  Windows versions of the compatibility layer's
+   Unix calls (`unistd.h`, `fork`/`wait`, sockets, serial ports, file
+   attributes: `win32_compat.c`, `comms.cpp`, `io.h`, `dir.h`,
+   `vcl_compat.cpp`, `port/core/emulator.cpp`); whatever MSVC refuses that
+   GCC and Clang accept (Visual Studio's `clang-cl` as a fallback); a
+   resource file (icon, version) and a manifest (per-monitor DPI, modern
+   controls, UTF-8); settings in `%APPDATA%\EightyOne`, ROMs beside the
+   program; the crash handler with structured exceptions; a Win32 capture
+   for the form gallery.  x64 first, then ARM64.
+3. **Tests.**  Over SSH: the core and game-controller tests and
+   `eightyone-headless`'s test screens.  The program and the form gallery
+   started on the desktop (a scheduled task, as a program started over SSH
+   is not shown), compared with the GTK and Cocoa galleries.  By hand:
+   sound, keyboard, game controllers.
+4. **CI.**  `windows-x64` (`windows-latest`) and `windows-arm64`
+   (GitHub's ARM64 Windows runner): build, tests, test screens, the
+   program for 15 seconds, the form gallery, the programs uploaded.
+5. **Packaging**, to decide when it runs: a portable zip per architecture,
+   an installer (Inno Setup installs the right one from a single file) or
+   both; code signing (without it SmartScreen warns of an unknown
+   publisher); README and PORTING sections.
+
 ## Next steps
 
-- **Windows 11, x86_64 and aarch64**: a build of EightyOne+ for both,
-  to be discussed (how it relates to upstream's own Windows build, the
-  toolchain, the CI jobs, packaging).  I have a Windows 11 x86_64 machine
-  for testing, but no Windows on ARM; perhaps later in QEMU.
+- **Windows 11, x86_64 and ARM64**: see "Windows port (plan)" above;
+  phase 1 (dependencies and build) done, phase 2 (compile and run) next.  I build and test on my
+  Windows 11 x86_64 PC; ARM64 is tested in CI (perhaps later in QEMU).
+- **Keyboard map and emulator, back and forth**: switching between the
+  keyboard map window (F1) and the emulator window should work, Alt-Tab
+  included, so the map can stay open beside the emulator.
 - **Raspberry Pi OS "trixie", 64-bit ARM** (Debian 13 for the Pi): I
   cloned the tree on a Pi 400 and followed the Debian instructions; I
   only had to install `devscripts` besides the listed packages (for

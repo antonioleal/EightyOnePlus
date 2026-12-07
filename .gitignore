@@ -1,8 +1,11 @@
 /build/
 /build-release/
+/build-x64/
+/build-arm64/
 /*.dmg
 
-# wxWidgets and SDL3 for macOS (tools/macos/build-deps.sh)
+# wxWidgets and SDL3 for macOS and Windows (tools/macos/build-deps.sh,
+# tools/windows/build-deps.ps1)
 /deps/
 /test/
 
