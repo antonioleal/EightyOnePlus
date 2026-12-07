@@ -23,10 +23,13 @@
 #include <wx/filename.h>
 #include <wx/image.h>
 #include <wx/imagpng.h>
+#include <wx/utils.h>
 
 #include <stdio.h>
 #include <stdlib.h>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 #include <string>
 
 #include "mainframe.h"
@@ -76,8 +79,13 @@ int EightyOneApp::OnExit()
                 std::string self = eo::ProgramPath();
                 if (!self.empty())
                 {
+#ifdef _WIN32
+                        // (No exec on Windows: a new copy, then this one ends.)
+                        wxExecute("\"" + wxString::FromUTF8(self) + "\"", wxEXEC_ASYNC);
+#else
                         char* args[] = { &self[0], NULL };
                         execv(self.c_str(), args);
+#endif
                 }
         }
         return code;
@@ -92,9 +100,16 @@ static std::string DataDir()
 }
 
 // The user's settings directory: $XDG_CONFIG_HOME/EightyOne, or
-// ~/.config/EightyOne (macOS: ~/Library/Application Support/EightyOne).
+// ~/.config/EightyOne (macOS: ~/Library/Application Support/EightyOne;
+// Windows: %APPDATA%\EightyOne, with '/' as everywhere in the port).
 static std::string ConfigDir()
 {
+#ifdef _WIN32
+        const char* appData = getenv("APPDATA");
+        std::string dir = std::string(appData && *appData ? appData : ".") + "/EightyOne";
+        for (char& c : dir) if (c == '\\') c = '/';
+        return dir;
+#endif
         const char* xdg = getenv("XDG_CONFIG_HOME");
         const char* home = getenv("HOME");
         std::string base;

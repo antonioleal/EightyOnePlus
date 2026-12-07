@@ -468,7 +468,6 @@ if(EO_BUILD_GUI)
     ${PORT}/gui/audio_sdl.cpp
     ${PORT}/gui/formview.cpp
     ${PORT}/gui/menubar.cpp
-    ${PORT}/gui/crashhandler.cpp
     ${PORT}/gui/appicon.cpp
     ${PORT}/gui/gamepads.cpp
     ${PORT}/gui/gallery.cpp)
@@ -476,19 +475,46 @@ if(EO_BUILD_GUI)
     # Objective-C++: Cocoa details wxWidgets leaves out.
     enable_language(OBJCXX)
     target_sources(eightyone PRIVATE ${PORT}/gui/macchoice.mm ${PORT}/gui/capture_mac.mm)
+    target_sources(eightyone PRIVATE ${PORT}/gui/crashhandler.cpp)
   elseif(WIN32)
-    target_sources(eightyone PRIVATE ${PORT}/gui/capture_win.cpp)
+    target_sources(eightyone PRIVATE ${PORT}/gui/capture_win.cpp ${PORT}/gui/crashhandler_win.cpp)
+    target_link_libraries(eightyone PRIVATE dbghelp)   # the crash report's minidump
+    # Icon, version, wxWidgets' resources; the manifest (port/resources/windows).
+    set(EO_WIN_RESOURCES ${PORT}/resources/windows)
+    configure_file(${EO_WIN_RESOURCES}/EightyOne.rc.in ${CMAKE_CURRENT_BINARY_DIR}/EightyOne.rc @ONLY)
+    target_sources(eightyone PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/EightyOne.rc
+                                     ${EO_WIN_RESOURCES}/EightyOne.manifest)
+    set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/EightyOne.rc PROPERTIES
+      OBJECT_DEPENDS ${EO_WIN_RESOURCES}/EightyOne.ico)
     set_target_properties(eightyone PROPERTIES OUTPUT_NAME EightyOne)
   else()
-    target_sources(eightyone PRIVATE ${PORT}/gui/capture.cpp)
+    target_sources(eightyone PRIVATE ${PORT}/gui/capture.cpp ${PORT}/gui/crashhandler.cpp)
   endif()
-  # Function names in crash reports (crashhandler.cpp).
-  set_target_properties(eightyone PROPERTIES ENABLE_EXPORTS ON)
+  if(NOT WIN32)
+    # Function names in crash reports (crashhandler.cpp).
+    set_target_properties(eightyone PROPERTIES ENABLE_EXPORTS ON)
+  endif()
   # The form view (and the form gallery) work directly on the headless VCL
   # controls: they alone see the compatibility headers (included after the
   # wx headers).
+  if(WIN32)
+    # Windows: the system's <windows.h>, <dos.h>, <mmsystem.h> and
+    # <winioctl.h> (which wxWidgets includes) must not be ours: these files
+    # get the other compatibility headers through forwarding ones.  (Ours
+    # still come, quoted, from vcl4.h, in their overlay part:
+    # port/compat/windows_overlay.h.)
+    set(EO_GUI_COMPAT ${CMAKE_CURRENT_BINARY_DIR}/compat-gui)
+    file(GLOB compat_headers RELATIVE ${PORT}/compat ${PORT}/compat/*.h ${PORT}/compat/*.hpp)
+    list(REMOVE_ITEM compat_headers windows.h dos.h mmsystem.h winioctl.h)
+    foreach(header ${compat_headers})
+      file(CONFIGURE OUTPUT ${EO_GUI_COMPAT}/${header}
+           CONTENT "#include \"${PORT}/compat/${header}\"\n")
+    endforeach()
+  else()
+    set(EO_GUI_COMPAT ${PORT}/compat)
+  endif()
   set_source_files_properties(${PORT}/gui/formview.cpp ${PORT}/gui/menubar.cpp ${PORT}/gui/gallery.cpp PROPERTIES
-    INCLUDE_DIRECTORIES "${PORT}/facade;${PORT}/compat;${SRC}")
+    INCLUDE_DIRECTORIES "${PORT}/facade;${EO_GUI_COMPAT};${SRC}")
   # The GUI sees only the emulator API, not the Win32/VCL compatibility
   # headers (their macros and type names would clash with wx).
   # (${SRC} for zx81config.h's machine constants only.)

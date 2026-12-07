@@ -227,7 +227,7 @@ void AccurateUpdateDisplay(bool singlestep)
         if (!buffer) return;
 
         const DWORD* pixels = (const DWORD*)buffer + WinT * TVW + WinL;
-        GetHost()->FrameReady(pixels, WinR - WinL, WinB - WinT, TVW);
+        GetHost()->FrameReady((const uint32_t*)pixels, WinR - WinL, WinB - WinT, TVW);
 }
 
 bool SaveScreenShot(const char* fileName)

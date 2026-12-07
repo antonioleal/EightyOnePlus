@@ -67,12 +67,14 @@ int main(int argc, char** argv)
         Gamepads pads;
         Settle(pads);
 
+#ifndef _WIN32  // (Windows has no sigaction, nor SIGTERM from outside)
         printf("signals\n");
         struct sigaction term, interrupt;
         sigaction(SIGTERM, NULL, &term);
         sigaction(SIGINT, NULL, &interrupt);
         CHECK(term.sa_handler == SIG_DFL && interrupt.sa_handler == SIG_DFL,
               "SDL leaves SIGTERM/SIGINT alone (the program can be killed)");
+#endif
 
         if (list)
         {

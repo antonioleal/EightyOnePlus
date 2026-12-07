@@ -4,6 +4,8 @@
 #define EO_GUI_FORMVIEW_H
 
 #include <wx/dialog.h>
+#include <wx/bitmap.h>
+#include <wx/font.h>
 #include <functional>
 #include <map>
 #include <vector>

@@ -11,6 +11,13 @@
 #ifndef EO_COMPAT_WINDOWS_H
 #define EO_COMPAT_WINDOWS_H
 
+#if defined(_WIN32) && defined(_WINDOWS_)
+/* Windows, in a GUI file that has both (formview.cpp, menubar.cpp,
+   gallery.cpp): wxWidgets brought the real <windows.h> first, so its types
+   and functions stand and only the port's own names are added. */
+#include "windows_overlay.h"
+#else
+
 #include <stdint.h>
 #include <string.h>
 #ifndef _WIN32
@@ -30,13 +37,22 @@
 #define FALSE 0
 #endif
 
+#ifdef _WIN32
+/* Windows: Windows' own types (as its <windows.h> has them), so that a GUI
+   file with both headers sees the same ones as the core. */
+typedef unsigned int UINT;
+typedef long LONG;
+#define EO_DECLARE_HANDLE(name) struct name##__; typedef struct name##__* name
+EO_DECLARE_HANDLE(HWND);
+#else
 typedef uint32_t UINT;
 typedef int32_t LONG;
+typedef void* HWND;
+#endif
 typedef char* LPSTR;
 typedef const char* LPCSTR;
 typedef void* HANDLE;
 typedef void VOID;
-typedef void* HWND;
 
 #ifndef MAX_PATH
 #define MAX_PATH 260
@@ -76,16 +92,9 @@ typedef void* HWND;
 #define _strnicmp strncasecmp
 #endif
 
-/* Windows: kernel32 has these names too, so the port's own versions are
-   linked under others there. */
-#ifdef _WIN32
-#define CloseHandle    EO_CloseHandle
-#define GetLastError   EO_GetLastError
-#define ReadFile       EO_ReadFile
-#define WriteFile      EO_WriteFile
-#define SetFilePointer EO_SetFilePointer
-#define Sleep          EO_Sleep
-#endif
+/* Windows: its own libraries have some of these names too, so the port's
+   versions are linked under others there. */
+#include "eo_win_names.h"
 
 /* Calling conventions: none (64-bit Windows ignores them too; upstream
    writes Borland's "void _stdcall (*f)()", which Visual Studio refuses). */
@@ -98,18 +107,27 @@ typedef uint8_t byte;
 #ifndef _MSC_VER
 typedef int64_t __int64;        /* a keyword in Visual Studio */
 #endif
-typedef uint32_t ULONG;
 typedef void* LPVOID;
 typedef uint8_t* LPBYTE;
+#ifdef _WIN32
+typedef unsigned long ULONG;
+EO_DECLARE_HANDLE(HINSTANCE);
+typedef HINSTANCE HMODULE;
+EO_DECLARE_HANDLE(HDC);
+EO_DECLARE_HANDLE(HBITMAP);
+typedef DWORD COLORREF;
+#else
+typedef uint32_t ULONG;
 typedef void* HINSTANCE;
 typedef void* HMODULE;
 typedef void* HDC;
 typedef void* HBITMAP;
 typedef uint32_t COLORREF;
+#endif
 /* A COLORREF 0x00BBGGRR from red, green and blue (0..255). */
 #define RGB(r, g, b) ((COLORREF)(((uint8_t)(r)) | ((uint32_t)(uint8_t)(g) << 8) | ((uint32_t)(uint8_t)(b) << 16)))
-typedef struct { LONG left, top, right, bottom; } RECT;
-typedef struct { void* hEvent; } OVERLAPPED, *LPOVERLAPPED;
+typedef struct tagRECT { LONG left, top, right, bottom; } RECT;
+typedef struct _OVERLAPPED { void* hEvent; } OVERLAPPED, *LPOVERLAPPED;
 
 /* ------------------------------------------------------------------------
  * GDI, emulated on the headless VCL's canvases (port/compat/gdi.cpp): the
@@ -120,8 +138,13 @@ typedef struct { void* hEvent; } OVERLAPPED, *LPOVERLAPPED;
  * from the desktop theme.  NULL handles are accepted and do nothing.
  * --------------------------------------------------------------------- */
 typedef void* HGDIOBJ;
+#ifdef _WIN32
+EO_DECLARE_HANDLE(HBRUSH);
+EO_DECLARE_HANDLE(HFONT);
+#else
 typedef void* HBRUSH;
 typedef void* HFONT;
+#endif
 typedef RECT* LPRECT;
 #define SRCCOPY 0x00CC0020
 #define TRANSPARENT 1
@@ -132,8 +155,8 @@ typedef RECT* LPRECT;
 #define COLOR_BTNTEXT 18
 #define BI_RGB 0
 #define DIB_RGB_COLORS 0
-typedef struct { uint8_t rgbBlue, rgbGreen, rgbRed, rgbReserved; } RGBQUAD;
-typedef struct
+typedef struct tagRGBQUAD { uint8_t rgbBlue, rgbGreen, rgbRed, rgbReserved; } RGBQUAD;
+typedef struct tagBITMAPINFOHEADER
 {
         DWORD biSize;
         LONG biWidth, biHeight;
@@ -142,7 +165,7 @@ typedef struct
         LONG biXPelsPerMeter, biYPelsPerMeter;
         DWORD biClrUsed, biClrImportant;
 } BITMAPINFOHEADER;
-typedef struct { BITMAPINFOHEADER bmiHeader; RGBQUAD bmiColors[1]; } BITMAPINFO;
+typedef struct tagBITMAPINFO { BITMAPINFOHEADER bmiHeader; RGBQUAD bmiColors[1]; } BITMAPINFO;
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -307,9 +330,11 @@ BOOL EnumDisplaySettings(LPCSTR device, DWORD mode, DEVMODE* dm);
 void EO_SetScreenSize(int width, int height);   /* from the GUI (default 1024x768) */
 #ifdef __cplusplus
 }
+#endif
 
+#if defined(__cplusplus) && !defined(_WIN32)
 /* Overloads for callers that count in unsigned long (Windows' DWORD is
-   32-bit on LP64 Linux, unsigned long is not). */
+   32-bit on LP64 Linux, unsigned long is not; on Windows they are one). */
 static inline BOOL ReadFile(HANDLE h, void* buf, DWORD len, unsigned long* done, LPOVERLAPPED ov)
 {
         DWORD d = 0;
@@ -329,4 +354,5 @@ static inline BOOL WriteFile(HANDLE h, const void* buf, DWORD len, unsigned long
 /* <windows.h> pulls in the multimedia API (joysticks) as well. */
 #include "mmsystem.h"
 
+#endif /* the real <windows.h> first */
 #endif

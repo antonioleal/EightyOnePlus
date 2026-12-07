@@ -18,7 +18,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifndef _WIN32
 #include <strings.h>
+#endif
 #include <string>
 #include <map>
 #include <vector>
@@ -85,7 +87,7 @@ public:
         // Truncates or extends (with NUL characters) to 'len' bytes.
         AnsiString& SetLength(int len) { s_.resize(len < 0 ? 0 : len); return *this; }
         // Case-insensitive comparison: <0, 0 or >0.
-        int AnsiCompareIC(const AnsiString& o) const { return strcasecmp(s_.c_str(), o.s_.c_str()); }
+        int AnsiCompareIC(const AnsiString& o) const { return stricmp(s_.c_str(), o.s_.c_str()); }
         // Copies without leading and/or trailing spaces and control characters.
         AnsiString Trim() const;
         AnsiString TrimLeft() const;

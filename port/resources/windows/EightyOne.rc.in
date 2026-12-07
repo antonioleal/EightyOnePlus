@@ -1,0 +1,34 @@
+// EightyOne+ on Windows: the program's icon and version, and wxWidgets'
+// own resources (cursors and the like).  The manifest is EightyOne.manifest.
+// Made into EightyOne.rc by CMakeLists.txt (the version numbers).
+#define wxUSE_NO_MANIFEST 1
+#include "wx/msw/wx.rc"
+
+// The first icon is the program's, in Explorer and on the taskbar
+// (made from port/resources/macos/EightyOne-1024.png).
+1 ICON "@EO_WIN_RESOURCES@/EightyOne.ico"
+
+1 VERSIONINFO
+FILEVERSION     @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,0,0
+PRODUCTVERSION  @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,0,0
+FILEOS          0x40004L        // VOS_NT_WINDOWS32
+FILETYPE        0x1L            // VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"            // US English, Unicode
+    BEGIN
+      VALUE "FileDescription",  "EightyOne+, an emulator of the Sinclair ZX range of computers"
+      VALUE "FileVersion",      "@PROJECT_VERSION@"
+      VALUE "ProductName",      "EightyOne+"
+      VALUE "ProductVersion",   "@PROJECT_VERSION@"
+      VALUE "InternalName",     "EightyOne"
+      VALUE "OriginalFilename", "EightyOne.exe"
+      VALUE "LegalCopyright",   "GNU General Public License, version 2 or later"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

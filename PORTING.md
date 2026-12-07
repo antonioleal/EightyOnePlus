@@ -1240,7 +1240,26 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    `EO_...` on Windows, as kernel32 has them too.  Serial ports and TCP
    sockets (`comms.cpp`) are stand-ins for now that report "not available"
    (their tests skipped on Windows), as are a few Unix-only checks (sparse
-   files).  Next: the front end.
+   files).  *Done, the program:* `EightyOne.exe` builds for x64, the
+   core and game-controller tests pass, and it runs: the ZX81 starts at
+   50 fps in a Win32 window, and the form gallery saves all 52 forms with
+   Windows' own controls.  The three GUI files that show the VCL forms
+   (`formview.cpp`, `menubar.cpp`, `gallery.cpp`) see both `windows.h`:
+   on Windows our types are Windows' own (`DWORD` an `unsigned long`,
+   `HWND` a `struct HWND__*` ...), and when the real header came first
+   ours adds only what it lacks (`port/compat/windows_overlay.h`); those
+   files get the other compatibility headers through forwarding ones, so
+   wxWidgets finds the system's `windows.h`, `dos.h` and `mmsystem.h`.
+   Twenty more of our functions are `EO_...` on Windows, as user32, gdi32
+   and winmm have them (`port/compat/eo_win_names.h`).  Settings in
+   `%APPDATA%\EightyOne`; crash reports (`crashhandler_win.cpp`) as
+   `crash.log` with "module+offset" addresses and a `crash.dmp`
+   minidump; `port/resources/windows`: the icon (the Mac's), version and a
+   manifest (Common Controls 6, per-monitor DPI, UTF-8).  Programs started
+   over SSH run in a hidden session: I start them in the desktop session
+   with a scheduled task, and a minimised or closed remote session draws
+   nothing (every capture black).  Next: ARM64, then sound, keyboard and
+   game controllers by hand.
 3. **Tests.**  Over SSH: the core and game-controller tests and
    `eightyone-headless`'s test screens.  The program and the form gallery
    started on the desktop (a scheduled task, as a program started over SSH
@@ -1258,7 +1277,8 @@ Windows, like macOS, does not tell upper from lower case in file names, so
 
 - **Windows 11, x86_64 and ARM64**: see "Windows port (plan)" above;
   phase 1 (dependencies and build) done; phase 2 (compile and run): the
-  core done, the front end next; later, serial ports and sockets.  I build and test on my
+  core and the program run on x64, ARM64 next; later, serial ports and
+  sockets.  I build and test on my
   Windows 11 x86_64 PC; ARM64 is tested in CI (perhaps later in QEMU).
 - **Keyboard map and emulator, back and forth**: switching between the
   keyboard map window (F1) and the emulator window should work, Alt-Tab

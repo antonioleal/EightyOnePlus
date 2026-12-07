@@ -4,6 +4,10 @@
 #ifndef EO_COMPAT_MMSYSTEM_H
 #define EO_COMPAT_MMSYSTEM_H
 #include "windows.h"
+#if defined(_WIN32) && defined(_WINDOWS_)
+/* (Windows, with the real <windows.h>: its mmsystem.h; the port's own
+   names are in windows_overlay.h.) */
+#else
 
 #define JOYERR_NOERROR   0
 #define JOYERR_PARMS     165
@@ -72,4 +76,5 @@ void EO_SetJoystick(int id, int connected, const char* name,
 #ifdef __cplusplus
 }
 #endif
+#endif /* the real <windows.h> first */
 #endif

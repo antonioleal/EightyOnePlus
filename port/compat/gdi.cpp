@@ -206,11 +206,11 @@ TSize EO_TextExtent(int length)
 /* --------------------------------------------- canvases' and bitmaps' DCs */
 
 // A canvas's own DC (TCanvas::Handle), drawing on the canvas.
-void* EO_GdiCanvasDC(TCanvas* canvas)
+HDC EO_GdiCanvasDC(TCanvas* canvas)
 {
         GdiDC* dc = Make<GdiDC>();
         dc->canvas = canvas;
-        return dc;
+        return (HDC)dc;
 }
 
 // Frees any GDI object (a canvas's DC or a bitmap's HBITMAP when released).
@@ -300,7 +300,7 @@ COLORREF GetSysColor(int index)
 
 HDC CreateCompatibleDC(HDC)
 {
-        return Make<GdiDC>();
+        return (HDC)Make<GdiDC>();
 }
 
 BOOL DeleteDC(HDC dc)
@@ -338,7 +338,7 @@ HBRUSH CreateSolidBrush(COLORREF c)
 {
         GdiBrush* b = Make<GdiBrush>();
         b->colour = c;
-        return b;
+        return (HBRUSH)b;
 }
 
 HBITMAP CreateCompatibleBitmap(HDC, int width, int height)
@@ -349,7 +349,7 @@ HBITMAP CreateCompatibleBitmap(HDC, int width, int height)
         b->bitmap->Width = std::max(width, 1);
         b->bitmap->Height = std::max(height, 1);
         b->bitmap->Canvas->Changed();           // a canvas, white
-        return b;
+        return (HBITMAP)b;
 }
 
 HBITMAP CreateDIBSection(HDC, const BITMAPINFO* info, UINT, void** bits, HANDLE, DWORD)
@@ -361,7 +361,7 @@ HBITMAP CreateDIBSection(HDC, const BITMAPINFO* info, UINT, void** bits, HANDLE,
         b->topDown = info->bmiHeader.biHeight < 0;
         b->dib.assign((size_t)b->dibWidth * b->dibHeight, RGBQUAD{ 0, 0, 0, 0 });
         if (bits) *bits = b->dib.data();
-        return b;
+        return (HBITMAP)b;
 }
 
 int FillRect(HDC dc, const RECT* r, HBRUSH brush)

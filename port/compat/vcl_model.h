@@ -486,7 +486,7 @@ public:
         bool PixelArt = false;
 
         // An HDC drawing on this canvas (the GDI emulation, gdi.cpp).
-        void* Handle;
+        HDC Handle;
         ~TCanvas();
         // For the GDI emulation: the pixels, then Changed() after writing.
         TColor* Pixels32() { Fit(); return pixels_.data(); }
@@ -523,7 +523,7 @@ private:
 void EO_DrawText(TCanvas* canvas, int x, int y, const char* text, int length,
                  TColor fg, TColor bg, bool opaque, const TRect* clip);
 TSize EO_TextExtent(int length);                // 'length' characters' size
-void* EO_GdiCanvasDC(TCanvas* canvas);          // a canvas's HDC
+HDC EO_GdiCanvasDC(TCanvas* canvas);            // a canvas's HDC
 void* EO_GdiBitmapFor(TBitmap* bitmap);         // a bitmap's HBITMAP
 void EO_GdiRelease(void* handle);               // frees either
 // Decodes a Windows .bmp (1/4/8/24/32 bits, uncompressed) into 'bitmap';
@@ -1578,7 +1578,7 @@ public:
         {
                 Visible = false;                // as in the VCL: shown by Show()
                 Color = clBtnFace;
-                Handle = this;                  // an HWND for the GDI emulation (GetClientRect)
+                Handle = (HWND)this;            // an HWND for the GDI emulation (GetClientRect)
                 canvas_.Brush->Color = clWhite; // VCL brush default
                 Instances().push_back(this);
         }

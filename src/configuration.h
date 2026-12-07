@@ -26,11 +26,10 @@
 #undef BYTE
 #endif
 
-#if defined(__GNUC__) || defined(_MSC_VER)
+#if defined(__GNUC__) && !defined(_WIN32)
 /* LP64 (Linux x86_64): 'long' is 64 bits, but the code relies on DWORD being
-   exactly 32 bits (pixel plotting, file formats).  Visual Studio's (the
-   Windows port's) unsigned long is 32 bits, but another type than
-   uint32_t, which the port's interfaces use: uint32_t there too. */
+   exactly 32 bits (pixel plotting, file formats).  (Windows: Windows' own
+   DWORD, a 32-bit unsigned long, the same type as in its <windows.h>.) */
 #include <stdint.h>
 typedef uint32_t            DWORD;
 #else
