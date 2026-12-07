@@ -1153,6 +1153,17 @@ Wayland), and the fixes:
   sets its width (the BASIC lister fits its listing; its "Info" button
   was cut off on the Mac).  The BASIC loader options' increment box was
   cut off on both.
+- **The hardware dialog's machine buttons** (`WidenCaptionButtons`): the
+  65-unit buttons were made for Windows' old 8-point font, and each
+  caption that did not fit was shrunk on its own (`FitLabel`), so the
+  captions came in two or three sizes on Windows and the Mac ("48K
+  Spectrum+" alone on GTK).  Now every picture button with a caption gets
+  the width the widest caption needs in the normal font, each row is
+  spaced out again with its gap, and the form widens when a row outgrows
+  its page (the page controls are anchored to the right).  Upstream
+  anchors Apply to the left though it sits right of OK and Cancel, which
+  follow the right edge; on a wider form they covered it, so the port
+  anchors it to the right too (`port/forms/forms.cpp`).
 - **Radio buttons on the Mac**: see "Form controls" above (the hardware
   information editor showed one selection in the whole form, the full
   screen settings none).
@@ -1300,7 +1311,10 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    the data directory when it holds `ROMs`, and the tree's `src` folder
    otherwise.  Settings stay in `%APPDATA%\EightyOne`.  The CI makes
    both zips, unpacks each, starts that program and makes its form
-   gallery, and uploads the zips.
+   gallery, and uploads the zips.  Afterwards: the program's icon in
+   Explorer was wxWidgets' (Windows takes the first icon in the
+   resources, named ones first, by name: ours is now `aaaa`, as in
+   wxWidgets' samples); the About box says "EightyOne+ for Windows".
 
 ## Next steps
 
@@ -1309,26 +1323,6 @@ Windows, like macOS, does not tell upper from lower case in file names, so
   portable zip for each; later, serial ports and sockets, and perhaps an
   installer and code signing.  I build and test on my
   Windows 11 x86_64 PC; ARM64 is tested in CI (perhaps later in QEMU).
-- **Windows: the program's icon**: `EightyOne.exe` shows the wxWidgets
-  icon (in Explorer and elsewhere), not the EightyOne+ logo.  Probable
-  cause: Windows takes the first icon in the resources, and named ones
-  (those of `wx/msw/wx.rc`) come before numbered ones, so ours (`1 ICON`
-  in `port/resources/windows/EightyOne.rc.in`) is not first; wxWidgets'
-  own samples name theirs `aaaa` for this reason.
-- **Windows: the About box's credit**: on Windows it should read
-  "© 2026 Antonio Leal (EightyOne+ for Windows)"; it says "for Linux",
-  as `port/forms/forms.cpp` has only a macOS (`__APPLE__`) and a Linux
-  caption.
-- **Windows: the Hardware window's machine buttons**: their captions come
-  in different sizes: "ZX80" and "ZX81" in the normal font, "16K
-  Spectrum", "48K Spectrum" and "Spectrum 128" smaller, "48K Spectrum+"
-  smaller still (form gallery, `HW-Sinclair.png` and the other tabs).
-  `FitLabel` in `port/gui/formview.cpp` shrinks each button's font on its
-  own until its caption fits the 65-pixel button.  They should all be the
-  same size: preferably make the buttons (and the window) wider so every
-  caption fits in the normal font; otherwise give all of them the
-  smallest size any needs.  (GTK shrinks only "48K Spectrum+", less
-  visibly; check that it and macOS stay right.)
 - **Keyboard map and emulator, back and forth**: switching between the
   keyboard map window (F1) and the emulator window should work, Alt-Tab
   included, so the map can stay open beside the emulator.

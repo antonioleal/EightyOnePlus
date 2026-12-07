@@ -830,6 +830,8 @@ void FormView::Build()
                         });
         }
 
+        WidenCaptionButtons();
+
         for (TComponent* comp : form_->Components)
         {
                 TControl* c = As<TControl>(comp);
@@ -899,6 +901,63 @@ void FormView::FitControls()
         if (right <= 0 || need <= 0) return;
         form_->ClientWidth += need;
         form_->ApplyAnchors(need, 0);
+        minClientWidth_ = form_->ClientWidth;
+}
+
+// The hardware form's machine buttons (picture buttons with a caption, in
+// rows) are 65 units wide, made for Windows' old 8-point font; this
+// toolkit's font may not fit "48K Spectrum+" there.  Rather than shrink
+// some captions (FitLabel), all such buttons get the width the widest
+// caption needs, each row is spaced out again with its old gap, and the
+// form widens when a row no longer fits its page (the page controls are
+// anchored to the right, so they widen with it), as if designed so.
+void FormView::WidenCaptionButtons()
+{
+        std::vector<TSpeedButton*> buttons;
+        int text = 0;           // the widest caption, in pixels
+        for (TComponent* comp : form_->Components)
+        {
+                TSpeedButton* b = As<TSpeedButton>(comp);
+                if (!b || b->Caption.IsEmpty() || b->Glyph->Data.empty() || !b->Parent) continue;
+                buttons.push_back(b);
+                wxString caption = W(b->Caption);
+                caption.Replace("&", "");
+                wxToggleButton probe(this, wxID_ANY, caption);
+                text = std::max(text, probe.GetTextExtent(caption).x);
+                probe.Hide();
+        }
+        if (buttons.size() < 2) return;
+
+        int width = (int)std::ceil((text + 12) / scale_);       // the caption and some room
+        int widest = 0;
+        for (TSpeedButton* b : buttons) widest = std::max(widest, b->Width);
+        if (width <= widest) return;
+
+        // Rows: buttons with the same parent and top, left to right.
+        std::map<std::pair<TControl*, int>, std::vector<TSpeedButton*>> rows;
+        for (TSpeedButton* b : buttons) rows[{ b->Parent, b->Top }].push_back(b);
+        int grow = 0;
+        for (auto& kv : rows)
+        {
+                std::vector<TSpeedButton*>& row = kv.second;
+                std::sort(row.begin(), row.end(), [](TSpeedButton* a, TSpeedButton* b) { return a->Left < b->Left; });
+                int gap = row.size() > 1 ? std::max(0, row[1]->Left - row[0]->Left - row[0]->Width) : 2;
+                int x = row[0]->Left;
+                for (TSpeedButton* b : row)
+                {
+                        b->Left = x;
+                        b->Width = width;
+                        x += width + gap;
+                }
+                // The room on its page: a tab sheet is its page control
+                // less the VCL's 4-unit border on each side.
+                TControl* parent = kv.first.first;
+                int room = As<TTabSheet>(parent) && parent->Parent ? parent->Parent->Width - 8 : parent->Width;
+                if (room > 0) grow = std::max(grow, x - gap - room);
+        }
+        if (grow <= 0) return;
+        form_->ClientWidth += grow;
+        form_->ApplyAnchors(grow, 0);
         minClientWidth_ = form_->ClientWidth;
 }
 

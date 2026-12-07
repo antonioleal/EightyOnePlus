@@ -226,6 +226,8 @@ static void AddPortCredit(TAbout* about)
         credit->Parent = about;
 #ifdef __APPLE__
         credit->Caption = "\xA9 2026 Antonio Leal (EightyOne+ for macOS)";        // Latin-1, like the .dfm captions
+#elif defined(_WIN32)
+        credit->Caption = "\xA9 2026 Antonio Leal (EightyOne+ for Windows)";
 #else
         credit->Caption = "\xA9 2026 Antonio Leal (EightyOne+ for Linux)";
 #endif
@@ -423,6 +425,11 @@ void CreateForms()
         CreateForm(HW);
         FormCreated(HW);
         SharpenZXpandInfo(HW);
+        // Apply sits right of OK and Cancel, which follow the right edge
+        // while upstream anchors it to the left: when the form widens (its
+        // machine buttons, FormView::WidenCaptionButtons) it must follow
+        // them, not be covered by them.
+        HW->Apply->Anchors = akRight | akBottom;
 
         // Port: the forms are created in a few milliseconds, so the
         // splash stays up a moment longer over the running emulator; the

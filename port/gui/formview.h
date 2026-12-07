@@ -124,6 +124,9 @@ private:
         void AutoSizeForm();
         // Widens the form if a combo or tool bar button outgrew it (Build).
         void FitControls();
+        // Widens picture buttons with captions (the hardware form's
+        // machines) so that every caption fits in the normal font (Build).
+        void WidenCaptionButtons();
         // Places a right-justified or centred label's text (Create, Sync).
         void AlignLabel(TControl* c, wxStaticText* s);
 

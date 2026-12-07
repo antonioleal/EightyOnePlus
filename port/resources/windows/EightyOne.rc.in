@@ -4,9 +4,11 @@
 #define wxUSE_NO_MANIFEST 1
 #include "wx/msw/wx.rc"
 
-// The first icon is the program's, in Explorer and on the taskbar
-// (made from port/resources/macos/EightyOne-1024.png).
-1 ICON "@EO_WIN_RESOURCES@/EightyOne.ico"
+// The program's icon, in Explorer and on the taskbar (made from
+// port/resources/macos/EightyOne-1024.png).  Windows shows the first icon
+// in the resources, where named ones come before numbered ones, sorted by
+// name: "aaaa" comes before wx.rc's (as in wxWidgets' samples).
+aaaa ICON "@EO_WIN_RESOURCES@/EightyOne.ico"
 
 1 VERSIONINFO
 FILEVERSION     @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,0,0
