@@ -51,7 +51,9 @@ $SdlArchive = "SDL3-$SdlVersion.tar.gz"
 $SdlUrl = "https://github.com/libsdl-org/SDL/releases/download/release-$SdlVersion/$SdlArchive"
 $SdlSha256 = '60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427'
 
-if (-not $Arch) { $Arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' } }
+. (Join-Path $PSScriptRoot 'vsenv.ps1')
+Set-Alias Run Invoke-Checked
+if (-not $Arch) { $Arch = Get-HostArch }
 
 $Top = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $Deps = Join-Path $Top 'deps'
@@ -66,8 +68,6 @@ if (-not $Force -and (Test-Path $Stamp) -and ((Get-Content $Stamp -Raw).Trim() -
     exit 0
 }
 
-. (Join-Path $PSScriptRoot 'vsenv.ps1')
-Set-Alias Run Invoke-Checked
 Enter-VsEnv $Arch
 
 # The cmake to use: $env:CMAKE (CMakeLists.txt passes its own), else the one

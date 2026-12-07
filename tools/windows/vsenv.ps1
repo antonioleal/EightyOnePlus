@@ -7,7 +7,9 @@
 #   Enter-VsEnv x64        # or arm64 (cross-compiled on an x64 machine)
 
 function Get-HostArch {
-    if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
+    # A 32-bit or emulated PowerShell names the machine's architecture in
+    # PROCESSOR_ARCHITEW6432.
+    if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'arm64' } else { 'x64' }
 }
 
 function Enter-VsEnv([ValidateSet('x64', 'arm64')] [string] $Arch) {

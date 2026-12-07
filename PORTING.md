@@ -1277,6 +1277,14 @@ Windows, like macOS, does not tell upper from lower case in file names, so
 4. **CI.**  `windows-x64` (`windows-latest`) and `windows-arm64`
    (GitHub's ARM64 Windows runner): build, tests, test screens, the
    program for 15 seconds, the form gallery, the programs uploaded.
+   *Written:* the `windows` job in `.github/workflows/build.yml`; the
+   ARM64 one builds natively on ARM64 Windows 11 (no cross-compiling)
+   and runs everything there.  zlib, SDL3 and wxWidgets are kept in the
+   cache until `build-deps.ps1` changes.  Each program's machine code is
+   checked in its header (x64 or ARM64), and the uploaded programs
+   still read `ROMs` from `../src` until phase 5.  On my PC the steps
+   up to the test screens pass; the program and the form gallery run
+   only on the runner's desktop.
 5. **Packaging**, to decide when it runs: a portable zip per architecture,
    an installer (Inno Setup installs the right one from a single file) or
    both; code signing (without it SmartScreen warns of an unknown
@@ -1285,8 +1293,8 @@ Windows, like macOS, does not tell upper from lower case in file names, so
 ## Next steps
 
 - **Windows 11, x86_64 and ARM64**: see "Windows port (plan)" above;
-  phase 1 (dependencies and build) done; phase 2 (compile and run): the
-  core and the program run on x64, ARM64 next; later, serial ports and
+  phases 1-3 (dependencies and build, compile and run, tests) done;
+  phase 4 (CI on x64 and ARM64) written; later, serial ports and
   sockets.  I build and test on my
   Windows 11 x86_64 PC; ARM64 is tested in CI (perhaps later in QEMU).
 - **Keyboard map and emulator, back and forth**: switching between the

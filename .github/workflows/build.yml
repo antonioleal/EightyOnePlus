@@ -7,6 +7,10 @@
 #          distribution's own package, built and installed.
 #   macos  GitHub's Apple Silicon Macs: build, tests natively (arm64), the
 #          same screens as on Intel, the app started, and the disk image.
+#   windows  Windows on x64 and on ARM64 (GitHub's Windows 11 ARM64
+#          runner, native): zlib, SDL3 and wxWidgets built once and kept
+#          in the cache, build, tests, the same screens, the program
+#          started, the form gallery, and the programs.
 name: Build
 
 on:
@@ -227,3 +231,124 @@ jobs:
         with:
           name: EightyOnePlus-dmg
           path: EightyOnePlus-*.dmg
+
+  windows:
+    name: windows-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            cpu: AMD64
+            runner: windows-latest
+          - arch: arm64
+            cpu: ARM64
+            runner: windows-11-arm
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      SDL_AUDIO_DRIVER: dummy
+      BUILD: build-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+
+      - name: Machine
+        run: |
+          $env:PROCESSOR_ARCHITECTURE
+          $env:PROCESSOR_IDENTIFIER
+          (Get-CimInstance Win32_OperatingSystem).Caption + ' ' + [Environment]::OSVersion.Version
+          & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property displayName
+          python --version
+          if ($env:PROCESSOR_ARCHITECTURE -ne '${{ matrix.cpu }}') { throw "not a ${{ matrix.cpu }} machine" }
+
+      # zlib, SDL3 and wxWidgets built by tools/windows/build-deps.ps1.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0
+        with:
+          path: |
+            deps/downloads
+            deps/windows-${{ matrix.arch }}
+          key: deps-windows-${{ matrix.arch }}-${{ hashFiles('tools/windows/build-deps.ps1') }}
+
+      - name: Build and test
+        run: .\build.ps1 -Arch ${{ matrix.arch }} -Test
+
+      # The machine code of every program (the PE header's machine field).
+      - name: Programs
+        run: |
+          $want = @{ x64 = 0x8664; arm64 = 0xAA64 }['${{ matrix.arch }}']
+          foreach ($exe in Get-ChildItem "$env:BUILD\*.exe") {
+            $bytes = [IO.File]::ReadAllBytes($exe.FullName)
+            $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+            $machine = [BitConverter]::ToUInt16($bytes, $pe + 4)
+            '{0,-24} machine 0x{1:X4}  {2} bytes' -f $exe.Name, $machine, $exe.Length
+            if ($machine -ne $want) { throw "$($exe.Name) is not ${{ matrix.arch }} code" }
+          }
+
+      - name: Same screens as on Linux and the Mac
+        run: |
+          New-Item -ItemType Directory -Force screens | Out-Null
+          & "$env:BUILD\eightyone-headless.exe" --machine zx81 --frames 300 --type 'p2+2|' --ppm screens\zx81.ppm
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$env:BUILD\eightyone-headless.exe" --machine spec48 --frames 300 --ppm screens\spec48.ppm
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $bad = 0
+          foreach ($m in @{ zx81 = $env:ZX81_SHA256; spec48 = $env:SPEC48_SHA256 }.GetEnumerator()) {
+            $sha = (Get-FileHash -Algorithm SHA256 "screens\$($m.Key).ppm").Hash.ToLower()
+            if ($sha -eq $m.Value) { "screens\$($m.Key).ppm: OK" } else { "screens\$($m.Key).ppm: FAILED ($sha)"; $bad++ }
+          }
+          exit $bad
+
+      # The program runs for 15 seconds, without sound; a picture of the
+      # screen goes with the test screens.
+      - name: Start the program
+        run: |
+          $p = Start-Process "$PWD\$env:BUILD\EightyOne.exe" -PassThru
+          Start-Sleep 15
+          try {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object Drawing.Bitmap $r.Width, $r.Height
+            [Drawing.Graphics]::FromImage($bmp).CopyFromScreen($r.Location, [Drawing.Point]::Empty, $r.Size)
+            $bmp.Save("$PWD\screens\app.png")
+          } catch { "no screenshot: $_" }
+          $crash = "$env:APPDATA\EightyOne\crash.log"
+          if (Test-Path $crash) { Get-Content $crash; exit 1 }
+          if ($p.HasExited) { throw "the program stopped (exit code $($p.ExitCode))" }
+          Stop-Process -Id $p.Id
+
+      # A picture of every form (gallery/index.html in the artifact), to
+      # compare the forms on Windows, GTK and Cocoa.
+      - name: Form gallery
+        timeout-minutes: 10
+        run: |
+          $p = Start-Process "$PWD\$env:BUILD\EightyOne.exe" -ArgumentList '--form-gallery', "`"$PWD\gallery`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            Get-Content gallery\EightyOne-gallery-settings\crash.log -ErrorAction SilentlyContinue
+            throw "the form gallery failed (exit code $($p.ExitCode))"
+          }
+          (Get-ChildItem gallery\*.png).Count.ToString() + ' pictures'
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: always()
+        with:
+          name: gallery-windows-${{ matrix.arch }}
+          path: gallery/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: always()
+        with:
+          name: screens-windows-${{ matrix.arch }}
+          path: screens/
+          if-no-files-found: ignore
+
+      # The programs alone (they read ROMs/ from ../src): packaging is
+      # PORTING.md's phase 5.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: programs-windows-${{ matrix.arch }}
+          path: |
+            ${{ env.BUILD }}/*.exe
+            ${{ env.BUILD }}/*.pdb
