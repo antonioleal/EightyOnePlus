@@ -9,8 +9,9 @@
 #          same screens as on Intel, the app started, and the disk image.
 #   windows  Windows on x64 and on ARM64 (GitHub's Windows 11 ARM64
 #          runner, native): zlib, SDL3 and wxWidgets built once and kept
-#          in the cache, build, tests, the same screens, the program
-#          started, the form gallery, and the programs.
+#          in the cache, build, tests, the same screens, the portable
+#          zip, and the program unpacked from it started and its form
+#          gallery.
 name: Build
 
 on:
@@ -300,11 +301,24 @@ jobs:
           }
           exit $bad
 
+      # The release zip (packages/Windows/make-zip.ps1), unpacked: the
+      # program that is shipped is the one started below.
+      - name: Portable zip
+        run: |
+          .\packages\Windows\make-zip.ps1 -Arch ${{ matrix.arch }}
+          $zip = Get-Item EightyOnePlus-*-windows-${{ matrix.arch }}.zip
+          $unpacked = Join-Path $env:RUNNER_TEMP unpacked
+          tar -xf $zip.FullName -C (New-Item -ItemType Directory -Force $unpacked)
+          $exe = Get-Item "$unpacked\*\EightyOne.exe"
+          if (-not (Test-Path (Join-Path $exe.DirectoryName 'ROMs\zx81.edition3.rom'))) { throw 'no ROMs in the zip' }
+          "PROGRAM=$($exe.FullName)" >> $env:GITHUB_ENV
+          Get-ChildItem $exe.DirectoryName | Format-Table -AutoSize Mode, Length, Name
+
       # The program runs for 15 seconds, without sound; a picture of the
       # screen goes with the test screens.
       - name: Start the program
         run: |
-          $p = Start-Process "$PWD\$env:BUILD\EightyOne.exe" -PassThru
+          $p = Start-Process $env:PROGRAM -PassThru
           Start-Sleep 15
           try {
             Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -323,7 +337,7 @@ jobs:
       - name: Form gallery
         timeout-minutes: 10
         run: |
-          $p = Start-Process "$PWD\$env:BUILD\EightyOne.exe" -ArgumentList '--form-gallery', "`"$PWD\gallery`"" -Wait -PassThru
+          $p = Start-Process $env:PROGRAM -ArgumentList '--form-gallery', "`"$PWD\gallery`"" -Wait -PassThru
           if ($p.ExitCode -ne 0) {
             Get-Content gallery\EightyOne-gallery-settings\crash.log -ErrorAction SilentlyContinue
             throw "the form gallery failed (exit code $($p.ExitCode))"
@@ -344,11 +358,10 @@ jobs:
           path: screens/
           if-no-files-found: ignore
 
-      # The programs alone (they read ROMs/ from ../src): packaging is
-      # PORTING.md's phase 5.
+      # The zip, as the disk image on macOS (an artifact is itself
+      # downloaded as a zip: this one holds the release zip).
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
-          name: programs-windows-${{ matrix.arch }}
-          path: |
-            ${{ env.BUILD }}/*.exe
-            ${{ env.BUILD }}/*.pdb
+          name: EightyOnePlus-windows-${{ matrix.arch }}
+          path: EightyOnePlus-*-windows-${{ matrix.arch }}.zip
+          compression-level: 0

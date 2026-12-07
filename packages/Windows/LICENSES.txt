@@ -1,0 +1,34 @@
+EightyOne+ - licences
+=====================
+
+EightyOne (src/*) and the port (port/*, tools/*, packages/*,
+CMakeLists.txt, build.sh): GPL-2.0-or-later, see GPL-2.txt.
+  Copyright 2003-2025 Michael D Wynne, Charlie Robson, Paul Farrow and the
+  EightyOne contributors; EightyOne+ port copyright 2026 Antonio Leal.
+
+libdsk (src/libdsk/*): LGPL-2.0-or-later, copyright 2001 John Elliott.
+
+lib765 (src/lib765/*): copyright John Elliott; the Z80 core from Fuse,
+copyright Philip Kendall; the AY code from Z81, copyright Russell Marks.
+Each keeps its own licence (see the headers of their sources).
+
+ROM images (ROMs/*, ROM Cartridges/*): copyright their respective owners
+(Sinclair Research, Amstrad and others).  They are distributed as with
+upstream EightyOne 1.41, for use with the emulator; Amstrad has allowed the
+Sinclair ROMs to be distributed for use with emulators.
+
+Libraries built into the program (statically linked):
+
+  wxWidgets 3.2.12 - wxWindows Library Licence, Version 3.1 (the LGPL with
+  an exception that allows static linking).  https://www.wxwidgets.org
+  wxWidgets includes libpng, libjpeg, libtiff, expat, PCRE2 and NanoSVG,
+  each under its own permissive licence.
+
+  SDL3 3.4.22 - zlib licence, copyright Sam Lantinga.
+  https://www.libsdl.org
+
+  zlib 1.4 - zlib licence, copyright Jean-loup Gailly and Mark Adler.
+  https://zlib.net
+
+  The Microsoft C/C++ runtime (Visual Studio), linked statically as
+  Microsoft's licence for it allows.

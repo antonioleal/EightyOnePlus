@@ -93,10 +93,18 @@ int EightyOneApp::OnExit()
 
 // Where ROMs/, Examples/ ... are: $EIGHTYONE_DATADIR, or the build's
 // EO_DEFAULT_DATADIR (relative to the program's directory if relative).
+// On Windows the program's own folder comes first when it holds ROMs/:
+// the portable zip (packages/Windows/make-zip.ps1) is the build's program
+// with the data beside it.
 static std::string DataDir()
 {
         const char* env = getenv("EIGHTYONE_DATADIR");
-        return env && *env ? std::string(env) : eo::FromProgramDir(EO_DEFAULT_DATADIR);
+        if (env && *env) return env;
+#ifdef _WIN32
+        std::string own = eo::FromProgramDir("./");
+        if (wxDirExists(wxString::FromUTF8(own + "ROMs"))) return own;
+#endif
+        return eo::FromProgramDir(EO_DEFAULT_DATADIR);
 }
 
 // The user's settings directory: $XDG_CONFIG_HOME/EightyOne, or

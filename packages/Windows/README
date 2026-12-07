@@ -1,0 +1,52 @@
+EightyOne+ for Windows - portable zip
+====================================
+
+make-zip.ps1 builds EightyOne.exe from this source tree, as it is on disk,
+and puts it in a zip together with its ROMs, examples and documentation:
+
+    EightyOnePlus-<version>-windows-x64.zip     Windows 10 or 11, x86_64
+    EightyOnePlus-<version>-windows-arm64.zip   Windows 11 on ARM64
+
+Each is a 64-bit program for its processor.  It needs nothing installed:
+wxWidgets, SDL3, zlib and the C runtime are linked into it.
+
+Build, in PowerShell (needs Visual Studio 2022 or later, or its Build
+Tools, with the C++ tools for the architecture and the C++ CMake tools,
+and Python 3):
+
+    packages\Windows\make-zip.ps1                # this machine's architecture
+    packages\Windows\make-zip.ps1 -Arch arm64    # ARM64, cross-compiled on x64
+
+The first run downloads and builds zlib, SDL3 and wxWidgets into deps\
+(tools\windows\build-deps.ps1; a few minutes, once per architecture).  The
+program is built in build-release-<arch>, and the tests are run when the
+machine can run them.  The zip goes to the top of the source tree (-OutDir
+for another folder).
+
+Install: unpack the zip anywhere (for example into your Documents or
+C:\Program Files) and run EightyOne.exe in the unpacked folder.  Keep the
+folder together: the program reads its ROMs from there.
+
+The program is not signed, so Windows warns about it when the zip was
+downloaded:
+
+  - SmartScreen: "Windows protected your PC".  Click "More info", then
+    "Run anyway".  Windows asks only once.
+  - Or, before unpacking, right-click the zip, choose Properties, tick
+    "Unblock" and click OK; then nothing is asked.  In PowerShell, for an
+    unpacked folder:
+        Get-ChildItem -Recurse | Unblock-File
+  - Smart App Control (Windows 11) refuses programs that are not signed,
+    with no "Run anyway".  If it is on, EightyOne+ can only run with it
+    turned off (Windows Security > App & browser control > Smart App
+    Control).
+
+Each user's settings, writable copies of the examples, the non-volatile
+memory images and the ZXpand SD card are kept in %APPDATA%\EightyOne.  To
+remove EightyOne+, delete the unpacked folder and that folder.  If the
+program crashes it writes crash.log (and crash.dmp) there.
+
+Serial ports and TCP sockets (Interface 1 or TS2050 RS232) are not
+available on Windows yet.
+
+Licences: Licences.txt and GPL-2.txt in the zip (LICENSES.txt here).

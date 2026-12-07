@@ -1175,7 +1175,7 @@ Wayland), and the fixes:
   two labels.  Its buttons look a little greyed out, as in other GTK
   programs there (I compared with Geany): that is the theme (PiXtrix).
 
-## Windows port (plan)
+## Windows port
 
 Upstream's EightyOne is a 32-bit Windows program (C++Builder, which cannot
 make ARM64 programs); people have asked me for x86_64 and ARM builds.  The
@@ -1277,25 +1277,37 @@ Windows, like macOS, does not tell upper from lower case in file names, so
 4. **CI.**  `windows-x64` (`windows-latest`) and `windows-arm64`
    (GitHub's ARM64 Windows runner): build, tests, test screens, the
    program for 15 seconds, the form gallery, the programs uploaded.
-   *Written:* the `windows` job in `.github/workflows/build.yml`; the
+   *Done:* the `windows` job in `.github/workflows/build.yml`; the
    ARM64 one builds natively on ARM64 Windows 11 (no cross-compiling)
    and runs everything there.  zlib, SDL3 and wxWidgets are kept in the
    cache until `build-deps.ps1` changes.  Each program's machine code is
-   checked in its header (x64 or ARM64), and the uploaded programs
-   still read `ROMs` from `../src` until phase 5.  On my PC the steps
+   checked in its header (x64 or ARM64); since phase 5 the job uploads
+   the zips.  On my PC the steps
    up to the test screens pass; the program and the form gallery run
-   only on the runner's desktop.
-5. **Packaging**, to decide when it runs: a portable zip per architecture,
-   an installer (Inno Setup installs the right one from a single file) or
-   both; code signing (without it SmartScreen warns of an unknown
-   publisher); README and PORTING sections.
+   only on the runner's desktop.  The first run was green on both
+   (Windows Server 2025 and Windows 11 ARM64, with Visual Studio 2026).
+5. **Packaging.**  I chose a portable zip per architecture, no installer,
+   and no code signing: the README explains SmartScreen's warning, as it
+   does Gatekeeper's on macOS.  `packages/Windows/make-zip.ps1` builds a
+   Release program in `build-release-ARCH`, runs the tests when the
+   machine can, and makes `EightyOnePlus-<version>-windows-ARCH.zip`: one
+   folder with `EightyOne.exe`, the ROMs, ROM cartridges, documentation,
+   examples, NV memory and ZXpand card (as the Linux packages install
+   them), `Release history.txt`, `GPL-2.txt`, `Licences.txt`
+   (`packages/Windows/LICENSES.txt`) and `Read me.txt`
+   (`packages/Windows/README`).  The zip holds the same program as a
+   development build: on Windows `EightyOne.exe` uses its own folder as
+   the data directory when it holds `ROMs`, and the tree's `src` folder
+   otherwise.  Settings stay in `%APPDATA%\EightyOne`.  The CI makes
+   both zips, unpacks each, starts that program and makes its form
+   gallery, and uploads the zips.
 
 ## Next steps
 
-- **Windows 11, x86_64 and ARM64**: see "Windows port (plan)" above;
-  phases 1-3 (dependencies and build, compile and run, tests) done;
-  phase 4 (CI on x64 and ARM64) written; later, serial ports and
-  sockets.  I build and test on my
+- **Windows 11, x86_64 and ARM64**: see "Windows port" above;
+  done: the build, the program, the tests, the CI on x64 and ARM64 and a
+  portable zip for each; later, serial ports and sockets, and perhaps an
+  installer and code signing.  I build and test on my
   Windows 11 x86_64 PC; ARM64 is tested in CI (perhaps later in QEMU).
 - **Keyboard map and emulator, back and forth**: switching between the
   keyboard map window (F1) and the emulator window should work, Alt-Tab
