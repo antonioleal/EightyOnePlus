@@ -21,7 +21,9 @@ the factor): sharper than the .bmp when the dialogs are scaled up.
 
 With no NAME, every picture that has no PNG yet (a keyboard traced from a
 scan, tools/keyboards/kbtrace.py, is never overwritten); --all redoes them
-all, traced keyboards included (upstream's pictures again).
+all, traced keyboards included (upstream's pictures again), but not the
+ones made or retouched by hand (kbtrace.py's LAYOUTS: retouched, or a
+photo), which only a NAME redoes.
 """
 
 import io
@@ -36,6 +38,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from dfm2cpp import GLYPH_PROPS, load_dfm  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "keyboards"))
+from kbtrace import LAYOUTS  # noqa: E402
+
+# Keyboard pictures made or retouched by hand: --all leaves them alone.
+HAND_MADE = {name for name, layout in LAYOUTS.items()
+             if layout.get("retouched") or layout.get("style") == "photo"}
 
 KEYBOARD_FORMS = ("Keyboard_.dfm", "Keypad_.dfm", "KeyboardFunctions_.dfm")
 
@@ -162,6 +170,8 @@ def main():
         bmp, transparent, port, copy = targets[name]
         dst = os.path.join(port, name + ".png")
         if not args and not every and os.path.exists(dst):
+            continue
+        if not args and name in HAND_MADE:
             continue
         a = bmp_image(bmp)
         key = a[-1, 0].copy()                   # bottom-left pixel

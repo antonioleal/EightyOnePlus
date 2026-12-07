@@ -487,7 +487,9 @@ squeezed.  The TS1500 with ZXpand (`ts1500zxpandkb`) is the same picture
 with the ZXpand's legends, as upstream's ZXpand picture has them, added
 by `tools/keyboards/ts1500zxpand.py`: ZXPAND over LPRINT and CONFIG over
 LLIST (stacked, smaller), CAT/COPY above Z, in Liberation Sans (the
-picture's Arial).  The Jupiter Ace (`acekb`) is
+picture's Arial).  The R470 (`r470kb`) is also a picture I made by hand:
+its six grey graphics blocks (8, I, A, S, D, F) drawn chequered as the
+ZX81's, and the case extended above and below to the box's proportions.  The Jupiter Ace (`acekb`) is
 its photo used as it is, turned 0.55 degrees so the rows of keys are
 level, as a PNG (`style="photo"`).  The ZX
 Spectrum 48K (`spec48kb`) is a photo used as it is: cropped and corrected

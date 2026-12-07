@@ -182,6 +182,10 @@ LAYOUTS = {
     # The Jupiter Ace: the photo itself, levelled (style "photo").  The
     # "keys" style below traced it before.
     "acekb": dict(scan="Jupiter_ACE.png", style="photo", level=True),
+    # The R470: a picture I made by hand (since 2026-12-07), with the ZX81's
+    # grey blocks chequered and margins to fill the 505x223 box.  Never traced:
+    # its entry only keeps this script (and bmp2png.py --all) off it.
+    "r470kb": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),
