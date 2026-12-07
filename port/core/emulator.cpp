@@ -279,6 +279,15 @@ bool Initialise(const std::string& dataDir, const std::string& configDir)
         ForceDirectories(config.c_str());
 
 #ifdef _WIN32
+        // The user's folder as $HOME, as on Linux and macOS (the serial
+        // port's default output file, libdsk), with '/'.
+        const char* home = getenv("HOME");
+        const char* profile = getenv("USERPROFILE");
+        if (!(home && *home) && profile && *profile)
+                _putenv_s("HOME", forwardSlashes(profile).c_str());
+#endif
+
+#ifdef _WIN32
         const char* tmp = getenv("TEMP");
         std::string temp = withSlash(forwardSlashes(tmp && *tmp ? tmp : "C:/Windows/Temp")) + temporaryFolder;
 #else

@@ -143,8 +143,14 @@ int main(int argc, char** argv)
         HeadlessHost host;
         SetHost(&host);
 
+#ifdef _WIN32
+        const char* appData = getenv("APPDATA");
+        std::string config = std::string(appData && *appData ? appData : ".") + "/eightyone-headless";
+        for (char& c : config) if (c == '\\') c = '/';
+#else
         const char* home = getenv("HOME");
         std::string config = std::string(home ? home : "/tmp") + "/.config/eightyone-headless";
+#endif
 
         if (!eo::Initialise(data, config)) return 1;
         if (!eo::SelectMachine(machineType, model)) return 1;

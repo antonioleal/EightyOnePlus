@@ -1264,7 +1264,15 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    `eightyone-headless`'s test screens.  The program and the form gallery
    started on the desktop (a scheduled task, as a program started over SSH
    is not shown), compared with the GTK and Cocoa galleries.  By hand:
-   sound, keyboard, game controllers.
+   sound, keyboard, game controllers.  *Done so far:* the test screens'
+   SHA-256 are the same as on Linux and macOS; the gallery, compared form
+   by form with GTK's, showed three faults, fixed: the controls on panels
+   and tool bars were hidden (Windows draws a panel over sibling
+   controls: there they are its children), the up/down arrows were "?"
+   (the GUI's strings are now UTF-8; only the core's are Windows-1252),
+   and `$HOME` (the serial port's default file) is `%USERPROFILE%`.  Still
+   to do: the splash screen's text has a white box, the live memory
+   overview's menu strip is buttons.
 4. **CI.**  `windows-x64` (`windows-latest`) and `windows-arm64`
    (GitHub's ARM64 Windows runner): build, tests, test screens, the
    program for 15 seconds, the form gallery, the programs uploaded.

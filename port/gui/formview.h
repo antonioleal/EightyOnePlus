@@ -134,6 +134,7 @@ private:
         std::map<TControl*, wxWindow*> widgets_;        // each control's widget
         std::map<TControl*, wxRect> geometry_;          // last applied, in .dfm units
         std::map<TControl*, wxWindow*> pages_;          // TTabSheet -> notebook page
+        std::map<TControl*, wxWindow*> panels_;         // Windows: TPanel/TToolBar -> its panel
         std::map<TControl*, wxNotebook*> notebooks_;    // TPageControl -> notebook
         bool hasGrid_;                  // a grid view scrolls itself: no TScrollBar
         unsigned canvasVersion_;        // of the form's canvas, when last painted

@@ -756,8 +756,14 @@ FormView::Placement FormView::Place(TControl* control)
 
         auto page = pages_.find(parent);
         if (page != pages_.end()) return Placement{ page->second, 0, 0 };
+#ifdef __WXMSW__
+        // Windows: the controls on a panel or tool bar are its children
+        // (as siblings, the panel would be drawn over them).
+        auto panel = panels_.find(parent);
+        if (panel != panels_.end()) return Placement{ panel->second, 0, 0 };
+#endif
 
-        // Group boxes and panels are siblings of their children.
+        // Group boxes (and elsewhere panels) are siblings of their children.
         Placement p = Place(parent);
         p.dx += parent->Left;
         p.dy += parent->Top;
@@ -836,6 +842,9 @@ void FormView::Build()
                 if (w)
                 {
                         widgets_[c] = w;
+#ifdef __WXMSW__
+                        if (IsContainer(c) && wxDynamicCast(w, wxPanel)) panels_[c] = w;    // (Place)
+#endif
                         geometry_[c] = Geometry(c);
                         BindMouseAndKeys(c, w);
                 }

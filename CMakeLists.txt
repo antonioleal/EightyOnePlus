@@ -81,11 +81,15 @@ if(WIN32)
 
   # Upstream's Latin-1 strings keep their bytes, as GCC and Clang keep them
   # (the port's own sources are ASCII): read and written as Windows-1252,
-  # so nothing is converted.  POSIX names (strdup, unlink ...) and the C
-  # functions Visual Studio calls unsafe are used as they are.
-  # __cplusplus as the standard says (Visual Studio reports C++98 without
-  # /Zc:__cplusplus; upstream's SP0256 types.h tests it).
-  add_compile_options(/source-charset:windows-1252 /execution-charset:windows-1252
+  # so nothing is converted.  The GUI's targets (property EO_UTF8) take
+  # UTF-8 instead, as wxWidgets reads their "\u25B8"-style strings.  POSIX
+  # names (strdup, unlink ...) and the C functions Visual Studio calls
+  # unsafe are used as they are.  __cplusplus as the standard says (Visual
+  # Studio reports C++98 without /Zc:__cplusplus; upstream's SP0256
+  # types.h tests it).
+  set(eo_utf8 $<BOOL:$<TARGET_PROPERTY:EO_UTF8>>)
+  add_compile_options($<IF:${eo_utf8},/utf-8,/source-charset:windows-1252>
+                      $<$<NOT:${eo_utf8}>:/execution-charset:windows-1252>
                       /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_WARNINGS /MP
                       $<$<COMPILE_LANGUAGE:CXX>:/Zc:__cplusplus>)
   # libdsk's header wants to know, under WIN32 (which CMake defines), that
@@ -490,6 +494,7 @@ if(EO_BUILD_GUI)
   else()
     target_sources(eightyone PRIVATE ${PORT}/gui/capture.cpp ${PORT}/gui/crashhandler.cpp)
   endif()
+  set_target_properties(eightyone PROPERTIES EO_UTF8 ON)   # (Windows: see above)
   if(NOT WIN32)
     # Function names in crash reports (crashhandler.cpp).
     set_target_properties(eightyone PROPERTIES ENABLE_EXPORTS ON)
@@ -591,6 +596,7 @@ if(EO_BUILD_GUI)
 
   # The SDL3 game controller source, tested with SDL's virtual gamepad.
   add_executable(eo-gamepad-tests ${PORT}/tests/gamepad_tests.cpp ${PORT}/gui/gamepads.cpp)
+  set_target_properties(eo-gamepad-tests PROPERTIES EO_UTF8 ON)
   target_include_directories(eo-gamepad-tests PRIVATE ${PORT}/gui)
   target_link_libraries(eo-gamepad-tests PRIVATE SDL3::SDL3)
   target_compile_options(eo-gamepad-tests PRIVATE ${EO_WARNINGS})
