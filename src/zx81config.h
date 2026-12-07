@@ -421,7 +421,11 @@ extern ZX81 zx81;
 extern ZX97 zx97;
 extern SPECTRUM spectrum;
 extern TV tv;
+#ifdef __cplusplus
+extern "C" MACHINE machine;
+#else
 extern MACHINE machine;
+#endif
 extern MOUSE mouse;
 extern ROMCARTRIDGE romcartridge;
 extern EMULATOR emulator;

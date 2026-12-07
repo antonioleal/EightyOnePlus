@@ -15,15 +15,20 @@
  */
 #include "emulator.h"
 
+#include <ctype.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <errno.h>
 #include <dirent.h>
+#ifndef _WIN32
 #include <spawn.h>
 #include <sys/wait.h>
+#endif
 #include <vector>
 
+#ifndef _WIN32
 extern "C" char** environ;
+#endif
 
 #include "vcl_model.h"
 #include "zx81config.h"
@@ -136,12 +141,22 @@ static void unpackArchives(const std::string& dir)
         closedir(d);
         for (const std::string& archive : archives)
         {
+#ifdef _WIN32
+                // Windows 10 and 11 have bsdtar, which reads .tar.xz; by its
+                // full path (another tar, e.g. Git's, reads "D:/..." as a host).
+                const char* root = getenv("SystemRoot");
+                std::string tar = std::string(root && *root ? root : "C:\\Windows") + "\\System32\\tar.exe";
+                if (_spawnl(_P_WAIT, tar.c_str(), "tar", "-xJf", ("\"" + archive + "\"").c_str(),
+                            "-C", ("\"" + dir + "\"").c_str(), NULL) == 0)
+                        remove(archive.c_str());
+#else
                 const char* argv[] = { "tar", "-xJf", archive.c_str(), "-C", dir.c_str(), NULL };
                 pid_t pid;
                 int status = 0;
                 if (posix_spawnp(&pid, "tar", NULL, NULL, (char* const*)argv, environ) == 0 &&
                     waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0)
                         remove(archive.c_str());
+#endif
         }
         for (const std::string& folder : folders) unpackArchives(folder);
 }
@@ -207,16 +222,34 @@ FullScreenOptions GetFullScreenOptions()
         return o;
 }
 
+// Windows' paths with '/' between folders, as everywhere in the port
+// (Windows accepts both).
+static std::string forwardSlashes(std::string path)
+{
+        for (char& c : path) if (c == '\\') c = '/';
+        return path;
+}
+
+// "/..." (or "C:/..." on Windows).
+static bool isAbsolute(const std::string& path)
+{
+        if (!path.empty() && (path[0] == '/' || path[0] == '\\')) return true;
+#ifdef _WIN32
+        if (path.size() >= 2 && isalpha((unsigned char)path[0]) && path[1] == ':') return true;
+#endif
+        return false;
+}
+
 std::string ProgramPath()
 {
         char exe[4096];
         DWORD n = GetModuleFileName(NULL, exe, sizeof(exe));
-        return n ? std::string(exe, n) : std::string();
+        return n ? forwardSlashes(std::string(exe, n)) : std::string();
 }
 
 std::string FromProgramDir(const std::string& path)
 {
-        if (!path.empty() && path[0] == '/') return path;
+        if (isAbsolute(path)) return path;
         std::string dir = ProgramPath();
         if (dir.empty()) return path;           // relative to the current directory
         dir.erase(dir.rfind('/') + 1);
@@ -225,7 +258,7 @@ std::string FromProgramDir(const std::string& path)
         char real[4096];
         if (realpath(result.c_str(), real))
         {
-                std::string tidy(real);
+                std::string tidy = forwardSlashes(real);
                 if (!path.empty() && path[path.size() - 1] == '/') tidy += '/';
                 return tidy;
         }
@@ -245,8 +278,13 @@ bool Initialise(const std::string& dataDir, const std::string& configDir)
 
         ForceDirectories(config.c_str());
 
+#ifdef _WIN32
+        const char* tmp = getenv("TEMP");
+        std::string temp = withSlash(forwardSlashes(tmp && *tmp ? tmp : "C:/Windows/Temp")) + temporaryFolder;
+#else
         const char* tmp = getenv("TMPDIR");
         std::string temp = withSlash(tmp && *tmp ? tmp : "/tmp") + temporaryFolder;
+#endif
         ForceDirectories(temp.c_str());
 
         // As upstream: paths first, load_config() derives others from cwd.

@@ -15,7 +15,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#ifndef _WIN32
 #include <sys/wait.h>
+#endif
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #include <stdlib.h>
@@ -91,7 +93,9 @@ DWORD GetLastError(void)
 HINSTANCE ShellExecute(HWND hwnd, LPCSTR operation, LPCSTR file, LPCSTR parameters, LPCSTR directory, int show)
 {
         char target[4096];
+#ifndef _WIN32
         pid_t pid;
+#endif
         (void)hwnd; (void)operation; (void)show;
 
         if (parameters && *parameters)
@@ -99,6 +103,11 @@ HINSTANCE ShellExecute(HWND hwnd, LPCSTR operation, LPCSTR file, LPCSTR paramete
                          (directory && *directory && directory[strlen(directory) - 1] != '/') ? "/" : "", parameters);
         else
                 snprintf(target, sizeof(target), "%s", file ? file : "");
+
+#ifdef _WIN32
+        /* Windows: the shell's own default handler (eo_win.c). */
+        return (HINSTANCE)(intptr_t)(eo_shell_open(target) ? 33 : 0);
+#else
 
         /* Double fork: the opener is reparented to init, so no zombie is
            left behind and the emulator does not wait for it. */
@@ -118,6 +127,7 @@ HINSTANCE ShellExecute(HWND hwnd, LPCSTR operation, LPCSTR file, LPCSTR paramete
         }
         if (pid > 0) waitpid(pid, NULL, 0);
         return (HINSTANCE)(intptr_t)(pid > 0 ? 33 : 0);   /* > 32 = success */
+#endif
 }
 
 /* ------------------------------------------------------------ File handles */
@@ -144,6 +154,9 @@ HANDLE CreateFile(LPCSTR name, DWORD access, DWORD share, void* security,
         default: break;
         }
 
+#ifdef _WIN32
+        mode |= O_BINARY;       /* not text mode: no CR/LF translation */
+#endif
         fd = open(name, mode, 0644);
         if (fd < 0) return INVALID_HANDLE_VALUE;
         return (HANDLE)(intptr_t)fd;
@@ -193,7 +206,9 @@ DWORD GetModuleFileName(HMODULE h, char* buf, DWORD size)
         ssize_t n;
         (void)h;
         if (!buf || !size) return 0;
-#ifdef __APPLE__
+#if defined(_WIN32)
+        n = (ssize_t)eo_exe_path(buf, size);
+#elif defined(__APPLE__)
         {
                 char raw[4096];
                 uint32_t rawSize = sizeof(raw);
@@ -217,6 +232,7 @@ DWORD GetModuleFileName(HMODULE h, char* buf, DWORD size)
 }
 
 /* ---------------------------------------------------------------- Paths */
+#ifndef _WIN32  /* Windows' C library has _fullpath */
 
 /* 'path' made absolute (from the working directory), '\\' turned into
    '/', and "." / ".." resolved without touching the file system.
@@ -272,6 +288,7 @@ char* _fullpath(char* abs, const char* path, size_t size)
         abs[len] = '\0';
         return abs;
 }
+#endif
 
 /* ---------------------------------------------------------------- Joystick */
 
@@ -285,9 +302,22 @@ static struct
         DWORD x, y, z, r, buttons;      /* axes 0..65535; button bits */
 } joysticks[MAX_JOYSTICKS];
 
+/* Centres all axes, once, so that an unplugged-then-reported stick reads
+   neutral. */
+static void initJoysticks(void)
+{
+        static int done;
+        int i;
+        if (done) return;
+        done = 1;
+        for (i = 0; i < MAX_JOYSTICKS; i++)
+                joysticks[i].x = joysticks[i].y = joysticks[i].z = joysticks[i].r = 32767;
+}
+
 void EO_SetJoystick(int id, int connected, const char* name,
                     DWORD x, DWORD y, DWORD z, DWORD r, DWORD buttons)
 {
+        initJoysticks();
         if (id < 0 || id >= MAX_JOYSTICKS) return;
         joysticks[id].connected = connected;
         if (name)
@@ -309,6 +339,7 @@ UINT joyGetNumDevs(void)
 
 UINT joyGetDevCaps(UINT id, JOYCAPS* caps, UINT size)
 {
+        initJoysticks();
         if (id >= MAX_JOYSTICKS || !caps || size < sizeof(JOYCAPS)) return JOYERR_PARMS;
         if (!joysticks[id].connected) return JOYERR_UNPLUGGED;
 
@@ -322,6 +353,7 @@ UINT joyGetDevCaps(UINT id, JOYCAPS* caps, UINT size)
 
 UINT joyGetPosEx(UINT id, JOYINFOEX* info)
 {
+        initJoysticks();
         if (id >= MAX_JOYSTICKS || !info) return JOYERR_PARMS;
         if (!joysticks[id].connected) return JOYERR_UNPLUGGED;
 
@@ -331,14 +363,6 @@ UINT joyGetPosEx(UINT id, JOYINFOEX* info)
         info->dwRpos = joysticks[id].r;
         info->dwButtons = joysticks[id].buttons;
         return JOYERR_NOERROR;
-}
-
-/* Centre all axes so that an unplugged-then-reported stick reads neutral. */
-__attribute__((constructor)) static void initJoysticks(void)
-{
-        int i;
-        for (i = 0; i < MAX_JOYSTICKS; i++)
-                joysticks[i].x = joysticks[i].y = joysticks[i].z = joysticks[i].r = 32767;
 }
 
 /* ----------------------------------------------------------- Display modes */

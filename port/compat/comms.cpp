@@ -10,6 +10,22 @@
 #include "CPort.hpp"
 #include "ScktComp.hpp"
 
+#include <stdlib.h>
+
+TBaudRate StrToBaudRate(const AnsiString& s)
+{
+        static const struct { int baud; TBaudRate rate; } rates[] = {
+                { 110, br110 }, { 300, br300 }, { 600, br600 }, { 1200, br1200 }, { 2400, br2400 },
+                { 4800, br4800 }, { 9600, br9600 }, { 14400, br14400 }, { 19200, br19200 },
+                { 38400, br38400 }, { 56000, br56000 }, { 57600, br57600 }, { 115200, br115200 },
+                { 128000, br128000 }, { 256000, br256000 } };
+        int baud = atoi(s.c_str());
+        for (const auto& r : rates)
+                if (r.baud == baud) return r.rate;
+        return brCustom;
+}
+
+#ifndef _WIN32
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -80,18 +96,6 @@ static speed_t Speed(int baud)
 }
 
 // "9600" -> br9600; brCustom when the component has no name for the rate.
-TBaudRate StrToBaudRate(const AnsiString& s)
-{
-        static const struct { int baud; TBaudRate rate; } rates[] = {
-                { 110, br110 }, { 300, br300 }, { 600, br600 }, { 1200, br1200 }, { 2400, br2400 },
-                { 4800, br4800 }, { 9600, br9600 }, { 14400, br14400 }, { 19200, br19200 },
-                { 38400, br38400 }, { 56000, br56000 }, { 57600, br57600 }, { 115200, br115200 },
-                { 128000, br128000 }, { 256000, br256000 } };
-        int baud = atoi(s.c_str());
-        for (const auto& r : rates)
-                if (r.baud == baud) return r.rate;
-        return brCustom;
-}
 
 void TComPort::ModemLine(int bit, bool on)
 {
@@ -409,3 +413,79 @@ int TCustomWinSocket::SendBuf(const void* buffer, int count)
         }
         return n > 0 ? (int)n : 0;
 }
+
+#else   /* _WIN32 */
+
+/* Windows, for now: no serial ports are listed and a connection cannot be
+ * opened (Open throws, TClientSocket reports eeConnect).  The real ones
+ * (the Win32 serial API, Winsock) are still to do: PORTING.md, "Windows
+ * port (plan)". */
+#include <errno.h>
+
+TComPort::TComPort(TComponent* owner)
+        : TComponent(owner), BaudRate(br9600), CustomBaudRate(9600), DataBits(dbEight),
+          StopBits(sbOneStopBit), Parity(&parity_), Connected(false),
+          fd_(-1), reported_(0), sending_(false), timer_(NULL)
+{
+}
+
+TComPort::~TComPort() {}
+
+AnsiString TComPort::DevicePath(const AnsiString& port)
+{
+        std::string s = port.str();
+        size_t open = s.find('('), close = s.rfind(')');
+        if (open != std::string::npos && close != std::string::npos && close > open)
+                return AnsiString(s.substr(open + 1, close - open - 1).c_str());
+        return port;
+}
+
+
+void TComPort::ModemLine(int, bool) {}
+void TComPort::SetDTR(bool) {}
+void TComPort::SetRTS(bool) {}
+void TComPort::SetBreak(bool) {}
+void TComPort::ApplySettings() {}
+void TComPort::Poll(TObject*) {}
+
+void TComPort::Open()
+{
+        throw EComPort(AnsiString("Serial ports are not available on Windows yet: ") + Port);
+}
+
+void TComPort::Close() { Connected = false; }
+int TComPort::Read(void*, int) { return 0; }
+int TComPort::Write(const void*, int) { return 0; }
+void TComPort::ClearBuffer(bool, bool) {}
+
+void EO_EnumerateSerialPorts(TStrings*) {}
+
+TClientSocket::TClientSocket(TComponent* owner)
+        : TComponent(owner), Port(0), Active(false), Socket(&socket_), socket_(this)
+{
+}
+
+TClientSocket::~TClientSocket() {}
+
+void TClientSocket::Open()
+{
+        socket_.Fail(eeConnect, ECONNREFUSED);
+}
+
+void TClientSocket::Close() { Active = false; }
+
+void TCustomWinSocket::Fail(TErrorEvent event, int error)
+{
+        fd_ = -1;
+        connecting_ = false;
+        owner_->Active = false;
+        int code = error;
+        if (owner_->OnError) owner_->OnError(owner_, this, event, code);
+}
+
+bool TCustomWinSocket::Ready() { return false; }
+int TCustomWinSocket::ReceiveLength() { return 0; }
+int TCustomWinSocket::ReceiveBuf(void*, int) { return 0; }
+int TCustomWinSocket::SendBuf(const void*, int) { return 0; }
+
+#endif  /* _WIN32 */

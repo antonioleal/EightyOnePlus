@@ -32,7 +32,7 @@ BYTE P_ROMBK0;
 BYTE LATD = 0xff;
 
 unsigned short globalAmount;
-BYTE globalIndex;
+WORD globalIndex;     // zxpandcore.cpp and zxpandcom.cpp count it as a WORD
 
 BYTE LEDs;
 

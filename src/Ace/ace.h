@@ -32,7 +32,12 @@ extern BYTE ace_opcode_fetch(int Address);
 extern void ace_writeport(int Address, int Data, int *tstates);
 extern BYTE ace_readport(int Address, int *tstates);
 extern int ace_contend(int Address, int states, int time);
-extern int tstates, event_next_event;
+#ifdef __cplusplus
+extern "C" int tstates;
+#else
+extern int tstates;
+#endif
+extern int event_next_event;
 extern int framepos, nmiGeneratorEnabled, syncOutputWhite, frametstates;
 extern int tStatesCount;
 extern int emulation_stop;

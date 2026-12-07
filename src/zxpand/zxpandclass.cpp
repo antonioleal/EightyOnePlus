@@ -9,7 +9,7 @@ extern void zx_process_write(void);
 BYTE* gdp;
 BYTE mode;
 
-BYTE ring_error;
+volatile BYTE ring_error;
 
 extern void mapJS(unsigned char, unsigned char);
 

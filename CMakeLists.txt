@@ -83,8 +83,11 @@ if(WIN32)
   # (the port's own sources are ASCII): read and written as Windows-1252,
   # so nothing is converted.  POSIX names (strdup, unlink ...) and the C
   # functions Visual Studio calls unsafe are used as they are.
+  # __cplusplus as the standard says (Visual Studio reports C++98 without
+  # /Zc:__cplusplus; upstream's SP0256 types.h tests it).
   add_compile_options(/source-charset:windows-1252 /execution-charset:windows-1252
-                      /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_WARNINGS /MP)
+                      /D_CRT_SECURE_NO_WARNINGS /D_CRT_NONSTDC_NO_WARNINGS /MP
+                      $<$<COMPILE_LANGUAGE:CXX>:/Zc:__cplusplus>)
   # libdsk's header wants to know, under WIN32 (which CMake defines), that
   # it is not a DLL; its own Windows config.h says so too.
   add_compile_definitions(NOTWINDLL)
@@ -136,6 +139,20 @@ set(EO_INCLUDE_DIRS
 if(NOT APPLE AND NOT WIN32)
   list(APPEND EO_INCLUDE_DIRS ${PORT}/compat/case-aliases)
 endif()
+# io.h and direct.h: the Windows C library's names (_open, _getcwd ...) on
+# POSIX.  Windows has the real ones, and instead the few POSIX names the
+# port uses (port/compat/win: unistd.h, strings.h, dirent.h, and
+# eo_posix.h, which every unit of the core includes first).
+if(WIN32)
+  list(APPEND EO_INCLUDE_DIRS ${PORT}/compat/win)
+  set(EO_POSIX_FIRST /FI${PORT}/compat/win/eo_posix.h)
+  # Every program: file names and the "A" API in UTF-8, as elsewhere.
+  set(EO_WIN_MANIFEST ${PORT}/compat/win/utf8.manifest)
+else()
+  list(APPEND EO_INCLUDE_DIRS ${PORT}/compat/posix)
+  set(EO_POSIX_FIRST)
+  set(EO_WIN_MANIFEST)
+endif()
 
 if(MSVC)
   # Level 3, without the conversions upstream's code is full of (int to
@@ -163,7 +180,20 @@ list(TRANSFORM LIBDSK_SOURCES PREPEND ${SRC}/libdsk/)
 add_library(eo_libdsk STATIC ${LIBDSK_SOURCES})
 target_include_directories(eo_libdsk PUBLIC ${SRC}/libdsk)
 target_compile_options(eo_libdsk PRIVATE ${EO_NO_WARNINGS})
+if(WIN32)   # src/libdsk/config.h's Windows branch
+  target_compile_definitions(eo_libdsk PRIVATE EO_LINUX_PORT)
+  target_include_directories(eo_libdsk PRIVATE ${PORT}/compat/win)
+  target_compile_options(eo_libdsk PRIVATE ${EO_POSIX_FIRST})
+endif()
 target_link_libraries(eo_libdsk PUBLIC ZLIB::ZLIB)
+
+# Windows: what eo_posix.h and dirent.h need from the Win32 API, built on
+# its own with the real <windows.h> (the core sees the compatibility one).
+if(WIN32)
+  add_library(eo_win STATIC ${PORT}/compat/win/eo_win.c)
+  target_include_directories(eo_win PRIVATE ${PORT}/compat/win)
+  target_link_libraries(eo_win PUBLIC shell32)
+endif()
 
 # ------------------------------------------------------------- emu core ---
 # Every non-form unit of EightyOne.bpr, minus the DirectX/Win32 back ends
@@ -239,8 +269,13 @@ function(eo_form name class header dfm)
   set(sources ${FORM_GEN}/${name}_dfm.cpp)
   if(ARGC GREATER 4)
     configure_file(${ARGV4} ${FORM_GEN}/${name}.cpp COPYONLY)
+    if(MSVC)
+      set(force_include "/FI${FORM_GEN}/${name}_dfm.h")
+    else()
+      set(force_include "-include;${FORM_GEN}/${name}_dfm.h")
+    endif()
     set_source_files_properties(${FORM_GEN}/${name}.cpp PROPERTIES
-      COMPILE_OPTIONS "-include;${FORM_GEN}/${name}_dfm.h"
+      COMPILE_OPTIONS "${force_include}"
       OBJECT_DEPENDS ${FORM_GEN}/${name}_dfm.h)
     list(APPEND sources ${FORM_GEN}/${name}.cpp)
   endif()
@@ -349,7 +384,7 @@ add_library(eo_core STATIC ${CORE_SOURCES} ${PORT_SOURCES} ${FORM_SOURCES} ${RES
 # Internal include path (compatibility headers, facades, upstream sources)
 # stays private; users of the library get the emulator API only.
 target_include_directories(eo_core PRIVATE ${EO_INCLUDE_DIRS} PUBLIC ${PORT}/core ${PORT}/host)
-target_compile_options(eo_core PRIVATE ${EO_WARNINGS})
+target_compile_options(eo_core PRIVATE ${EO_WARNINGS} ${EO_POSIX_FIRST})
 target_compile_definitions(eo_core PRIVATE EO_LINUX_PORT)
 if(NOT MSVC)
   set_source_files_properties(${SRC}/zxpand/zxpandcom.cpp PROPERTIES COMPILE_OPTIONS -Wno-narrowing)
@@ -359,6 +394,9 @@ endif()
 # opens password-protected entries, so leave decryption out.
 set_source_files_properties(${SRC}/zlib/minizip/unzip.c PROPERTIES COMPILE_DEFINITIONS NOUNCRYPT)
 target_link_libraries(eo_core PUBLIC eo_libdsk ZLIB::ZLIB)
+if(WIN32)
+  target_link_libraries(eo_core PUBLIC eo_win)
+endif()
 
 # ---------------------------------------------------------- headless test ---
 # Where the ROMs/ directory lives at run time.  By default the source
@@ -371,17 +409,19 @@ else()
   file(RELATIVE_PATH EO_DATADIR_DEFINE ${CMAKE_CURRENT_BINARY_DIR} ${SRC})
 endif()
 
-add_executable(eightyone-headless ${PORT}/headless/main.cpp)
+add_executable(eightyone-headless ${PORT}/headless/main.cpp ${EO_WIN_MANIFEST})
 target_link_libraries(eightyone-headless PRIVATE eo_core)
 target_include_directories(eightyone-headless PRIVATE ${EO_INCLUDE_DIRS})
+target_compile_options(eightyone-headless PRIVATE ${EO_POSIX_FIRST})
 target_compile_definitions(eightyone-headless PRIVATE EO_LINUX_PORT)
 target_compile_definitions(eightyone-headless PRIVATE EO_DEFAULT_DATADIR="${EO_DATADIR_DEFINE}/")
 
 # ------------------------------------------------------------------ tests ---
 enable_testing()
-add_executable(eo-core-tests ${PORT}/tests/core_tests.cpp)
+add_executable(eo-core-tests ${PORT}/tests/core_tests.cpp ${EO_WIN_MANIFEST})
 target_link_libraries(eo-core-tests PRIVATE eo_core)
 target_include_directories(eo-core-tests PRIVATE ${EO_INCLUDE_DIRS})
+target_compile_options(eo-core-tests PRIVATE ${EO_POSIX_FIRST})
 target_compile_definitions(eo-core-tests PRIVATE EO_LINUX_PORT)
 target_compile_definitions(eo-core-tests PRIVATE EO_DEFAULT_DATADIR="${EO_DATADIR_DEFINE}/")
 add_test(NAME core COMMAND eo-core-tests)

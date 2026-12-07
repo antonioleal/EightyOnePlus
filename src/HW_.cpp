@@ -59,7 +59,7 @@
 #include <set>
 extern std::set<int> dirtyBird;
 
-extern "C" BYTE ZX1541Mem[];
+extern BYTE ZX1541Mem[];
 
 extern void HWSetMachine(int machine, int speccy);
 extern int zx81_do_scanline(SCANLINE *CurScanLine);
@@ -75,7 +75,7 @@ static AnsiString programmableJoystickUp;
 static AnsiString programmableJoystickDown;
 static AnsiString programmableJoystickFire;
 
-extern char* zxpandSDCardFolderRoot;
+extern const char* zxpandSDCardFolderRoot;
 
 //---------------------------------------------------------------------------
 #pragma package(smart_init)

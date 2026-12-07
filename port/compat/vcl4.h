@@ -54,6 +54,8 @@ public:
         AnsiString(unsigned int v) : s_(std::to_string(v)) {}
         AnsiString(long v) : s_(std::to_string(v)) {}
         AnsiString(unsigned long v) : s_(std::to_string(v)) {}
+        AnsiString(long long v) : s_(std::to_string(v)) {}
+        AnsiString(unsigned long long v) : s_(std::to_string(v)) {}  // size_t on 64-bit Windows
         AnsiString(double v);                   // printf "%g"
 
         // The VCL returns a writable char*; upstream code relies on that.

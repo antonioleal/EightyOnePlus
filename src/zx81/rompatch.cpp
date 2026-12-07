@@ -25,7 +25,7 @@
 #include "WavCInterface.h"
 #include "rompatch.h"
 
-extern int TZXByte, TZXEventCounter;
+extern "C" int TZXByte, TZXEventCounter;
 #define TZX_BYTE_EMPTY -1
 
 int pop16(void)

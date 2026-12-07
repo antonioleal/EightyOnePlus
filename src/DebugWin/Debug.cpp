@@ -51,7 +51,7 @@ TDbg *Dbg;
 extern int frametstates, lineCounter, RasterY;
 extern BOOL syncOutputWhite, nmiGeneratorEnabled;
 extern int tStatesCount;
-extern unsigned char shift_store;
+extern int shift_store;
 
 extern unsigned char memory[];
 extern int lastMemoryReadAddrLo, lastMemoryWriteAddrLo;
@@ -83,9 +83,11 @@ int StepOverInstructionSize;
 int StepOverAddr;
 int StepOverStartAddr;
 bool StepOverInstruction;
+extern "C" {    // z80.c and z80_ops.c set them
 int StepOutRequested;
 int RetExecuted;
 int StackChange;
+}
 
 void DebugUpdate(void)
 {
@@ -954,7 +956,7 @@ void TDbg::UpdateVals(void)
         default:
                 RowCount->Caption = lineCounter;
                 Scanline->Caption = RasterY;
-                ShiftReg->Caption = Bin8(shift_store);
+                ShiftReg->Caption = Bin8((unsigned char)shift_store);
                 TStates->Caption = frametstates;
                 NMIGen->Caption = nmiGeneratorEnabled ? "On":"Off";
                 SyncOutput->Caption = syncOutputWhite ? "White":"Black";

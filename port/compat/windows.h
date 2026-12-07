@@ -13,7 +13,9 @@
 
 #include <stdint.h>
 #include <string.h>
+#ifndef _WIN32
 #include <strings.h>
+#endif
 #include <time.h>
 #include <limits.h>
 
@@ -61,20 +63,41 @@ typedef void* HWND;
 #define ZeroMemory(p, n) memset((p), 0, (n))
 #define CopyMemory(d, s, n) memcpy((d), (s), (n))
 
+#ifdef _WIN32
+/* Windows (Visual Studio): the C library has them, as _stricmp and _strnicmp. */
+#define stricmp _stricmp
+#define strcmpi _stricmp
+#define strnicmp _strnicmp
+#else
 #define stricmp strcasecmp
 #define _stricmp strcasecmp
 #define strcmpi strcasecmp
 #define strnicmp strncasecmp
 #define _strnicmp strncasecmp
+#endif
 
-/* Calling conventions. */
+/* Windows: kernel32 has these names too, so the port's own versions are
+   linked under others there. */
+#ifdef _WIN32
+#define CloseHandle    EO_CloseHandle
+#define GetLastError   EO_GetLastError
+#define ReadFile       EO_ReadFile
+#define WriteFile      EO_WriteFile
+#define SetFilePointer EO_SetFilePointer
+#define Sleep          EO_Sleep
+#endif
+
+/* Calling conventions: none (64-bit Windows ignores them too; upstream
+   writes Borland's "void _stdcall (*f)()", which Visual Studio refuses). */
 #define _stdcall
 #define __stdcall
 #define WINAPI
 #define CALLBACK
 
 typedef uint8_t byte;
-typedef int64_t __int64;
+#ifndef _MSC_VER
+typedef int64_t __int64;        /* a keyword in Visual Studio */
+#endif
 typedef uint32_t ULONG;
 typedef void* LPVOID;
 typedef uint8_t* LPBYTE;
@@ -239,7 +262,8 @@ int MessageBox(HWND hwnd, LPCSTR text, LPCSTR caption, UINT type);
 /* SetWindowPos: the GUI places and stacks the windows (a form that stays on
  * top says so in its .dfm); nothing to do. */
 #define HWND_TOPMOST ((HWND)-1)
-static inline BOOL SetWindowPos(HWND, HWND, int, int, int, int, UINT) { return TRUE; }
+static inline BOOL SetWindowPos(HWND h, HWND after, int x, int y, int cx, int cy, UINT flags)
+{ (void)h; (void)after; (void)x; (void)y; (void)cx; (void)cy; (void)flags; return TRUE; }
 #define SW_SHOWNORMAL 1
 HINSTANCE ShellExecute(HWND hwnd, LPCSTR operation, LPCSTR file, LPCSTR parameters, LPCSTR directory, int show);
 

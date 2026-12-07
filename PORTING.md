@@ -1220,7 +1220,27 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    resource file (icon, version) and a manifest (per-monitor DPI, modern
    controls, UTF-8); settings in `%APPDATA%\EightyOne`, ROMs beside the
    program; the crash handler with structured exceptions; a Win32 capture
-   for the form gallery.  x64 first, then ARM64.
+   for the form gallery.  x64 first, then ARM64.  *Done, the core:*
+   `eo_core`, `eightyone-headless` and the core tests build for x64 and
+   ARM64, and every core test passes on x64.  `port/compat/win` holds the
+   few POSIX names the core uses (`unistd.h`, `strings.h`, `dirent.h`,
+   `eo_posix.h`, which every core file includes first), with the Win32
+   calls behind them in `eo_win.c`, the only file built with the real
+   `windows.h`; `io.h` and `direct.h` moved to `port/compat/posix`, as
+   Windows has its own.  Example disk images are unpacked with Windows'
+   own `tar` (bsdtar reads `.tar.xz`); libdsk uses its portable drivers,
+   as on Linux.  A manifest makes file names UTF-8, as elsewhere.  What
+   Visual Studio refused that GCC accepted was mostly upstream's: C++
+   variables used from C without `extern "C"` (Visual Studio decorates
+   C++ variables, GCC does not), declarations not matching their
+   definitions (two were real bugs: `globalIndex` defined as a `BYTE` and
+   counted as a `WORD`, `shift_store` read as a `char` but an `int`),
+   Borland's `void _stdcall (*f)()`, `__attribute__((constructor))`.  The
+   compatibility layer's `Sleep`, `ReadFile` and four more are named
+   `EO_...` on Windows, as kernel32 has them too.  Serial ports and TCP
+   sockets (`comms.cpp`) are stand-ins for now that report "not available"
+   (their tests skipped on Windows), as are a few Unix-only checks (sparse
+   files).  Next: the front end.
 3. **Tests.**  Over SSH: the core and game-controller tests and
    `eightyone-headless`'s test screens.  The program and the form gallery
    started on the desktop (a scheduled task, as a program started over SSH
@@ -1237,7 +1257,8 @@ Windows, like macOS, does not tell upper from lower case in file names, so
 ## Next steps
 
 - **Windows 11, x86_64 and ARM64**: see "Windows port (plan)" above;
-  phase 1 (dependencies and build) done, phase 2 (compile and run) next.  I build and test on my
+  phase 1 (dependencies and build) done; phase 2 (compile and run): the
+  core done, the front end next; later, serial ports and sockets.  I build and test on my
   Windows 11 x86_64 PC; ARM64 is tested in CI (perhaps later in QEMU).
 - **Keyboard map and emulator, back and forth**: switching between the
   keyboard map window (F1) and the emulator window should work, Alt-Tab

@@ -43,7 +43,12 @@ extern BYTE spec48_getbyte(int Address);
 extern BYTE spec48_opcode_fetch(int Address);
 extern void spec48_writeport(int Address, int Data, int *tstates);
 extern BYTE spec48_readport(int Address, int *tstates);
-extern int tstates, event_next_event;
+#ifdef __cplusplus
+extern "C" int tstates;
+#else
+extern int tstates;
+#endif
+extern int event_next_event;
 extern int framepos, frametstates;
 extern BOOL nmiGeneratorEnabled, syncOutputWhite;
 extern int tStatesCount;

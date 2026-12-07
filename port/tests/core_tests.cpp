@@ -64,14 +64,18 @@ extern std::set<int> dirtyBird;        // memoryWindow.cpp
 #include "SerialPort.h"
 #include "Parallel.h"
 #include <fcntl.h>
+#ifndef _WIN32
 #include <poll.h>
 #include <termios.h>
+#endif
 #include "Joystick/Joystick.h"
 #include "mmsystem.h"
 #include "ScktComp.hpp"
+#ifndef _WIN32
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#endif
 #include <unistd.h>
 #include "Spectrum/spec48.h"
 #include "tzx/TZXFILE.h"
@@ -907,6 +911,10 @@ static void testInterface1(const std::string& dir)
 }
 
 // TClientSocket (Interface 1's TCP/IP serial link) against a local server.
+#ifdef _WIN32
+// Windows: no sockets yet (port/compat/comms.cpp).
+static void testClientSocket() { printf("client-socket: skipped on Windows\n"); }
+#else
 static void testClientSocket()
 {
         printf("client-socket\n");
@@ -953,6 +961,8 @@ static void testClientSocket()
 }
 
 // Drives > New hard disk: MakeHDF.cpp writes an RS-IDE .hdf image.
+#endif
+
 static void testMakeHDF(const std::string& dir)
 {
         printf("make-hdf\n");
@@ -1076,6 +1086,7 @@ static void testZXPrinter(const std::string& dir)
         HW->UpdateHardwareSettings(false);
 }
 
+#ifndef _WIN32
 // A pseudo-terminal standing in for a serial device: the emulator opens
 // the slave side (as "COMn (/dev/pts/N)"), the test reads/writes the master.
 static int openPty(std::string& slave)
@@ -1105,6 +1116,8 @@ static std::string readAvailable(int fd)
         }
         return got;
 }
+
+#endif
 
 // A whole file's contents ("" if it cannot be read).
 static std::string fileText(const std::string& path)
@@ -1144,6 +1157,7 @@ static void testPorts(const std::string& dir)
         ParallelPort->OKClick(NULL);
         CHECK(fileText(out) == "LPRINT", "printer port to a file");
 
+#ifndef _WIN32  // Windows: no serial devices yet (port/compat/comms.cpp)
         std::string slave;
         int master = openPty(slave);
         CHECK(master >= 0, "pseudo-terminal for a serial device");
@@ -1156,6 +1170,7 @@ static void testPorts(const std::string& dir)
         CHECK(readAvailable(master) == "SERIAL", "printer port to a serial device (upstream's hidden Port fixed)");
         ParallelPort->ComPortList->ItemIndex = 0;
         ParallelPort->OKClick(NULL);
+#endif
 
         std::string rs232 = dir + "/ts2050.txt";
         remove(rs232.c_str());
@@ -1169,6 +1184,7 @@ static void testPorts(const std::string& dir)
         SerialConfig->OKClick(NULL);
         CHECK(fileText(rs232) == "MODEM", "TS2050 serial port to a file");
 
+#ifndef _WIN32
         SerialConfig->ComPortList->Items->Add(device);
         SerialConfig->ComPortList->ItemIndex = SerialConfig->ComPortList->Items->Count - 1;
         SerialConfig->Enabled->Checked = true;
@@ -1187,6 +1203,11 @@ static void testPorts(const std::string& dir)
         SerialConfig->ComPortList->ItemIndex = 0;
         SerialConfig->OKClick(NULL);
         close(master);
+#else
+        SerialConfig->Enabled->Checked = false;
+        SerialConfig->ComPortList->ItemIndex = 0;
+        SerialConfig->OKClick(NULL);
+#endif
 }
 
 // First run: the folders the emulator writes to and the examples are copied
@@ -1198,7 +1219,9 @@ static void testUserFolders(const std::string& config)
         struct stat st;
         std::string vhd = config + "/Examples/ZX81 Programs/Storage (Non-Removable)/MWCFIde (Mike Wynne)/FatTest.vhd";
         CHECK(stat(vhd.c_str(), &st) == 0 && st.st_size == 134218240, "example disk image unpacked in the user's Examples");
+#ifndef _WIN32  // Windows' stat has no st_blocks (and its tar writes the zeros)
         CHECK(stat(vhd.c_str(), &st) == 0 && st.st_blocks * 512 < 8 * 1024 * 1024, "... and kept sparse (little disk space)");
+#endif
         CHECK(stat((vhd + ".tar.xz").c_str(), &st) != 0, "... its archive removed");
         CHECK(stat((config + "/NV_Memory/zx1541.nv").c_str(), &st) == 0 && st.st_size == 8192, "NV memory images copied");
         CHECK(stat((config + "/ZXpand_SD_Card/MENU.p").c_str(), &st) == 0, "ZXpand SD card copied");
@@ -1703,13 +1726,27 @@ int main()
         QuietHost host;
         SetHost(&host);
 
+#ifdef _WIN32
+        const char* tmp = getenv("TEMP");
+        std::string config = std::string(tmp && *tmp ? tmp : "C:\\Windows\\Temp") + "\\eightyone-tests";
+        for (char& c : config) if (c == '\\') c = '/';
+#else
         const char* tmp = getenv("TMPDIR");
         std::string config = std::string(tmp && *tmp ? tmp : "/tmp") + "/eightyone-tests";
+#endif
         // Start from upstream defaults, not a previous run's settings.
         remove((config + "/EightyOne.ini").c_str());
         // ... and a first run's copies of the user folders (testUserFolders)
         for (const char* folder : { "Examples", "NV_Memory", "ZXpand_SD_Card" })
+        {
+#ifdef _WIN32
+                std::string path = config + "\\" + folder;
+                for (char& c : path) if (c == '/') c = '\\';
+                if (system(("if exist \"" + path + "\" rmdir /s /q \"" + path + "\"").c_str()) != 0) return 1;
+#else
                 if (system(("rm -rf '" + config + "/" + folder + "'").c_str()) != 0) return 1;
+#endif
+        }
         if (!eo::Initialise(eo::FromProgramDir(EO_DEFAULT_DATADIR), config)) return 1;
 
         testSplash();

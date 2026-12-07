@@ -86,7 +86,7 @@ extern void LogInAccess(int address, BYTE data);
 extern void ResetLastIOAccesses();
 extern void DebugUpdate(void);
 extern void add_blank(SCANLINE *line, int tstates, BYTE colour);
-extern void LoadDock(char *filename);
+extern int LoadDock(char *filename);
 
 extern long noise;
 extern int SelectAYReg;
@@ -134,7 +134,7 @@ extern void ZXPrinterReset();
 extern void ZXPrinterWritePort(unsigned char Data);
 extern unsigned char ZXPrinterReadPort(void);
 extern void TZXWriteByte(unsigned char Byte);
-extern int TZXEventCounter;
+extern "C" int TZXEventCounter;
 int InteruptPosition;
 int SPECFlashLoading=0;
 int fts=0;
@@ -150,16 +150,16 @@ BOOL insertWaitsWhileSP0256Busy;
 
 extern AnsiString AdjustPathIfReplacementRom(char* curRom);
 
-extern unsigned short RZXCounter;
+extern "C" unsigned short RZXCounter;
 extern RZX_INFO rzx;
 
 int TIMEXByte, TIMEXMode, TIMEXColour;
 int TIMEXPage, TIMEXBank;
 
 int PlusDPaged, PlusDMemSwap;
-extern wd1770_drive PlusDDrives[], *PlusDCur;
+extern "C" wd1770_drive PlusDDrives[], *PlusDCur;
 
-int USEFDC765DLL;
+extern "C" { int USEFDC765DLL; }    // floppy.c reads it
 extern "C" void LoadFDC765DLL(void);
 
 extern void spec_load_z80(char *fname);

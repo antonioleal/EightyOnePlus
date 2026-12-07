@@ -43,7 +43,7 @@ typedef unsigned long ulong;
 
 #include <cstdint>
 
-#elif defined(__STDC_VERSION__) || defined(__APPLE__)
+#elif defined(__STDC_VERSION__) || defined(__APPLE__) || defined(_MSC_VER)
 
 #include <stdint.h>
 

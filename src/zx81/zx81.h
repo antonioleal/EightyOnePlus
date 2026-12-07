@@ -34,7 +34,12 @@ extern BYTE zx81_opcode_fetch(int Address);
 extern void zx81_writeport(int Address, int Data, int *tstates);
 extern BYTE zx81_readport(int Address, int *tstates);
 extern int zx81_contend(int Address, int states, int time);
-extern int tstates, event_next_event;
+#ifdef __cplusplus
+extern "C" int tstates;
+#else
+extern int tstates;
+#endif
+extern int event_next_event;
 extern int framepos, frametstates;
 extern BOOL nmiGeneratorEnabled, syncOutputWhite;
 extern int tStatesCount;

@@ -74,7 +74,7 @@ extern void ZXPrinterReset();
 extern void ZXPrinterWritePort(unsigned char Data);
 extern unsigned char ZXPrinterReadPort(BYTE idleDataBus);
 extern int ACEMICState, ACETopBorder, ACELeftBorder;
-extern int TZXEventCounter;
+extern "C" int TZXEventCounter;
 extern void TZXWriteByte(unsigned char Byte);
 
 extern int lastMemoryReadAddrLo, lastMemoryWriteAddrLo;

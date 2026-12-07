@@ -32,7 +32,7 @@
 #pragma resource "*.dfm"
 TMemSave *MemSave;
 
-extern char memory[];
+extern BYTE memory[];
 extern BYTE spec48_getbyte(int Address);
 extern void spec48_setbyte(int Address, int Data);
 extern int TIMEXMode;
@@ -144,7 +144,7 @@ void __fastcall TMemSave::SaveClick(TObject *Sender)
                 if (f)
                 {
                         int len,i;
-                        char *p = memory+addr;
+                        char *p = (char *)memory+addr;
 
                         len=fread(p, 1, 65536, f);
 

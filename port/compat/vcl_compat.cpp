@@ -21,6 +21,8 @@
 #include <sys/stat.h>
 #include <fstream>
 #include <algorithm>
+#include <chrono>
+#include <thread>
 
 /* ---------------------------------------------------------------- AnsiString */
 
@@ -289,12 +291,17 @@ bool ForceDirectories(const AnsiString& path)
 {
         std::string p = path.str();
         if (p.empty()) return false;
-        for (std::string::size_type i = 1; i <= p.size(); i++)
+        // Windows: "C:/..." (or '\\'), and no folder to make for the drive.
+        std::string::size_type first = 1;
+        if (p.size() >= 2 && p[1] == ':') first = 3;
+        for (std::string::size_type i = first; i <= p.size(); i++)
         {
-                if (i == p.size() || p[i] == '/')
+                if (i == p.size() || p[i] == '/' || p[i] == '\\')
                 {
                         std::string part = p.substr(0, i);
-                        if (::mkdir(part.c_str(), 0755) != 0 && errno != EEXIST)
+                        struct stat st;
+                        if (::mkdir(part.c_str(), 0755) != 0 && errno != EEXIST &&
+                            !(stat(part.c_str(), &st) == 0 && S_ISDIR(st.st_mode)))
                                 return false;
                 }
         }
@@ -572,21 +579,22 @@ extern "C" char* strlwr(char* s)
 // Milliseconds since an arbitrary start (monotonic clock; wraps like Win32).
 extern "C" uint32_t GetTickCount(void)
 {
-        struct timespec ts;
-        clock_gettime(CLOCK_MONOTONIC, &ts);
-        return (uint32_t)(ts.tv_sec * 1000u + ts.tv_nsec / 1000000u);
+        using namespace std::chrono;
+        return (uint32_t)duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
 }
 
 // Blocks the calling thread for 'ms' milliseconds.
 extern "C" void Sleep(uint32_t ms)
 {
-        usleep(ms * 1000u);
+        std::this_thread::sleep_for(std::chrono::milliseconds(ms));
 }
 
-// Size of the open file 'fd' in bytes, -1 on error.
+#ifndef _WIN32
+// Size of the open file 'fd' in bytes, -1 on error (Windows' C library has it).
 extern "C" long filelength(int fd)
 {
         struct stat st;
         if (fstat(fd, &st) != 0) return -1;
         return (long)st.st_size;
 }
+#endif
