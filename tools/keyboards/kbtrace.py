@@ -139,8 +139,11 @@ LAYOUTS = {
     # characters and legends from a sharper photo ('legends'), each key's
     # placed on our keycap at one scale, so they keep their proportions;
     # its black print traces wobbly at this size: upstream's pixel font.
+    # Since 2026-12-07 replaced by a picture I made by hand (keycaps and
+    # the brushed plate; margins added above and below): not traced again.
     "ts1500kb": dict(scan="ts1500kb.jpg", style="tiles", keys=40, graphic_keys=ZX81["graphic_keys"],
-                     legends="actual-TS1500.png", legends_tile_level=190, pixel_black=True),
+                     legends="actual-TS1500.png", legends_tile_level=190, pixel_black=True,
+                     retouched=True),
     # The TS1500 with a ZXpand: the same, its black print upstream's ZXpand
     # picture's (ZXPAND over LPRINT, CONFIG over LLIST, CAT/COPY above Z)
     # placed as the plain TS1500's words the scan shows.

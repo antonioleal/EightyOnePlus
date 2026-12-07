@@ -481,15 +481,18 @@ and the TS1000's (`ts1000kb`, `ts1000zxpandkb`): the TS1000 has the
 scanned membrane's DELETE and ENTER.  The ZX97 Lite's (`zx97kb`) is the
 ZX81's with the words under its number keys (DIR, HLOAD, HSAVE, F4 ... F0)
 set from the scan's letters, the number row moved up to make room.
-The TS1500 (`ts1500kb`) is of another style: keycaps in tiles on a
+The TS1500 (`ts1500kb`) is a picture I made by hand: its keycaps on the
+brushed plate, with grey margins above and below so it fills the
+505x223 box without being squeezed.  The TS1500 with ZXpand is traced,
+in another style: keycaps in tiles on a
 plate, its words on the tiles, white characters and dark legends on the
 keycaps (`style="tiles"`); its layout and dark print come from a scan,
 the keycaps' white print from a sharper photo, each key's at one scale
 so the characters keep their proportions, and its black print in
 upstream's pixel font (exact squares: straight and readable), each word
-sized and placed as the scan shows it; the TS1500 with ZXpand
-(`ts1500zxpandkb`) is the same with the ZXpand's legends from upstream's
-picture, placed as the plain TS1500's.  The Jupiter Ace (`acekb`) is
+sized and placed as the scan shows it, with the ZXpand's legends from
+upstream's picture placed as the plain TS1500's words
+(`ts1500zxpandkb`).  The Jupiter Ace (`acekb`) is
 its photo used as it is, turned 0.55 degrees so the rows of keys are
 level, as a PNG (`style="photo"`).  The ZX
 Spectrum 48K (`spec48kb`) is a photo used as it is: cropped and corrected
