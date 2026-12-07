@@ -1167,8 +1167,9 @@ Wayland), and the fixes:
   machines' pictures stayed at their 32 pixels (the form's scale, about
   1.17, is under the 1.2 from which pictures are enlarged), at the top
   edge of the button, far from the caption: there a captioned picture
-  button's picture is half the button's height, scaled from the full-size
-  PNG, with a margin over and under it.
+  button's picture is 60% of the button's height, as on GTK (the ZX81's
+  drawing 28 pixels across, 29 on GTK), scaled from the full-size PNG,
+  with a margin over and under it.
 - **Radio buttons on the Mac**: see "Form controls" above (the hardware
   information editor showed one selection in the whole form, the full
   screen settings none).

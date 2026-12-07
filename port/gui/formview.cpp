@@ -1282,13 +1282,13 @@ wxWindow* FormView::Create(TControl* c, const Placement& p)
                         // Windows' scale (about 1.17) leaves the picture
                         // at its 32 pixels, at the top edge of the button,
                         // the caption at the bottom (GTK, at 1.4, has it at
-                        // half the button's height).  So: half the
-                        // button's height, from the full-size PNG, and a
+                        // 45 of the button's 91).  So: as on GTK, 60% of
+                        // the button's height, from the full-size PNG, and a
                         // margin over and under it that spreads the space
                         // left (Windows centres the caption under it).
                         if (!c->Caption.IsEmpty())
                         {
-                                int side = size.y / 2;
+                                int side = size.y * 3 / 5;
                                 // (Scale DataScale: the PNG as stored, four times enlarged.)
                                 wxBitmap full = GlyphBitmap(sb->Glyph, sb->Glyph->DataScale);
                                 if (full.IsOk() && side > glyph.GetHeight())
