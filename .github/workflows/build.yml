@@ -1,6 +1,7 @@
 # Builds and tests EightyOne+ on every push:
-#   linux  Debian 13 and Arch Linux (containers on GitHub's Ubuntu runner,
-#          whose Ubuntu 24.04 has no SDL3), and Debian 13 on 64-bit ARM
+#   linux  Debian 13, Ubuntu 26.04 LTS and Arch Linux (containers on
+#          GitHub's Ubuntu runner, whose Ubuntu 24.04 has no SDL3), and
+#          Debian 13 on 64-bit ARM
 #          (as Raspberry Pi OS "trixie"): build, tests, the same screens as
 #          on the Mac, the program started under Xvfb, and each
 #          distribution's own package, built and installed.
@@ -36,6 +37,9 @@ jobs:
           - distro: debian-13-arm64
             image: debian:trixie
             runner: ubuntu-24.04-arm
+          - distro: ubuntu-26.04
+            image: ubuntu:26.04
+            runner: ubuntu-latest
           - distro: arch
             image: archlinux:latest
             runner: ubuntu-latest
@@ -136,6 +140,9 @@ jobs:
   macos:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    # GitHub is often short of macos-26 runners (the job waits, then is
+    # cancelled): it does not fail the run; its results still show.
+    continue-on-error: ${{ matrix.os == 'macos-26' }}
     strategy:
       fail-fast: false
       matrix:

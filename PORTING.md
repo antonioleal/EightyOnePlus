@@ -35,8 +35,8 @@ menu item of the Windows version is available.
 
 Continuous integration: `.github/workflows/build.yml` runs on every push
 (see the Actions tab on GitHub).  Linux: Debian 13 (x86-64 and 64-bit ARM,
-the latter standing for Raspberry Pi OS "trixie") and Arch Linux
-containers (GitHub's Ubuntu 24.04 has no SDL3) build with `./build.sh -t`,
+the latter standing for Raspberry Pi OS "trixie"), Ubuntu 26.04 LTS and
+Arch Linux containers (GitHub's Ubuntu 24.04 has no SDL3) build with `./build.sh -t`,
 draw the ZX81 and Spectrum 48K test screens with `eightyone-headless` and
 compare them with the Mac's (same SHA-256), run the program for 15 seconds
 under Xvfb (no crash log allowed), make the form gallery (below), and
@@ -983,7 +983,8 @@ build system, `-DEO_DATADIR=/usr/share/eightyone`) and `build-deb.sh`,
 which copies the local source tree (`../..`) to a build directory, adds `debian/`, installs the build dependencies with
 `mk-build-deps` and runs `dpkg-buildpackage -b`.  Build dependencies:
 cmake, pkgconf, python3, zlib1g-dev, libwxgtk3.2-dev, libgtk-3-dev,
-libsdl3-dev, so Debian 13 "trixie" or later (SDL3).  The Debian package
+libsdl3-dev, so Debian 13 "trixie" or later, or Ubuntu 26.04 LTS (SDL3);
+the CI builds and installs it on both.  The Debian package
 name is lowercase, `eightyoneplus` (the Slackware one is
 `EightyOnePlus`); the command is `eightyone`.  The package's tests are
 skipped (the core tests need the installed data directory); desktop and
