@@ -144,12 +144,13 @@ LAYOUTS = {
     "ts1500kb": dict(scan="ts1500kb.jpg", style="tiles", keys=40, graphic_keys=ZX81["graphic_keys"],
                      legends="actual-TS1500.png", legends_tile_level=190, pixel_black=True,
                      retouched=True),
-    # The TS1500 with a ZXpand: the same, its black print upstream's ZXpand
-    # picture's (ZXPAND over LPRINT, CONFIG over LLIST, CAT/COPY above Z)
-    # placed as the plain TS1500's words the scan shows.
+    # The TS1500 with a ZXpand: since 2026-12-07 made by ts1500zxpand.py
+    # from the hand-made ts1500kb.png (ZXPAND over LPRINT, CONFIG over
+    # LLIST, CAT/COPY above Z): not traced again.  Traced, it was the same
+    # tiles as the TS1500's, its black print upstream's ZXpand picture's.
     "ts1500zxpandkb": dict(scan="ts1500kb.jpg", style="tiles", keys=40, graphic_keys=ZX81["graphic_keys"],
                            legends="actual-TS1500.png", legends_tile_level=190, pixel_black=True,
-                           pixel_black_base="ts1500kb"),
+                           pixel_black_base="ts1500kb", retouched=True),
     # The Jupiter Ace: dark keycaps straight on a light case, white legends,
     # black labels under the top row (style "keys"), from a sharp, evenly lit
     # photo of the keyboard, as much as possible as it shows it.

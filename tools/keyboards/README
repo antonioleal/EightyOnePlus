@@ -36,9 +36,10 @@ Done so far: zx81kb (ZX81), zx81zxpandkb (ZX81 with a ZXpand), ts1000kb
 (Timex Sinclair 1000), ts1000zxpandkb (TS1000 with a ZXpand) and
 zx97kb (ZX97 Lite), all from the scan zx81kb.png; ts1500kb (Timex Sinclair
 1500), a picture I made by hand (keycaps on the brushed plate, which
-fills the 505x223 box), no longer traced;
-ts1500zxpandkb (TS1500 with a ZXpand), from ts1500kb.jpg and the photo
-actual-TS1500.png; acekb (Jupiter Ace), the photo Jupiter_ACE.png itself, levelled;
+fills the 505x223 box), no longer traced; ts1500zxpandkb (TS1500 with
+a ZXpand), the same picture with the ZXpand's legends added by
+tools/keyboards/ts1500zxpand.py (run it again after editing
+png/ts1500kb.png); acekb (Jupiter Ace), the photo Jupiter_ACE.png itself, levelled;
 spec48kb (ZX Spectrum 48K), the photo ZXSpectrum.png itself (cropped and
 corrected by hand), as port/resources/keyboards/spec48kb.png; spec48kbNordic
 (48K with the Nordic ROM), ZXSpectrum_nordic.png: the same photo with the
@@ -74,8 +75,8 @@ What the tracer does
 --------------------
 
 Four styles of keyboard: the ZX81's membrane (light keys on a dark
-membrane, the default), "tiles" (the TS1500: dark keycaps in light tiles
-on a grey plate), "keys" (the Jupiter Ace: dark keycaps straight on a
+membrane, the default), "tiles" (the TS1500, until my own picture
+replaced the traced ones: dark keycaps in light tiles on a grey plate), "keys" (the Jupiter Ace: dark keycaps straight on a
 light case) and "palette" (the ZX Spectrum: a few flat colours), style=
 in LAYOUTS.  For the membrane:
 

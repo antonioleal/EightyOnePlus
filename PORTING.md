@@ -483,16 +483,11 @@ ZX81's with the words under its number keys (DIR, HLOAD, HSAVE, F4 ... F0)
 set from the scan's letters, the number row moved up to make room.
 The TS1500 (`ts1500kb`) is a picture I made by hand: its keycaps on the
 brushed plate, in the proportions of the 505x223 box, so nothing is
-squeezed.  The TS1500 with ZXpand is traced,
-in another style: keycaps in tiles on a
-plate, its words on the tiles, white characters and dark legends on the
-keycaps (`style="tiles"`); its layout and dark print come from a scan,
-the keycaps' white print from a sharper photo, each key's at one scale
-so the characters keep their proportions, and its black print in
-upstream's pixel font (exact squares: straight and readable), each word
-sized and placed as the scan shows it, with the ZXpand's legends from
-upstream's picture placed as the plain TS1500's words
-(`ts1500zxpandkb`).  The Jupiter Ace (`acekb`) is
+squeezed.  The TS1500 with ZXpand (`ts1500zxpandkb`) is the same picture
+with the ZXpand's legends, as upstream's ZXpand picture has them, added
+by `tools/keyboards/ts1500zxpand.py`: ZXPAND over LPRINT and CONFIG over
+LLIST (stacked, smaller), CAT/COPY above Z, in Liberation Sans (the
+picture's Arial).  The Jupiter Ace (`acekb`) is
 its photo used as it is, turned 0.55 degrees so the rows of keys are
 level, as a PNG (`style="photo"`).  The ZX
 Spectrum 48K (`spec48kb`) is a photo used as it is: cropped and corrected
