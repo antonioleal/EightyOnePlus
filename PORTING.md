@@ -1270,9 +1270,10 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    and tool bars were hidden (Windows draws a panel over sibling
    controls: there they are its children), the up/down arrows were "?"
    (the GUI's strings are now UTF-8; only the core's are Windows-1252),
-   and `$HOME` (the serial port's default file) is `%USERPROFILE%`.  Still
-   to do: the splash screen's text has a white box, the live memory
-   overview's menu strip is buttons.
+   and `$HOME` (the serial port's default file) is `%USERPROFILE%`.  A
+   label's own background colour is now used everywhere (the splash
+   screen's black status line was white).  The live memory overview's
+   menu strip shows as buttons (a Windows dialog has no menu bar).
 4. **CI.**  `windows-x64` (`windows-latest`) and `windows-arm64`
    (GitHub's ARM64 Windows runner): build, tests, test screens, the
    program for 15 seconds, the form gallery, the programs uploaded.

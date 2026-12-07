@@ -947,6 +947,13 @@ wxWindow* FormView::Create(TControl* c, const Placement& p)
                                 (As<TLabel>(c)->Alignment == taRightJustify ? wxALIGN_RIGHT : wxALIGN_CENTRE_HORIZONTAL);
                 wxStaticText* s = new wxStaticText(parent, wxID_ANY, W(c->Caption), pos, wxDefaultSize, align);
                 ApplyFont(s, c, scale_);
+                // Its own background (the splash screen's black status
+                // line), else the form's.
+                if (c->Color != clDefault && c->Color != clBtnFace)
+                {
+                        wxColour bg = Colour(c->Color);
+                        if (bg.IsOk()) s->SetBackgroundColour(bg);
+                }
                 if (WrapsLabel(c)) s->Wrap(size.x);
                 AlignLabel(c, s);
                 if (c->OnClick)         // e.g. the web link in the About box
