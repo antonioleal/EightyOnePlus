@@ -1432,9 +1432,6 @@ read the modem lines and wrote four bytes.
   portable zip for each, serial ports and sockets; perhaps later an
   installer and code signing.  I build and test on my
   Windows 11 x86_64 PC; ARM64 is tested in CI (perhaps later in QEMU).
-- **Keyboard map and emulator, back and forth**: switching between the
-  keyboard map window (F1) and the emulator window should work, Alt-Tab
-  included, so the map can stay open beside the emulator.
 - **Raspberry Pi OS "trixie", 64-bit ARM** (Debian 13 for the Pi): I
   cloned the tree on a Pi 400 and followed the Debian instructions; I
   only had to install `devscripts` besides the listed packages (for
