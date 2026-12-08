@@ -137,9 +137,9 @@ set(EO_INCLUDE_DIRS
   ${SRC}/zx81 ${SRC}/z80
   ${SRC}
 )
-# Upstream includes <Windows.h> and "iniFiles.hpp": aliases for file systems
-# that tell case apart (on a Mac or Windows they would clash with windows.h
-# and IniFiles.hpp, which they find by either name).
+# Upstream includes <Windows.h>: an alias for file systems that tell case
+# apart (on a Mac or Windows it would clash with windows.h, which they find
+# by either name).
 if(NOT APPLE AND NOT WIN32)
   list(APPEND EO_INCLUDE_DIRS ${PORT}/compat/case-aliases)
 endif()
@@ -172,6 +172,12 @@ else()
     -Wno-unused-but-set-variable -Wno-unused-function -Wno-parentheses
     -Wno-sign-compare -Wno-char-subscripts -Wno-misleading-indentation)
   set(EO_NO_WARNINGS -w)
+endif()
+# Clang (not GCC) reports private fields that are never used: upstream's
+# classes keep fields for the Windows code the port replaces (CMidi's
+# fields are used only by sound/midi.cpp).  After -Wall, which turns it on.
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  list(APPEND EO_WARNINGS -Wno-unused-private-field)
 endif()
 
 # ---------------------------------------------------------------- libdsk ---
@@ -395,7 +401,18 @@ target_include_directories(eo_core PRIVATE ${EO_INCLUDE_DIRS} PUBLIC ${PORT}/cor
 target_compile_options(eo_core PRIVATE ${EO_WARNINGS} ${EO_POSIX_FIRST})
 target_compile_definitions(eo_core PRIVATE EO_LINUX_PORT)
 if(NOT MSVC)
-  set_source_files_properties(${SRC}/zxpand/zxpandcom.cpp PROPERTIES COMPILE_OPTIONS -Wno-narrowing)
+  # The ZXpand firmware writes directory listings with sprintf, which
+  # macOS's SDK marks as deprecated.
+  set_source_files_properties(${SRC}/zxpand/zxpandcom.cpp PROPERTIES
+    COMPILE_OPTIONS "-Wno-narrowing;-Wno-deprecated-declarations")
+endif()
+# minizip is bundled third-party code, in old-style C (function
+# definitions without prototypes, which Clang reports): built without
+# warnings, as libdsk.  (MSVC has none to report, and would warn that /w
+# overrides /W3.)
+if(NOT MSVC)
+  set_source_files_properties(${SRC}/zlib/minizip/unzip.c ${SRC}/zlib/minizip/ioapi.c
+    PROPERTIES COMPILE_OPTIONS "${EO_NO_WARNINGS}")
 endif()
 # minizip's decryption keeps the CRC table as unsigned long, the system
 # zlib's get_crc_table() returns z_crc_t (32 bits); ZipFile_.cpp never

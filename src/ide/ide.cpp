@@ -48,7 +48,7 @@ void DetectPhysDrives(void)
         i=0;
         for(drive=0;drive<255;drive++)
         {
-                sprintf(path,"\\\\.\\PhysicalDrive%d",drive);
+                snprintf(path,sizeof(path),"\\\\.\\PhysicalDrive%d",drive);
 
                 memset(buffer, 0 , 512);
                 hDevice = CreateFile(path,  // drive to open

@@ -40,7 +40,7 @@ void d8251reset(void) { SerialConfig->Reset(); }
 //---------------------------------------------------------------------------
 BYTE TSerialConfig::ReadDATA()
 {
-        BYTE buf;
+        BYTE buf = 0;
         int len;
 
         if (SendTo==SERIALTCPOUT)

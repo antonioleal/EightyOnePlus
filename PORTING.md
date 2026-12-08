@@ -59,15 +59,14 @@ and the build and packaging were redone for an app bundle.
 
 ### Case-insensitive file names
 
-Upstream includes `<Windows.h>` and `"iniFiles.hpp"`, while the port's
-headers are `port/compat/windows.h` and `port/compat/IniFiles.hpp`.  Linux
-needs an alias for each other spelling, but macOS's default
-(case-insensitive) file system cannot hold two names that differ only in
-case: a clone keeps whichever was written last (the alias, which then
-included itself).  So the aliases live apart, in
+Upstream includes `<Windows.h>`, while the port's header is
+`port/compat/windows.h`.  Linux needs an alias for that spelling, but
+macOS's default (case-insensitive) file system cannot hold two names that
+differ only in case: a clone keeps whichever was written last (the alias,
+which then included itself).  So the alias lives apart, in
 `port/compat/case-aliases/`, which CMakeLists.txt adds to the include path
-only when not building for Apple (a Mac finds the real headers by either
-spelling).  No two files in the tree may have names that differ only in
+only when not building for Apple or Windows (they find the real header by
+either spelling).  No two files in the tree may have names that differ only in
 case (`git ls-files | sort -f | uniq -di` lists none).
 
 ### The emulation core
@@ -317,7 +316,7 @@ tools/dfm2cpp.py             .dfm (text or binary) → C++ that creates a form's
 tools/keyboards/             keyboard scans and kbtrace.py → port/resources/keyboards/*.svg
 tools/macos/build-deps.sh    downloads and builds wxWidgets and SDL3 into deps/ (macOS)
 tools/macos/get-cmake.sh     the installed cmake, or downloads CMake into deps/ (macOS)
-port/compat/case-aliases/    Windows.h, iniFiles.hpp: other spellings, Linux only
+port/compat/case-aliases/    Windows.h: the other spelling, Linux only
 port/resources/macos/        Info.plist.in, the app icon (EightyOne.svg, EightyOne-1024.png)
 packages/macOS/              make-dmg.sh (disk image), LICENSES.txt, README
 deps/                        wxWidgets and SDL3 on macOS (generated, not in git)

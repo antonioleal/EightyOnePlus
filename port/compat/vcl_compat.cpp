@@ -552,7 +552,7 @@ void TIniFile::UpdateFile()
 // negative numbers only in base 10 (other bases show the bit pattern).
 extern "C" char* itoa(int value, char* str, int base)
 {
-        if (base == 10) { sprintf(str, "%d", value); return str; }
+        if (base == 10) { snprintf(str, 12, "%d", value); return str; }
         char tmp[40];
         unsigned v = (unsigned)value;
         int i = 0;

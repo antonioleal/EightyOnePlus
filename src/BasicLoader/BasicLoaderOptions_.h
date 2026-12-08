@@ -23,7 +23,7 @@
 #include <Controls.hpp>
 #include <StdCtrls.hpp>
 #include <Forms.hpp>
-#include "iniFiles.hpp"
+#include "IniFiles.hpp"
 
 //---------------------------------------------------------------------------
 class TLoadBasicListingOptionsForm : public TForm

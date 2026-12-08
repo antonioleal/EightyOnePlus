@@ -264,7 +264,7 @@ public:
         class SizeProperty
         {
         public:
-                SizeProperty(TBitmap* b, bool height) : b_(b), height_(height), v_(0) {}
+                SizeProperty(TBitmap* b) : b_(b), v_(0) {}
                 operator int() const { return v_; }
                 SizeProperty& operator=(int v) { v_ = v; b_->Resized(); return *this; }
                 SizeProperty& operator=(const SizeProperty& o) { return *this = (int)o; }
@@ -272,7 +272,6 @@ public:
                 SizeProperty& operator-=(int d) { return *this = v_ - d; }
         private:
                 TBitmap* b_;
-                bool height_;           // this is Height (else Width)
                 int v_;                 // the size in pixels
         };
         // Bitmap->Canvas->...: the drawing surface, made on first use.
@@ -301,7 +300,7 @@ public:
                 void* set_ = nullptr;           // an HBITMAP assigned by code
                 mutable void* own_ = nullptr;   // the HBITMAP made for this bitmap (freed with it)
         };
-        TBitmap() : Width(this, false), Height(this, true), Handle(this), PixelFormat(pfDevice), Canvas(this) {}
+        TBitmap() : Width(this), Height(this), Handle(this), PixelFormat(pfDevice), Canvas(this) {}
         TBitmap(const TBitmap&) = delete;
         TBitmap& operator=(const TBitmap&) = delete;
         ~TBitmap();
@@ -1442,6 +1441,7 @@ public:
         // viewer uses the arrows as plain up/down buttons).
         std::function<void(TObject*, bool&, short, TUpDownDirection)> OnChangingEx;
         // An arrow was clicked (by the GUI): btNext = up/right.
+        using TControl::Click;
         void Click(TUDBtnType button)
         {
                 if (OnChangingEx)

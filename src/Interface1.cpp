@@ -29,10 +29,12 @@
 
 #define MDVTPERBYTE 265  // Tape Speed - No of T states for 1 byte to pass the tape head
 
+#ifndef F_OK
 #define	F_OK	0
 #define	R_OK	4
 #define	W_OK	2
 #define	X_OK	1
+#endif
 
 //---------------------------------------------------------------------------
 #pragma package(smart_init)
