@@ -188,6 +188,10 @@ LAYOUTS = {
     # grey blocks chequered and margins to fill the 505x223 box.  Never traced:
     # its entry only keeps this script (and bmp2png.py --all) off it.
     "r470kb": dict(retouched=True),
+    # The TS2068 (and TC2068): a picture I made by hand (2026-12-08), levelled,
+    # with the Spectrum's symbols where it differed (! @ <= ; : , and \ under
+    # D) and the case extended to the 505x223 box.  Never traced.
+    "ts2068kb": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),

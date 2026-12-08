@@ -508,7 +508,11 @@ by `tools/keyboards/ts1500zxpand.py`: ZXPAND over LPRINT and CONFIG over
 LLIST (stacked, smaller), CAT/COPY above Z, in Liberation Sans (the
 picture's Arial).  The R470 (`r470kb`) is also a picture I made by hand:
 its six grey graphics blocks (8, I, A, S, D, F) drawn chequered as the
-ZX81's, and the case extended above and below to the box's proportions.  The Jupiter Ace (`acekb`) is
+ZX81's, and the case extended above and below to the box's proportions.
+The TS2068 (`ts2068kb`, also shown for the TC2068) is a picture I made by
+hand too: levelled (it was turned about 0.2 degrees), with the symbols
+the machine prints (! @ <= ; : , and \ under D) where it differed, and
+the case extended above and below with the plate's own grey.  The Jupiter Ace (`acekb`) is
 its photo used as it is, turned 0.55 degrees so the rows of keys are
 level, as a PNG (`style="photo"`).  The ZX
 Spectrum 48K (`spec48kb`) is a photo used as it is: cropped and corrected
