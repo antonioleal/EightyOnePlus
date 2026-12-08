@@ -208,7 +208,8 @@ int rzx_scan(void)
      {
       case RZXBLK_CREATOR:
            /* read the info about the emulator which created this RZX */
-           fread(block.buff,24,1,rzxfile);
+           if(block.length<29) return RZX_INVALID;
+           if(fread(block.buff,24,1,rzxfile)<1) return RZX_INVALID;
            snprintf(file_emul.name,sizeof(file_emul.name),"%.19s",(char*)block.buff);
            file_emul.ver_major=(rzx_u16)(block.buff[20]+256*block.buff[21]);
            file_emul.ver_minor=(rzx_u16)(block.buff[22]+256*block.buff[23]);
@@ -218,7 +219,8 @@ int rzx_scan(void)
            {
             if(file_emul.data!=0) free(file_emul.data);
             file_emul.data=(rzx_u8*)malloc(file_emul.length);
-            fread(file_emul.data,file_emul.length,1,rzxfile);
+            if(file_emul.data==0) return RZX_NOMEMORY;
+            if(fread(file_emul.data,file_emul.length,1,rzxfile)<1) return RZX_INVALID;
            }
            else file_emul.data=0;
            break;
@@ -228,7 +230,7 @@ int rzx_scan(void)
            rzx.options|=RZX_SEALED;
            break;
       case RZXBLK_DATA:
-           fread(block.buff,13,1,rzxfile);
+           if(fread(block.buff,13,1,rzxfile)<1) return RZX_INVALID;
       default:
            break;
      }
@@ -295,7 +297,8 @@ int rzx_seek_irb(void)
     switch(block.type)
     {
      case RZXBLK_SNAP:
-          fread(block.buff,12,1,rzxfile);
+          if(block.length<17) return RZX_INVALID;
+          if(fread(block.buff,12,1,rzxfile)<1) return RZX_INVALID;
           strcpy(rzx_snap.filename,"");
           rzx_snap.options=0x00;
           if(!(block.buff[0]&0x01))
@@ -306,8 +309,7 @@ int rzx_seek_irb(void)
             fpos=ftell(rzxfile);
             rzx_popen(fpos,"rb");
             #endif
-            strcpy(rzx_snap.filename,"rzxtemp.");
-            strcat(rzx_snap.filename,(char*)&block.buff[4]);
+            snprintf(rzx_snap.filename,sizeof(rzx_snap.filename),"rzxtemp.%.4s",(char*)&block.buff[4]);
             #ifndef RZX_BIG_ENDIAN
             rzx_snap.length=*((rzx_u32*)&block.buff[8]);
             #else
@@ -324,11 +326,12 @@ int rzx_seek_irb(void)
             {
               done=(fpos>RZXBLKBUF)?RZXBLKBUF:fpos;
               #ifdef RZX_USE_COMPRESSION
-              if(rzx_snap.options&RZX_COMPRESSED) rzx_pread(block.buff,done);
-              else fread(block.buff,done,1,rzxfile);
+              if(rzx_snap.options&RZX_COMPRESSED) fpos=(rzx_pread(block.buff,done)==done)? fpos:-1;
+              else if(fread(block.buff,done,1,rzxfile)<1) fpos=-1;
               #else
-              fread(block.buff,done,1,rzxfile);
+              if(fread(block.buff,done,1,rzxfile)<1) fpos=-1;
               #endif
+              if(fpos<0) break;      /* the snapshot is cut short */
               fwrite(block.buff,done,1,snapfile);
               fpos-=done;
             }
@@ -337,12 +340,21 @@ int rzx_seek_irb(void)
             #endif
             fclose(snapfile);
             done=0;
+            if(fpos<0)
+            {
+              remove(rzx_snap.filename);
+              return RZX_INVALID;
+            }
           }
           else
           {
             /* external snap, read descriptor */
-            fread(&block.buff[12],block.length-17,1,rzxfile);
-            strcpy(rzx_snap.filename,(char*)&block.buff[16]);
+            if(block.length-17>RZXBLKBUF-13) return RZX_INVALID;
+            if(fread(&block.buff[12],block.length-17,1,rzxfile)<1) return RZX_INVALID;
+            block.buff[block.length-5]=0;
+            fpos=strnlen((char*)&block.buff[16],sizeof(rzx_snap.filename)-1);
+            memcpy(rzx_snap.filename,&block.buff[16],fpos);
+            rzx_snap.filename[fpos]=0;
             rzx_snap.options|=RZX_EXTERNAL;
           }
           /* tell the host emulator to load the snapshot */
@@ -351,7 +363,7 @@ int rzx_seek_irb(void)
           break;
      case RZXBLK_DATA:
           /* recording block found, initialize the values */
-          fread(block.buff,13,1,rzxfile);
+          if(fread(block.buff,13,1,rzxfile)<1) return RZX_INVALID;
           #ifndef RZX_BIG_ENDIAN
           rzx_framecount=*((rzx_u32*)&block.buff[0]);
           #else
@@ -432,8 +444,7 @@ int rzx_playback(const char *filename)
   rzxfile=fopen(filename,"rb");
   if(rzxfile==NULL) return RZX_NOTFOUND;
   memset(&block,0,16);
-  fread(block.buff,6,1,rzxfile);
-  if(memcmp(block.buff,"RZX!",4))
+  if(fread(block.buff,6,1,rzxfile)<1 || memcmp(block.buff,"RZX!",4))
   {
      /* not an RZX file */
      rzx_close();
@@ -577,11 +588,17 @@ int rzx_update(rzx_u16 *icount)
          /* fetch the instruction and IN counters */
          INold=INmax;
          #ifdef RZX_USE_COMPRESSION
-         if(rzx_status&RZX_PACK) rzx_pread(block.buff,4);
-         else fread(block.buff,4,1,rzxfile);
+         if(rzx_status&RZX_PACK) fpos=(rzx_pread(block.buff,4)==4);
+         else fpos=fread(block.buff,4,1,rzxfile);
          #else
-         fread(block.buff,4,1,rzxfile);
+         fpos=fread(block.buff,4,1,rzxfile);
          #endif
+         if(fpos<1)
+         {
+            /* the recording is cut short */
+            rzx_close();
+            return RZX_FINISHED;
+         }
          #ifndef RZX_BIG_ENDIAN
          (*icount)=((rzx_u16*)&block.buff)[0];
          INmax=((rzx_u16*)&block.buff)[1];
@@ -591,17 +608,25 @@ int rzx_update(rzx_u16 *icount)
          #endif
 
          /* update the input array */
+         fpos=1;
+         if(INmax>RZXINPUTMAX&&INmax!=0xFFFF) fpos=0;
          #ifdef RZX_USE_COMPRESSION
-         if(INmax&&(INmax!=0xFFFF))
+         else if(INmax&&(INmax!=0xFFFF))
          {
-          if(rzx_status&RZX_PACK) rzx_pread(inputbuffer,INmax);
-          else fread(inputbuffer,INmax,1,rzxfile);
+          if(rzx_status&RZX_PACK) fpos=(rzx_pread(inputbuffer,INmax)==INmax);
+          else fpos=fread(inputbuffer,INmax,1,rzxfile);
          }
          else INmax=INold;
          #else
-         if(INmax&&(INmax!=0xFFFF)) fread(inputbuffer,INmax,1,rzxfile);
+         else if(INmax&&(INmax!=0xFFFF)) fpos=fread(inputbuffer,INmax,1,rzxfile);
          else INmax=INold;
          #endif
+         if(fpos<1)
+         {
+            /* the recording is cut short, or damaged */
+            rzx_close();
+            return RZX_FINISHED;
+         }
          INcount=0;
          rzx_framecount--;
          break;
@@ -768,7 +793,8 @@ int rzx_add_snapshot(const char *filename, const rzx_u32 flags)
    while(snaplen>0)
    {
      i=(snaplen>RZXBLKBUF)?RZXBLKBUF:snaplen;
-     fread(block.buff,i,1,snapfile);
+     /* the block's length is written: if the snapshot shrank, pad it */
+     if(fread(block.buff,i,1,snapfile)<1) memset(block.buff,0,i);
      #ifdef RZX_USE_COMPRESSION
      if(flags&RZX_COMPRESSED) rzx_pwrite(block.buff,i);
      else fwrite(block.buff,i,1,rzxfile);

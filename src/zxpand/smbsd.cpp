@@ -90,7 +90,8 @@ void LoadEEPROM(void)
    FILE* eep = fopen(file,"rb");
    if (eep)
    {
-      fread(eeprom, 1, 256, eep);
+      size_t len = fread(eeprom, 1, 256, eep);
+      memset(eeprom + len, 255, 256 - len);     // what a short file lacks is erased
       fclose(eep);
    }
    else

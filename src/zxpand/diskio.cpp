@@ -77,10 +77,10 @@ DRESULT disk_read (
     FILE* f = fopen(filename, "rb");
     if (f)
     {
-      fseek(f, sector*512, 0);
-      fread(buff, 1, 512, f);
+      size_t len = 0;
+      if (fseek(f, sector*512, 0) == 0) len = fread(buff, 1, 512, f);
       fclose(f);
-      return RES_OK;
+      return len == 512 ? RES_OK : RES_ERROR;   // past the card's end
    }
 
     return RES_ERROR;

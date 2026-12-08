@@ -18,6 +18,7 @@
 
 #pragma warn -8080
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <mem.h>
 #include <string.h>
@@ -538,7 +539,8 @@ void floppy_eject(int drive)
                 a=open( filename, O_CREAT | O_TRUNC | O_RDWR | O_BINARY, 0644);
                 if (a!=-1)
                 {
-                        write(a, LarkenDrive + (LARKENSIZE*drive), LARKENSIZE);
+                        if (write(a, LarkenDrive + (LARKENSIZE*drive), LARKENSIZE) != LARKENSIZE)
+                                fprintf(stderr, "Could not save the Larken disk %s\n", filename);
                         close(a);
                 }
 
@@ -618,10 +620,18 @@ void floppy_setimage(int drive, char *filename, int readonly)
                         a=access(filename, 0);
                         if (!a)
                         {
+                                // A shorter image is blank after its end, as
+                                // a new one; one that cannot be read stays out.
                                 a=open( filename, O_RDWR | O_BINARY);
-                                read(a, LarkenDrive + (LARKENSIZE*drive), LARKENSIZE);
-                                if (drive==0) strcpy(LarkenPath0, filename);
-                                if (drive==1) strcpy(LarkenPath1, filename);
+                                if (a!=-1)
+                                {
+                                        if (read(a, LarkenDrive + (LARKENSIZE*drive), LARKENSIZE) >= 0)
+                                        {
+                                                if (drive==0) strcpy(LarkenPath0, filename);
+                                                if (drive==1) strcpy(LarkenPath1, filename);
+                                        }
+                                        close(a);
+                                }
                         }
                         else
                         {

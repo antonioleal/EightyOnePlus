@@ -97,7 +97,10 @@ void TZX97Dialog::LoadSettings(TIniFile *ini)
         f=fopen(filename,"rb");
         if (f)
         {
-                fread(zx97bankmem, 16384, 16, f);
+                // A short file fills what it has; the rest keeps its
+                // contents, as when there is no file.
+                size_t got = fread(zx97bankmem, 16384, 16, f);
+                (void)got;
                 fclose(f);
         }
 

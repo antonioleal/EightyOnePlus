@@ -58,6 +58,9 @@
 #include "DebugWin/Debug.h"
 #include "memoryWindow.h"
 #include "LiveMemoryWindow_.h"
+#include "tzx/TZXFILE.h"
+#include "wavtape/WavFile.h"
+#include "rzx/rzx.h"
 #include "BasicLister/BasicListingFormatInfo_.h"
 extern std::set<int> dirtyBird;        // memoryWindow.cpp
 #include "zxprinter/zxprinter.h"
@@ -583,6 +586,89 @@ static void testWavDeck(const std::string& dir)
 
         Form1->InTZXManagerClick(NULL);
         Form1->OutTZXManagerClick(NULL);
+}
+
+// A file's bytes (none when it cannot be read).
+static std::vector<unsigned char> fileBytes(const std::string& path)
+{
+        std::vector<unsigned char> b;
+        if (FILE* f = fopen(path.c_str(), "rb"))
+        {
+                unsigned char buf[4096];
+                size_t n;
+                while ((n = fread(buf, 1, sizeof(buf), f)) > 0) b.insert(b.end(), buf, buf + n);
+                fclose(f);
+        }
+        return b;
+}
+
+// The first 'len' bytes of 'b' written to 'path'.
+static void writeBytes(const std::string& path, const std::vector<unsigned char>& b, size_t len)
+{
+        FILE* f = fopen(path.c_str(), "wb");
+        if (!f) return;
+        if (len && fwrite(b.data(), 1, len, f) != len) printf("  (could not write %s)\n", path.c_str());
+        fclose(f);
+}
+
+// Files cut short or damaged: the loaders refuse them, or keep what they
+// hold, instead of reading garbage past their end.
+static void testShortReads(const std::string& dir)
+{
+        printf("short-reads\n");
+        std::string cut;
+
+        // TZX: the ZX81 program saved as a .tzx, then cut inside its last
+        // block (a tape of its own: the emulator's deck is left alone).
+        TTZXFile* t = new TTZXFile();   // () zeroes it: the class has no constructor
+        std::string tzx = dir + "/short.tzx";
+        CHECK(t->LoadFile((dir + "/test.p").c_str(), false) && t->SaveFile(tzx.c_str()), ".p written as .tzx");
+        std::vector<unsigned char> b = fileBytes(tzx);
+        CHECK(t->LoadFile(tzx.c_str(), false) && t->Blocks >= 1, "whole .tzx loads");
+        int blocks = t->Blocks;
+        cut = dir + "/short-cut.tzx";
+        writeBytes(cut, b, b.size() - 10);
+        CHECK(t->LoadFile(cut.c_str(), false) && t->Blocks == blocks - 1, ".tzx cut short: its last block is dropped");
+        writeBytes(cut, b, 5);
+        CHECK(!t->LoadFile(cut.c_str(), false), ".tzx cut inside its header is refused");
+        delete t;
+
+        // WAV: the recording from wav-deck, cut in half, then without data.
+        std::string wav = dir + "/test.wav";
+        b = fileBytes(wav);
+        TWavFile* w = new TWavFile;
+        CHECK(w->LoadFile(wav.c_str()) && w->NoSamples > 0, "whole .wav loads");
+        unsigned int samples = w->NoSamples;
+        cut = dir + "/short-cut.wav";
+        writeBytes(cut, b, b.size() / 2);
+        CHECK(w->LoadFile(cut.c_str()) && w->NoSamples > 0 && w->NoSamples < samples, ".wav cut short keeps the samples it has");
+        writeBytes(cut, b, 44);
+        CHECK(!w->LoadFile(cut.c_str()), ".wav without samples is refused");
+        std::vector<unsigned char> z = b;
+        z[32] = z[33] = 0;              // fmt: 0 bytes a sample
+        writeBytes(cut, z, z.size());
+        CHECK(!w->LoadFile(cut.c_str()), ".wav with 0 bytes a sample is refused");
+
+        // CSW 1.1 at 44100 Hz: pulses of 3, 5 (in the long form) and 2 samples.
+        std::vector<unsigned char> c(32, 0);
+        memcpy(c.data(), "Compressed Square Wave\x1a\x01\x01\x44\xac\x01", 28);
+        const unsigned char pulses[] = { 3, 0, 5, 0, 0, 0, 2 };
+        c.insert(c.end(), pulses, pulses + sizeof(pulses));
+        cut = dir + "/short.csw";
+        writeBytes(cut, c, c.size());
+        CHECK(w->LoadFile(cut.c_str()) && w->NoSamples == 10, ".csw: 10 samples");
+        CHECK(w->SampleRate == 44100, ".csw: 44100 Hz");
+        writeBytes(cut, c, c.size() - 4);
+        CHECK(w->LoadFile(cut.c_str()) && w->NoSamples == 3, ".csw cut inside a long pulse ends before it");
+        delete w;
+
+        // RZX: a header cut short, and a creator block cut short.
+        cut = dir + "/short.rzx";
+        std::vector<unsigned char> r = { 'R', 'Z', 'X', '!', 0, 12, 0, 0, 0, 0, 0x10, 29, 0, 0, 0, 'E', 'i', 'g' };
+        writeBytes(cut, r, 5);
+        CHECK(rzx_playback(cut.c_str()) != RZX_OK, ".rzx cut inside its header is refused");
+        writeBytes(cut, r, r.size());
+        CHECK(rzx_playback(cut.c_str()) != RZX_OK, ".rzx with a creator block cut short is refused");
 }
 
 // Help > Keyboard Map (Keyboard_.cpp): the picture follows the machine.
@@ -1842,6 +1928,7 @@ int main()
         testZX81Tape(config);
         testZip(config);
         testWavDeck(config);
+        testShortReads(config);
         testZX81Listing(config);
         testSpectrumTape(config);
         testSound(host);

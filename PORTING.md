@@ -1056,8 +1056,8 @@ options.  The whole build compiles without warnings with GCC (Linux),
 Clang (macOS) and MSVC (Windows): upstream's real faults were fixed in
 `src/`, and what is only the style of upstream's code (constants such as
 0xff in a `char`, C++Builder's pragmas, unused variables and private
-fields, the bundled minizip's old-style C, unchecked `fread` results) is
-left out by the flags in CMakeLists.txt.  CI's builds see more than mine:
+fields, the bundled minizip's old-style C) is left out by the flags in
+CMakeLists.txt.  CI's builds see more than mine:
 newer compilers (Ubuntu's GCC 15), the packages' hardening and link-time
 optimisation, and Xcode's newer linker found a false alarm in
 `TObject`'s inlined `new`/`delete` (now in `vcl_model.cpp`), a
@@ -1070,6 +1070,37 @@ bundled libdsk and minizip stay quiet, and Clang about the Latin-1 bytes.
 When I added it (2026-12-08), an audit showed 1024 warnings on Linux,
 2298 on macOS and about 1300 on Windows, mostly unused parameters (from
 `-Wextra`) and C++Builder's pragmas.
+
+Upstream's file loaders ignored what `fread`, `read`, `write` and `fgets`
+return in 42 places, which GCC reports when glibc's `_FORTIFY_SOURCE` is
+on (the packages, Ubuntu).  They are all checked now, so a file cut short
+is refused, or keeps what it holds, instead of being read as garbage:
+
+- **TZX** drops the block the end of the file cuts (the blocks before it
+  load); **T81** the same; a header cut short is refused.
+- **WAV** keeps the samples a recording cut short holds; one with no
+  samples, or with 0 bytes a sample (a division by zero), is refused.
+  **CSW** ends at the last whole pulse.  Two more faults there: the
+  second pass wrote one byte past the samples, and rates above 32767 Hz
+  (44100) came out negative (the rate's bytes are `char`).
+- **RZX** refuses a file cut short; a block's length is now checked
+  against the 512-byte buffer it is read into (an external snapshot's
+  name could overflow it, and so could an embedded one's extension, read
+  without its end).  A recording's input count above the 32K buffer is
+  refused.
+- **IDE** refuses an HDF cut inside its identity block; **ZXpand**'s SD
+  card reads past its end as an error; **Timex dock** cartridges cut
+  short are refused (the file is closed on every refusal now).
+- A **Larken** disk image shorter than the disk is blank after its end,
+  as before, but one that cannot be read stays out, and its file is
+  closed after reading (it never was); a failed save says so on standard
+  error.
+- A short **Digitalker** ROM is silent (all 0), the **ZXpand** EEPROM
+  is erased (255) after a short file's end; the saved memory of divIDE, ZXCF,
+  ZX1541 and ZX97 keeps what it had, as when there is no file.
+
+`eo-core-tests` loads cut copies of a TZX, a WAV, a CSW and an RZX
+(`short-reads`).
 
 One came from the port's choice of the system zlib: minizip's decryption
 keeps zlib's CRC table as `unsigned long`, the system zlib's is 32-bit
@@ -1384,13 +1415,6 @@ read the modem lines and wrote four bytes.
   VERSION 1.41)` in CMakeLists.txt, which feeds the macOS Info.plist and
   the Windows resources); the packages (Debian 1.41-2, the dmg, the zips)
   and the About box should show the new one.
-- **Short reads in upstream's file loaders**: 42 places ignore what
-  `fread`, `read`, `write` or `fgets` return (tapes, WAV, snapshots, RZX,
-  IDE, floppy, ZXpand, Digitalker), so a truncated or damaged file is read
-  as garbage instead of being refused.  GCC reports them when glibc's
-  `_FORTIFY_SOURCE` is on (the packages, Ubuntu); the build leaves them
-  out (`-Wno-unused-result`), an audit (`build.sh -w`) shows them.  Check
-  the results, most as "not a valid file".
 - **About box: a link to EightyOne+**: the address of the EightyOne+
   repository on GitHub (github.com/antonioleal/EightyOnePlus), beside the
   credit line `port/forms/forms.cpp` sets for each system.

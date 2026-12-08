@@ -41,7 +41,7 @@ void Digitalk::Init(const char* romBasePath)
         FILE* f = fopen(romFilePath, "rb");
         if (f)
         {
-                fread(rombank1, 1, 0x2000, f);
+                if (fread(rombank1, 1, 0x2000, f) != 0x2000) memset(rombank1, 0, 0x2000);  // short: silent
                 fclose(f);
         }
 
@@ -50,7 +50,7 @@ void Digitalk::Init(const char* romBasePath)
         f = fopen(romFilePath, "rb");
         if (f)
         {
-                fread(&rombank1[0x2000], 1, 0x2000, f);
+                if (fread(&rombank1[0x2000], 1, 0x2000, f) != 0x2000) memset(&rombank1[0x2000], 0, 0x2000);  // short: silent
                 fclose(f);
         }
 
@@ -59,7 +59,7 @@ void Digitalk::Init(const char* romBasePath)
         f = fopen(romFilePath, "rb");
         if (f)
         {
-                fread(rombank2, 1, 0x2000, f);
+                if (fread(rombank2, 1, 0x2000, f) != 0x2000) memset(rombank2, 0, 0x2000);  // short: silent
                 fclose(f);
         }
 
@@ -68,7 +68,7 @@ void Digitalk::Init(const char* romBasePath)
         f = fopen(romFilePath, "rb");
         if (f)
         {
-                fread(&rombank2[0x2000], 1, 0x2000, f);
+                if (fread(&rombank2[0x2000], 1, 0x2000, f) != 0x2000) memset(&rombank2[0x2000], 0, 0x2000);  // short: silent
                 fclose(f);
         }
 }

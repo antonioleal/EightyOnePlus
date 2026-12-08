@@ -190,14 +190,9 @@ elseif(MSVC)
     /wd4309 /wd4838 /wd4805 /wd4068 /wd4101)
   set(EO_NO_WARNINGS /w)
 else()
-  # -Wno-unused-result: upstream ignores what fread, read, write and fgets
-  # return in 42 places, which GCC reports when glibc's _FORTIFY_SOURCE is
-  # on (the Debian and Arch packages, Ubuntu's GCC); see PORTING.md's
-  # to-dos.
   set(EO_WARNINGS -Wall -Wno-unknown-pragmas -Wno-unused-variable
     -Wno-unused-but-set-variable -Wno-unused-function -Wno-parentheses
-    -Wno-sign-compare -Wno-char-subscripts -Wno-misleading-indentation
-    -Wno-unused-result)
+    -Wno-sign-compare -Wno-char-subscripts -Wno-misleading-indentation)
   set(EO_NO_WARNINGS -w)
 endif()
 # Clang (not GCC) reports private fields that are never used: upstream's

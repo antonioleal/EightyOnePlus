@@ -982,8 +982,8 @@ static void sp0256_micro(ivoice_t *iv)
 			jzp_printf("NEXT:"); jzp_flush();
         {
         char buf[1024];
-				fgets(buf,sizeof(buf),stdin); // if (opcode != 0xF) repeat <<= 3;
-				if ( toupper(*buf) == 'C' ) // (C)ontinue
+				// if (opcode != 0xF) repeat <<= 3;
+				if ( !fgets(buf,sizeof(buf),stdin) || toupper(*buf) == 'C' ) // no input, or (C)ontinue
 					s_debugSingleStep = 0;
 			}
         }

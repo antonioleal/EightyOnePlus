@@ -127,14 +127,20 @@ int LoadDock(char *Filename)
         if (!f) return(0);
 
         bank=fgetc(f);
-        if (feof(f)) return 0;
-
-        if (bank > 0 && bank < 254) return 0;
+        if (feof(f) || (bank > 0 && bank < 254))
+        {
+                fclose(f);
+                return 0;
+        }
 
         for(i=0;i<8;i++)
         {
                 int b = fgetc(f);
-                if (feof(f)) return 0;
+                if (feof(f))
+                {
+                        fclose(f);
+                        return 0;
+                }
                 chunks[i]=b;
                 if ((bank==0) && (chunks[i]&1))
                         TimexWritable[i]=1;
@@ -148,10 +154,11 @@ int LoadDock(char *Filename)
                 else if (bank==254) ptr=TimexMem+65536;  //ExROM chunk
                 else if (bank==255) ptr=SpectrumMem;  // Home chunk
 
-                if (ptr == NULL) return 0;
-                
-                ptr += i*8192;
-                if (chunks[i]&2) fread(ptr,1,8192,f);
+                if (ptr == NULL || ((chunks[i]&2) && fread(ptr+i*8192,1,8192,f) != 8192))
+                {
+                        fclose(f);
+                        return 0;       // no such bank, or the file is cut short
+                }
         }
         fclose(f);
         strcpy(emulator.ROMDock, Filename);

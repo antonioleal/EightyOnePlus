@@ -798,7 +798,11 @@ int ATA_LoadHDF(int drive, char *FileName)
                 idlen=(Drv->data)-sizeof(HDF_HEADER);
                 if (idlen>512) idlen=512;
 
-                fread(Drv->drive_id, idlen, 1, f);
+                if (idlen<=0 || fread(Drv->drive_id, idlen, 1, f) != 1)
+                {
+                        fclose(f);
+                        return(1);
+                }
 
                 Drv->cylinders = (Drv->drive_id[ 3]<<8) | Drv->drive_id[2];
                 Drv->heads = (Drv->drive_id[7]<<8) | Drv->drive_id[6];

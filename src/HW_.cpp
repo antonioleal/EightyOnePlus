@@ -3798,7 +3798,10 @@ void THW::ReadNVMemory(BYTE* memory, int size, int count, const char* fileName)
         FILE* f = fopen(FilePath, "rb");
         if (f)
         {
-                fread(memory, size, count, f);
+                // A short file fills what it has; the rest keeps its
+                // contents, as when there is no file.
+                size_t got = fread(memory, size, count, f);
+                (void)got;
                 fclose(f);
         }
 }

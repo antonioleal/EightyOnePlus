@@ -378,6 +378,7 @@ private:
         unsigned int ReadDWord(FILE *f);
         unsigned int Read3Bytes(FILE *f);
         void ReadBytes(FILE *f, int len, void *buf);
+        bool ReadShort;         // a read above ran past the end of the file
 
         void LoadOFileData(unsigned char* programData, int length, bool Insert);
         void LoadPFileData(AnsiString FileName, unsigned char* programData, int length, bool Insert);

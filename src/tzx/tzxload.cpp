@@ -33,7 +33,7 @@ char TZX_ID[]="ZXTape!\032";
 unsigned char TTZXFile::ReadByte(FILE *f)
 {
         unsigned char a=0;
-        fread(&a, 1,1, f);
+        if (fread(&a, 1,1, f) != 1) ReadShort=true;
         return(a);
 }
 
@@ -64,7 +64,7 @@ unsigned int TTZXFile::Read3Bytes(FILE *f)
 
 void TTZXFile::ReadBytes(FILE *f, int len, void *buf)
 {
-        fread(buf, 1, len, f);
+        if (len > 0 && fread(buf, 1, len, f) != (size_t)len) ReadShort=true;
 }
 
 bool TTZXFile::LoadOldGeneralBlock(FILE *f)
@@ -871,8 +871,7 @@ bool TTZXFile::LoadT81File(AnsiString FileName, bool Insert)
         if (!fptr) return(false);
         this->FileName=FileName;
 
-        fread(header, 4, 1, fptr);
-        if (strncmp(header, T81_HEADER_ID,4))
+        if (fread(header, 4, 1, fptr) != 1 || strncmp(header, T81_HEADER_ID,4))
         {
                 fclose(fptr);
                 return(false);
@@ -884,8 +883,8 @@ bool TTZXFile::LoadT81File(AnsiString FileName, bool Insert)
         {
                 memset(fname, 0, 33);
                 memset(flen, 0, 17);
-                fread(fname, 32, 1, fptr);
-                fread (flen, 16, 1, fptr);
+                if (fread(fname, 32, 1, fptr) != 1 || fread(flen, 16, 1, fptr) != 1)
+                        break;          // the end of the tape, or a truncated header
 
                 length = atoi(flen);
 
@@ -902,12 +901,12 @@ bool TTZXFile::LoadT81File(AnsiString FileName, bool Insert)
                         else
                         {
                                 // Skip over the unhandled block
-                                fread(buffer1, length, 1, fptr);
+                                if (fread(buffer1, length, 1, fptr) != 1) break;
                         }
                 }
                 else
                 {
-                        fread(buffer1, length, 1, fptr);
+                        if (fread(buffer1, length, 1, fptr) != 1) break;   // a truncated block
                         if ( (*buffer1==0x00) || (*buffer1==255) || (*buffer1==1) ) // If buffer doesn't include the filename, add one
                         {
                                 if (*fname != '\0')
@@ -965,8 +964,7 @@ bool TTZXFile::LoadFile(AnsiString FileName, bool Insert)
         if (!f) return(false);
         this->FileName=FileName;
 
-        fread(&head, sizeof(head),1, f);
-        if (strncmp(head.id, TZX_ID, 8))
+        if (fread(&head, sizeof(head),1, f) != 1 || strncmp(head.id, TZX_ID, 8))
         {
                 fclose(f);
                 return(false);
@@ -974,6 +972,7 @@ bool TTZXFile::LoadFile(AnsiString FileName, bool Insert)
 
         if (!Insert) EraseAll();
         error=false;
+        ReadShort=false;
 
         while(!feof(f) && !error)
         {
@@ -1011,6 +1010,7 @@ bool TTZXFile::LoadFile(AnsiString FileName, bool Insert)
                 case 0:                  error=true; break;
                 default:                 error=LoadUnknownBlock(f,BlockID); break;
                 }
+                if (ReadShort) error=true;      // a block cut short by the end of the file
 
                 if (error)
                 {

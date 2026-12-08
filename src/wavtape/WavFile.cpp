@@ -66,10 +66,9 @@ bool TWavFile::LoadCSW(AnsiString FName)
         int i,c,current;
 
         f=fopen(FName.c_str(), "rb");
+        if (!f) return(false);
 
-        fread(&csw,0x20,1,f);
-
-        if (csw.MajVer!=1 || csw.MinVer!=1)
+        if (fread(&csw,0x20,1,f)!=1 || csw.MajVer!=1 || csw.MinVer!=1)
         {
                 fclose(f);
                 return(false);
@@ -81,12 +80,12 @@ bool TWavFile::LoadCSW(AnsiString FName)
         while(!feof(f))
         {
                 c=fgetc(f);
-                if (!c) fread(&c,4,1,f);
+                if (c==EOF || (!c && fread(&c,4,1,f)!=1)) break;
                 size+=c;
         }
         //return(true);
 
-        SampleRate = csw.SampleRateHi * 256 + csw.SampleRateLo;
+        SampleRate = (unsigned char)csw.SampleRateHi * 256 + (unsigned char)csw.SampleRateLo;
         Stereo=false;
         Signed=false;
         NoSamples=size;
@@ -98,9 +97,7 @@ bool TWavFile::LoadCSW(AnsiString FName)
         Data.Data=new unsigned char[Data.DataLen];
         MemAllocated=Data.DataLen;
 
-        fclose(f);
-        f=fopen(FName.c_str(), "rb");
-        fread(&csw,0x20,1,f);
+        fseek(f,0x20,SEEK_SET);
 
         size=0;
 
@@ -109,9 +106,9 @@ bool TWavFile::LoadCSW(AnsiString FName)
         while(size<NoSamples)
         {
                 c=fgetc(f);
-                if (c==0) fread(&c,4,1,f);
+                if (c==EOF || (c==0 && fread(&c,4,1,f)!=1)) break;
 
-                for(i=0;i<c;i++) Data.Data[size++]=(unsigned char)(current? 255:0);
+                for(i=0;i<c && size<NoSamples;i++) Data.Data[size++]=(unsigned char)(current? 255:0);
                 current=1-current;
         }
 
@@ -127,6 +124,7 @@ bool TWavFile::LoadFile(AnsiString FName)
         if (FileNameGetExt(FName)==".CSW") return(LoadCSW(FName));
 
         f=fopen(FName.c_str(), "rb");
+        if (!f) return(false);
 
         Head.Head[0]='\0';
         Format.Head[0]='\0';
@@ -136,24 +134,23 @@ bool TWavFile::LoadFile(AnsiString FName)
                 char blkname[4];
                 unsigned int blklen;
 
-                fread(blkname, 4,1,f);
-                fread(&blklen, 4,1,f);
+                if (fread(blkname, 4,1,f)!=1 || fread(&blklen, 4,1,f)!=1) break;
 
                 if (!strncmp(blkname,"RIFF",4))
                 {
                         fseek(f,-8,SEEK_CUR);
-                        fread(&Head,sizeof(struct RIFFHeader),1,f);
+                        if (fread(&Head,sizeof(struct RIFFHeader),1,f)!=1) break;
                 }
                 else if (!strncmp(blkname,"fmt",3))
                 {
                         fseek(f,-8,SEEK_CUR);
-                        fread(&Format,sizeof(struct RIFFFormat),1,f);
+                        if (fread(&Format,sizeof(struct RIFFFormat),1,f)!=1) break;
                         if (Format.BlkLen>16) fseek(f, Format.BlkLen-16, SEEK_CUR);
                 }
                 else if (!strncmp(blkname,"data",4))
                 {
                         fseek(f,-8,SEEK_CUR);
-                        fread(&Data, /*sizeof(struct RIFFData)*/ 8,1,f);
+                        if (fread(&Data, /*sizeof(struct RIFFData)*/ 8,1,f)!=1) break;
                 }
                 else fseek(f, blklen, SEEK_CUR);
         } while(!feof(f) && strncmp(Data.Head, "data",4));
@@ -161,6 +158,16 @@ bool TWavFile::LoadFile(AnsiString FName)
         if (strncmp(Head.Head, "RIFF",4)) { fclose(f); return false; }
         if (strncmp(Format.Head,"fmt",3)) { fclose(f); return false; }
         if (strncmp(Data.Head,"data",4)) { fclose(f); return false; }
+        if (Format.BytesSample<1) { fclose(f); return false; }
+
+        // A recording cut short keeps the samples it has.
+        long DataStart=ftell(f);
+        fseek(f,0,SEEK_END);
+        long Rest=ftell(f)-DataStart;
+        fseek(f,DataStart,SEEK_SET);
+        if (Rest < (long)Data.DataLen) Data.DataLen = Rest>0? (unsigned int)Rest : 0;
+        Data.DataLen -= Data.DataLen % Format.BytesSample;
+        if (!Data.DataLen) { fclose(f); return false; }
 
         SampleRate = Format.SampleRate;
         NoSamples = Data.DataLen /  Format.BytesSample;
@@ -174,7 +181,11 @@ bool TWavFile::LoadFile(AnsiString FName)
         Data.Data=new unsigned char[Data.DataLen];
         MemAllocated=Data.DataLen;
 
-        fread(Data.Data, Data.DataLen, 1, f);
+        if (fread(Data.Data, Data.DataLen, 1, f)!=1)
+        {
+                fclose(f);
+                return(false);
+        }
         fclose(f);
 
         FileName=FName;
