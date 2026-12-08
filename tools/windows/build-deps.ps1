@@ -68,98 +68,106 @@ if (-not $Force -and (Test-Path $Stamp) -and ((Get-Content $Stamp -Raw).Trim() -
     exit 0
 }
 
-Enter-VsEnv $Arch
+# Visual Studio's environment only while this script runs: the
+# PowerShell window that ran it is left as it was (run after run, PATH
+# would grow past what vcvarsall.bat accepts).
+$SavedEnv = Save-Environment
+try {
+    Enter-VsEnv $Arch
 
-# The cmake to use: $env:CMAKE (CMakeLists.txt passes its own), else the one
-# on the path (Visual Studio's, after vcvarsall).
-$CMake = if ($env:CMAKE) { $env:CMAKE } else { (Get-Command cmake).Source }
-# Windows' own tar (bsdtar) unpacks .tar.gz and .tar.bz2.
-$Tar = Join-Path $env:SystemRoot 'System32\tar.exe'
+    # The cmake to use: $env:CMAKE (CMakeLists.txt passes its own), else the one
+    # on the path (Visual Studio's, after vcvarsall).
+    $CMake = if ($env:CMAKE) { $env:CMAKE } else { (Get-Command cmake).Source }
+    # Windows' own tar (bsdtar) unpacks .tar.gz and .tar.bz2.
+    $Tar = Join-Path $env:SystemRoot 'System32\tar.exe'
 
-# fetch <url> <file> <sha256>
-function Fetch([string] $Url, [string] $Name, [string] $Sha256) {
-    $file = Join-Path $Deps "downloads\$Name"
-    New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
-    if (-not (Test-Path $file)) {
-        Write-Host "==> Downloading $Name"
-        $ProgressPreference = 'SilentlyContinue'      # much faster
-        Invoke-WebRequest -Uri $Url -OutFile "$file.part" -UseBasicParsing
-        Move-Item -Force "$file.part" $file
+    # fetch <url> <file> <sha256>
+    function Fetch([string] $Url, [string] $Name, [string] $Sha256) {
+        $file = Join-Path $Deps "downloads\$Name"
+        New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
+        if (-not (Test-Path $file)) {
+            Write-Host "==> Downloading $Name"
+            $ProgressPreference = 'SilentlyContinue'      # much faster
+            Invoke-WebRequest -Uri $Url -OutFile "$file.part" -UseBasicParsing
+            Move-Item -Force "$file.part" $file
+        }
+        if ((Get-FileHash -Algorithm SHA256 $file).Hash -ne $Sha256.ToUpper()) {
+            throw "Checksum mismatch for $file (delete it to download again)"
+        }
     }
-    if ((Get-FileHash -Algorithm SHA256 $file).Hash -ne $Sha256.ToUpper()) {
-        throw "Checksum mismatch for $file (delete it to download again)"
+
+    # unpack <archive> <directory name inside it>
+    function Unpack([string] $Name, [string] $Dir) {
+        $target = Join-Path $Src $Dir
+        if (Test-Path $target) { Remove-Item -Recurse -Force $target }
+        New-Item -ItemType Directory -Force $Src | Out-Null
+        Run $Tar -xf (Join-Path $Deps "downloads\$Name") -C $Src
     }
+
+    # Paths for CMake: forward slashes (a backslash starts an escape there).
+    $PrefixCm = $Prefix -replace '\\', '/'
+    $Common = @(
+        '-G', 'Ninja',
+        '-DCMAKE_BUILD_TYPE=Release',
+        '-DCMAKE_POLICY_DEFAULT_CMP0091=NEW',
+        '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded',
+        "-DCMAKE_INSTALL_PREFIX=$PrefixCm",
+        '-DCMAKE_INSTALL_LIBDIR=lib',
+        "-DCMAKE_PREFIX_PATH=$PrefixCm"
+    )
+
+    Fetch $ZlibUrl $ZlibArchive $ZlibSha256
+    Fetch $SdlUrl $SdlArchive $SdlSha256
+    Fetch $WxUrl $WxArchive $WxSha256
+
+    foreach ($dir in $Prefix, $Build) { if (Test-Path $dir) { Remove-Item -Recurse -Force $dir } }
+
+    # ---------------------------------------------------------------- zlib ---
+    # Static only; CMakeLists.txt and wxWidgets are told the file's name.
+    Write-Host "==> Building zlib $ZlibVersion ($Arch)"
+    Unpack $ZlibArchive "zlib-$ZlibVersion"
+    Run $CMake -S (Join-Path $Src "zlib-$ZlibVersion") -B (Join-Path $Build 'zlib') @Common `
+        -DZLIB_BUILD_SHARED=OFF -DZLIB_BUILD_STATIC=ON -DZLIB_BUILD_TESTING=OFF | Out-Null
+    Run $CMake --build (Join-Path $Build 'zlib') -j $Jobs
+    Run $CMake --install (Join-Path $Build 'zlib') | Out-Null
+    $ZlibLib = Get-ChildItem (Join-Path $Prefix 'lib') -Filter '*z*.lib' | Select-Object -First 1
+    if (-not $ZlibLib) { throw 'zlib built no library' }
+    $ZlibArgs = @("-DZLIB_INCLUDE_DIR=$PrefixCm/include", "-DZLIB_LIBRARY=$($ZlibLib.FullName -replace '\\', '/')")
+
+    # ---------------------------------------------------------------- SDL3 ---
+    Write-Host "==> Building SDL3 $SdlVersion ($Arch)"
+    Unpack $SdlArchive "SDL3-$SdlVersion"
+    Run $CMake -S (Join-Path $Src "SDL3-$SdlVersion") -B (Join-Path $Build 'sdl3') @Common `
+        -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF `
+        -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF -DSDL_INSTALL_DOCS=OFF | Out-Null
+    Run $CMake --build (Join-Path $Build 'sdl3') -j $Jobs
+    Run $CMake --install (Join-Path $Build 'sdl3') | Out-Null
+
+    # ----------------------------------------------------------- wxWidgets ---
+    # Static, wxMSW, with its own copies of the image and regex libraries; zlib
+    # is the one above (the emulator core uses it too).  The parts EightyOne
+    # does not use are left out, as on the Mac.  Built with Ninja, wxWidgets
+    # names its library folder after the pointer size only: lib\vc_x64_lib for
+    # ARM64 too (the code in it is ARM64; each architecture has its own prefix).
+    Write-Host "==> Building wxWidgets $WxVersion ($Arch)"
+    Unpack $WxArchive "wxWidgets-$WxVersion"
+    Run $CMake -S (Join-Path $Src "wxWidgets-$WxVersion") -B (Join-Path $Build 'wx') @Common @ZlibArgs `
+        -DwxBUILD_SHARED=OFF -DwxBUILD_MONOLITHIC=OFF -DwxBUILD_USE_STATIC_RUNTIME=ON `
+        -DwxBUILD_SAMPLES=OFF -DwxBUILD_TESTS=OFF -DwxBUILD_DEMOS=OFF `
+        -DwxBUILD_BENCHMARKS=OFF -DwxBUILD_INSTALL=ON `
+        -DwxUSE_ZLIB=sys -DwxUSE_LIBPNG=builtin -DwxUSE_LIBJPEG=builtin `
+        -DwxUSE_LIBTIFF=builtin -DwxUSE_EXPAT=builtin -DwxUSE_REGEX=builtin `
+        -DwxUSE_NANOSVG=builtin -DwxUSE_LIBLZMA=OFF `
+        -DwxUSE_WEBVIEW=OFF -DwxUSE_STC=OFF -DwxUSE_MEDIACTRL=OFF `
+        -DwxUSE_OPENGL=OFF -DwxUSE_GLCANVAS=OFF -DwxUSE_RIBBON=OFF `
+        -DwxUSE_PROPGRID=OFF -DwxUSE_RICHTEXT=OFF -DwxUSE_AUI=OFF `
+        -DwxUSE_XRC=OFF -DwxUSE_QA=OFF | Out-Null
+    Run $CMake --build (Join-Path $Build 'wx') -j $Jobs
+    Run $CMake --install (Join-Path $Build 'wx') | Out-Null
+
+    Set-Content -Path $Stamp -Value $StampText
+    Remove-Item -Recurse -Force $Build, $Src
+    Write-Host "==> Done: $Prefix"
+} finally {
+    Restore-Environment $SavedEnv
 }
-
-# unpack <archive> <directory name inside it>
-function Unpack([string] $Name, [string] $Dir) {
-    $target = Join-Path $Src $Dir
-    if (Test-Path $target) { Remove-Item -Recurse -Force $target }
-    New-Item -ItemType Directory -Force $Src | Out-Null
-    Run $Tar -xf (Join-Path $Deps "downloads\$Name") -C $Src
-}
-
-# Paths for CMake: forward slashes (a backslash starts an escape there).
-$PrefixCm = $Prefix -replace '\\', '/'
-$Common = @(
-    '-G', 'Ninja',
-    '-DCMAKE_BUILD_TYPE=Release',
-    '-DCMAKE_POLICY_DEFAULT_CMP0091=NEW',
-    '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded',
-    "-DCMAKE_INSTALL_PREFIX=$PrefixCm",
-    '-DCMAKE_INSTALL_LIBDIR=lib',
-    "-DCMAKE_PREFIX_PATH=$PrefixCm"
-)
-
-Fetch $ZlibUrl $ZlibArchive $ZlibSha256
-Fetch $SdlUrl $SdlArchive $SdlSha256
-Fetch $WxUrl $WxArchive $WxSha256
-
-foreach ($dir in $Prefix, $Build) { if (Test-Path $dir) { Remove-Item -Recurse -Force $dir } }
-
-# ---------------------------------------------------------------- zlib ---
-# Static only; CMakeLists.txt and wxWidgets are told the file's name.
-Write-Host "==> Building zlib $ZlibVersion ($Arch)"
-Unpack $ZlibArchive "zlib-$ZlibVersion"
-Run $CMake -S (Join-Path $Src "zlib-$ZlibVersion") -B (Join-Path $Build 'zlib') @Common `
-    -DZLIB_BUILD_SHARED=OFF -DZLIB_BUILD_STATIC=ON -DZLIB_BUILD_TESTING=OFF | Out-Null
-Run $CMake --build (Join-Path $Build 'zlib') -j $Jobs
-Run $CMake --install (Join-Path $Build 'zlib') | Out-Null
-$ZlibLib = Get-ChildItem (Join-Path $Prefix 'lib') -Filter '*z*.lib' | Select-Object -First 1
-if (-not $ZlibLib) { throw 'zlib built no library' }
-$ZlibArgs = @("-DZLIB_INCLUDE_DIR=$PrefixCm/include", "-DZLIB_LIBRARY=$($ZlibLib.FullName -replace '\\', '/')")
-
-# ---------------------------------------------------------------- SDL3 ---
-Write-Host "==> Building SDL3 $SdlVersion ($Arch)"
-Unpack $SdlArchive "SDL3-$SdlVersion"
-Run $CMake -S (Join-Path $Src "SDL3-$SdlVersion") -B (Join-Path $Build 'sdl3') @Common `
-    -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF `
-    -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF -DSDL_INSTALL_DOCS=OFF | Out-Null
-Run $CMake --build (Join-Path $Build 'sdl3') -j $Jobs
-Run $CMake --install (Join-Path $Build 'sdl3') | Out-Null
-
-# ----------------------------------------------------------- wxWidgets ---
-# Static, wxMSW, with its own copies of the image and regex libraries; zlib
-# is the one above (the emulator core uses it too).  The parts EightyOne
-# does not use are left out, as on the Mac.  Built with Ninja, wxWidgets
-# names its library folder after the pointer size only: lib\vc_x64_lib for
-# ARM64 too (the code in it is ARM64; each architecture has its own prefix).
-Write-Host "==> Building wxWidgets $WxVersion ($Arch)"
-Unpack $WxArchive "wxWidgets-$WxVersion"
-Run $CMake -S (Join-Path $Src "wxWidgets-$WxVersion") -B (Join-Path $Build 'wx') @Common @ZlibArgs `
-    -DwxBUILD_SHARED=OFF -DwxBUILD_MONOLITHIC=OFF -DwxBUILD_USE_STATIC_RUNTIME=ON `
-    -DwxBUILD_SAMPLES=OFF -DwxBUILD_TESTS=OFF -DwxBUILD_DEMOS=OFF `
-    -DwxBUILD_BENCHMARKS=OFF -DwxBUILD_INSTALL=ON `
-    -DwxUSE_ZLIB=sys -DwxUSE_LIBPNG=builtin -DwxUSE_LIBJPEG=builtin `
-    -DwxUSE_LIBTIFF=builtin -DwxUSE_EXPAT=builtin -DwxUSE_REGEX=builtin `
-    -DwxUSE_NANOSVG=builtin -DwxUSE_LIBLZMA=OFF `
-    -DwxUSE_WEBVIEW=OFF -DwxUSE_STC=OFF -DwxUSE_MEDIACTRL=OFF `
-    -DwxUSE_OPENGL=OFF -DwxUSE_GLCANVAS=OFF -DwxUSE_RIBBON=OFF `
-    -DwxUSE_PROPGRID=OFF -DwxUSE_RICHTEXT=OFF -DwxUSE_AUI=OFF `
-    -DwxUSE_XRC=OFF -DwxUSE_QA=OFF | Out-Null
-Run $CMake --build (Join-Path $Build 'wx') -j $Jobs
-Run $CMake --install (Join-Path $Build 'wx') | Out-Null
-
-Set-Content -Path $Stamp -Value $StampText
-Remove-Item -Recurse -Force $Build, $Src
-Write-Host "==> Done: $Prefix"

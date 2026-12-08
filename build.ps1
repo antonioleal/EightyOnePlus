@@ -67,29 +67,37 @@ if (Test-Path $Cache) {
     }
 }
 
-Enter-VsEnv $Arch
+# Visual Studio's environment only while this script runs: the
+# PowerShell window that ran it is left as it was (run after run, PATH
+# would grow past what vcvarsall.bat accepts).
+$SavedEnv = Save-Environment
+try {
+    Enter-VsEnv $Arch
 
-# zlib, SDL3 and wxWidgets first (the configure step would build them too,
-# silently).
-Invoke-Checked powershell -NoProfile -ExecutionPolicy Bypass `
-    -File tools\windows\build-deps.ps1 -Arch $Arch -Jobs $Jobs
+    # zlib, SDL3 and wxWidgets first (the configure step would build them too,
+    # silently).
+    Invoke-Checked powershell -NoProfile -ExecutionPolicy Bypass `
+        -File tools\windows\build-deps.ps1 -Arch $Arch -Jobs $Jobs
 
-$what = if ($AllWarnings) { ", all warnings" } else { "" }
-Write-Host "==> Configuring ($BuildType, $Arch$what)"
-Invoke-Checked cmake -S . -B $BuildDir -G Ninja "-DCMAKE_BUILD_TYPE=$BuildType" "-DEO_BUILD_GUI=$Gui" "-DEO_ALL_WARNINGS=$Warnings" | Out-Null
+    $what = if ($AllWarnings) { ", all warnings" } else { "" }
+    Write-Host "==> Configuring ($BuildType, $Arch$what)"
+    Invoke-Checked cmake -S . -B $BuildDir -G Ninja "-DCMAKE_BUILD_TYPE=$BuildType" "-DEO_BUILD_GUI=$Gui" "-DEO_ALL_WARNINGS=$Warnings" | Out-Null
 
-Write-Host "==> Compiling with $Jobs jobs"
-Invoke-Checked cmake --build $BuildDir -j $Jobs
+    Write-Host "==> Compiling with $Jobs jobs"
+    Invoke-Checked cmake --build $BuildDir -j $Jobs
 
-if ($Test) {
-    if ($Arch -ne (Get-HostArch)) {
-        Write-Host "==> Not running the tests: $Arch programs do not run on this $(Get-HostArch) machine"
-    } else {
-        Write-Host '==> Running tests'
-        Push-Location $BuildDir
-        try { Invoke-Checked ctest --output-on-failure } finally { Pop-Location }
+    if ($Test) {
+        if ($Arch -ne (Get-HostArch)) {
+            Write-Host "==> Not running the tests: $Arch programs do not run on this $(Get-HostArch) machine"
+        } else {
+            Write-Host '==> Running tests'
+            Push-Location $BuildDir
+            try { Invoke-Checked ctest --output-on-failure } finally { Pop-Location }
+        }
     }
-}
 
-$Exe = Join-Path $BuildDir 'EightyOne.exe'
-if (Test-Path $Exe) { Write-Host "==> Done: run $Exe" } else { Write-Host "==> Done: programs in $BuildDir" }
+    $Exe = Join-Path $BuildDir 'EightyOne.exe'
+    if (Test-Path $Exe) { Write-Host "==> Done: run $Exe" } else { Write-Host "==> Done: programs in $BuildDir" }
+} finally {
+    Restore-Environment $SavedEnv
+}

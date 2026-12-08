@@ -12,7 +12,27 @@ function Get-HostArch {
     if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'arm64' } else { 'x64' }
 }
 
+# The process's environment variables, for Restore-Environment.
+function Save-Environment {
+    $saved = @{}
+    foreach ($v in Get-ChildItem Env:) { $saved[$v.Name] = $v.Value }
+    $saved
+}
+
+# Puts the environment back as Save-Environment found it.
+function Restore-Environment([hashtable] $Saved) {
+    foreach ($v in @(Get-ChildItem Env:)) {
+        if (-not $Saved.ContainsKey($v.Name)) { Remove-Item -Path "Env:$($v.Name)" }
+    }
+    foreach ($name in $Saved.Keys) { Set-Item -Path "Env:$name" -Value $Saved[$name] }
+}
+
 function Enter-VsEnv([ValidateSet('x64', 'arm64')] [string] $Arch) {
+    # Already set up for this architecture (a script started by one that
+    # entered it, e.g. build-deps.ps1 by build.ps1): running vcvarsall.bat
+    # again would only lengthen PATH.
+    if ($env:VSCMD_ARG_TGT_ARCH -eq $Arch -and $env:VCToolsInstallDir -and
+        (Get-Command cl -ErrorAction SilentlyContinue)) { return }
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
     if (-not (Test-Path $vswhere)) { throw 'Visual Studio 2022 or later (or its Build Tools) is not installed: run tools\windows\get-toolchain.ps1' }
     $component = if ($Arch -eq 'arm64') { 'Microsoft.VisualStudio.Component.VC.Tools.ARM64' }
