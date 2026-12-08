@@ -201,12 +201,13 @@ if(WIN32)   # src/libdsk/config.h's Windows branch
 endif()
 target_link_libraries(eo_libdsk PUBLIC ZLIB::ZLIB)
 
-# Windows: what eo_posix.h and dirent.h need from the Win32 API, built on
-# its own with the real <windows.h> (the core sees the compatibility one).
+# Windows: what eo_posix.h and dirent.h need from the Win32 API, and the
+# serial ports and sockets behind comms.cpp, built on their own with the
+# real <windows.h> (the core sees the compatibility one).
 if(WIN32)
-  add_library(eo_win STATIC ${PORT}/compat/win/eo_win.c)
+  add_library(eo_win STATIC ${PORT}/compat/win/eo_win.c ${PORT}/compat/win/eo_comms_win.c)
   target_include_directories(eo_win PRIVATE ${PORT}/compat/win)
-  target_link_libraries(eo_win PUBLIC shell32)
+  target_link_libraries(eo_win PUBLIC shell32 ws2_32)
 endif()
 
 # ------------------------------------------------------------- emu core ---
@@ -445,6 +446,11 @@ target_compile_definitions(eightyone-headless PRIVATE EO_DEFAULT_DATADIR="${EO_D
 enable_testing()
 add_executable(eo-core-tests ${PORT}/tests/core_tests.cpp ${EO_WIN_MANIFEST})
 target_link_libraries(eo-core-tests PRIVATE eo_core)
+if(WIN32)   # the socket test's local server, with the real Winsock
+  add_library(eo_test_loopback STATIC ${PORT}/tests/loopback_win.c)
+  target_link_libraries(eo_test_loopback PUBLIC ws2_32)
+  target_link_libraries(eo-core-tests PRIVATE eo_test_loopback)
+endif()
 target_include_directories(eo-core-tests PRIVATE ${EO_INCLUDE_DIRS})
 target_compile_options(eo-core-tests PRIVATE ${EO_POSIX_FIRST})
 target_compile_definitions(eo-core-tests PRIVATE EO_LINUX_PORT)

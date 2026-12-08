@@ -1,6 +1,7 @@
 /* EightyOne+ - TComPort (CPort.hpp) and TClientSocket
- * (ScktComp.hpp) on POSIX serial devices and sockets.  The classes'
- * methods are described in those headers.
+ * (ScktComp.hpp) on POSIX serial devices and sockets, or on Windows' COM
+ * ports and Winsock (through port/compat/win/eo_comms_win.c).  The
+ * classes' methods are described in those headers.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -11,6 +12,7 @@
 #include "ScktComp.hpp"
 
 #include <stdlib.h>
+#include <string>
 
 TBaudRate StrToBaudRate(const AnsiString& s)
 {
@@ -23,6 +25,15 @@ TBaudRate StrToBaudRate(const AnsiString& s)
         for (const auto& r : rates)
                 if (r.baud == baud) return r.rate;
         return brCustom;
+}
+
+AnsiString TComPort::DevicePath(const AnsiString& port)
+{
+        std::string s = port.str();
+        size_t open = s.find('('), close = s.rfind(')');
+        if (open != std::string::npos && close != std::string::npos && close > open)
+                return AnsiString(s.substr(open + 1, close - open - 1).c_str());
+        return port;
 }
 
 #ifndef _WIN32
@@ -68,15 +79,6 @@ TComPort::~TComPort()
 {
         Close();
         delete timer_;
-}
-
-AnsiString TComPort::DevicePath(const AnsiString& port)
-{
-        std::string s = port.str();
-        size_t open = s.find('('), close = s.rfind(')');
-        if (open != std::string::npos && close != std::string::npos && close > open)
-                return AnsiString(s.substr(open + 1, close - open - 1).c_str());
-        return port;
 }
 
 // The termios speed constant nearest to 'baud' bits per second (the
@@ -373,7 +375,7 @@ bool TCustomWinSocket::Ready()
 {
         if (fd_ < 0) return false;
         if (!connecting_) return true;
-        struct pollfd p = { fd_, POLLOUT, 0 };
+        struct pollfd p = { (int)fd_, POLLOUT, 0 };
         if (poll(&p, 1, 0) <= 0) return false;          // still connecting
         int error = 0;
         socklen_t len = sizeof(error);
@@ -416,66 +418,205 @@ int TCustomWinSocket::SendBuf(const void* buffer, int count)
 
 #else   /* _WIN32 */
 
-/* Windows, for now: no serial ports are listed and a connection cannot be
- * opened (Open throws, TClientSocket reports eeConnect).  The real ones
- * (the Win32 serial API, Winsock) are still to do: PORTING.md, "Windows
- * port (plan)". */
-#include <errno.h>
+/* Windows: the Win32 comm API and Winsock, called through eo_comms_win.c
+ * (this file sees the compatibility layer's windows.h).  As on POSIX, a
+ * 10 ms timer polls the port and raises the events. */
+#include "eo_comms_win.h"
+#include <string.h>
+#include <algorithm>
+
+// "Could not open COM3: Access is denied" and the like.
+static AnsiString ErrorText(const char* what, const AnsiString& name, int code)
+{
+        char text[256];
+        eo_win_error_text(code, text, sizeof(text));
+        return AnsiString(what) + name + ": " + text;
+}
+
+/* ============================================================== TComPort */
 
 TComPort::TComPort(TComponent* owner)
         : TComponent(owner), BaudRate(br9600), CustomBaudRate(9600), DataBits(dbEight),
           StopBits(sbOneStopBit), Parity(&parity_), Connected(false),
-          fd_(-1), reported_(0), sending_(false), timer_(NULL)
+          fd_(-1), reported_(0), sending_(false)
 {
+        timer_ = new TTimer(NULL);
+        timer_->Interval = 10;
+        timer_->OnTimer = [this](TObject* s) { Poll(s); };
+        timer_->Enabled = false;
 }
 
-TComPort::~TComPort() {}
-
-AnsiString TComPort::DevicePath(const AnsiString& port)
+TComPort::~TComPort()
 {
-        std::string s = port.str();
-        size_t open = s.find('('), close = s.rfind(')');
-        if (open != std::string::npos && close != std::string::npos && close > open)
-                return AnsiString(s.substr(open + 1, close - open - 1).c_str());
-        return port;
+        Close();
+        delete timer_;
 }
-
 
 void TComPort::ModemLine(int, bool) {}
-void TComPort::SetDTR(bool) {}
-void TComPort::SetRTS(bool) {}
-void TComPort::SetBreak(bool) {}
-void TComPort::ApplySettings() {}
-void TComPort::Poll(TObject*) {}
+
+void TComPort::SetDTR(bool on)
+{
+        dtr_ = on;
+        if (fd_ >= 0) eo_ser_dtr(fd_, on);
+}
+
+void TComPort::SetRTS(bool on)
+{
+        rts_ = on;
+        if (fd_ >= 0) eo_ser_rts(fd_, on);
+}
+
+void TComPort::SetBreak(bool on)
+{
+        if (fd_ >= 0) eo_ser_break(fd_, on);
+}
+
+// No flow control; the data bits, stop bits, parity and rate (any rate
+// the driver takes, else the nearest standard one).  Nothing while closed
+// or updating.
+void TComPort::ApplySettings()
+{
+        if (fd_ < 0 || updating_) return;
+        static const int rates[] = { 0, 110, 300, 600, 1200, 2400, 4800, 9600, 14400,
+                                     19200, 38400, 56000, 57600, 115200, 128000, 256000 };
+        int baud = BaudRate == brCustom ? CustomBaudRate : rates[BaudRate];
+        static const int bits[] = { 5, 6, 7, 8 };
+        eo_ser_configure(fd_, baud, bits[DataBits], (int)StopBits, (int)Parity->Bits,
+                         Parity->Check, dtr_, rts_);
+}
 
 void TComPort::Open()
 {
-        throw EComPort(AnsiString("Serial ports are not available on Windows yet: ") + Port);
+        Close();
+        AnsiString name = DevicePath(Port);
+        int error = 0;
+        fd_ = eo_ser_open(name.c_str(), &error);
+        if (fd_ < 0) throw EComPort(ErrorText("Could not open ", name, error));
+        ApplySettings();
+        Connected = true;
+        reported_ = 0;
+        sending_ = false;
+        lastLines_ = -1;
+        timer_->Enabled = true;
 }
 
-void TComPort::Close() { Connected = false; }
-int TComPort::Read(void*, int) { return 0; }
-int TComPort::Write(const void*, int) { return 0; }
-void TComPort::ClearBuffer(bool, bool) {}
+void TComPort::Close()
+{
+        timer_->Enabled = false;
+        if (fd_ >= 0) eo_ser_close(fd_);
+        fd_ = -1;
+        Connected = false;
+}
 
-void EO_EnumerateSerialPorts(TStrings*) {}
+int TComPort::Read(void* buffer, int count)
+{
+        if (fd_ < 0 || count <= 0) return 0;
+        int n = eo_ser_read(fd_, buffer, count);
+        if (n <= 0) return 0;
+        reported_ = std::max(0, reported_ - n);
+        return n;
+}
+
+int TComPort::Write(const void* buffer, int count)
+{
+        if (fd_ < 0 || count <= 0) return 0;
+        int n = eo_ser_write(fd_, buffer, count);
+        if (n <= 0) return 0;
+        sending_ = true;
+        return n;
+}
+
+void TComPort::ClearBuffer(bool input, bool output)
+{
+        if (fd_ < 0) return;
+        eo_ser_purge(fd_, input, output);
+        if (input) reported_ = 0;
+}
+
+// Every 10 ms while open: as on POSIX, a changed custom rate, CTS/DSR
+// changes, line errors and breaks (those seen since the last poll), newly
+// arrived bytes and drained output.
+void TComPort::Poll(TObject*)
+{
+        if (fd_ < 0) return;
+        if (BaudRate == brCustom && CustomBaudRate != lastBaud_)
+        {
+                lastBaud_ = CustomBaudRate;
+                ApplySettings();
+        }
+        int waiting = 0, queued = 0, lines = 0, seen = 0;
+        if (!eo_ser_status(fd_, &waiting, &queued, &lines, &seen)) return;
+        int changed = lastLines_ < 0 ? (EO_SER_CTS | EO_SER_DSR) : (lines ^ lastLines_);
+        lastLines_ = lines;
+        if ((changed & EO_SER_CTS) && OnCTSChange) OnCTSChange(this, (lines & EO_SER_CTS) != 0);
+        if ((changed & EO_SER_DSR) && OnDSRChange) OnDSRChange(this, (lines & EO_SER_DSR) != 0);
+        TComErrors errors;
+        if (seen & EO_SER_FRAME) errors << ceFrame;
+        if (seen & EO_SER_OVERRUN) errors << ceOverrun;
+        if (seen & EO_SER_PARITY) errors << ceRxParity;
+        if (!errors.Empty() && OnError) OnError(this, errors);
+        if ((seen & EO_SER_BREAK) && OnBreak) OnBreak(this);
+        if (waiting > reported_)
+        {
+                int arrived = waiting - reported_;
+                reported_ = waiting;
+                if (OnRxChar) OnRxChar(this, arrived);
+        }
+        if (sending_ && queued == 0)
+        {
+                sending_ = false;
+                if (OnTxEmpty) OnTxEmpty(this);
+        }
+}
+
+// The ports Windows knows of (built-in, USB adapters, modems, virtual
+// ports), as "COM3", in number order.
+void EO_EnumerateSerialPorts(TStrings* list)
+{
+        char names[4096];
+        eo_ser_list(names, sizeof(names));
+        for (const char* p = names; *p; p += strlen(p) + 1)
+                list->Add(p);
+}
+
+/* ========================================================= TClientSocket */
 
 TClientSocket::TClientSocket(TComponent* owner)
         : TComponent(owner), Port(0), Active(false), Socket(&socket_), socket_(this)
 {
 }
 
-TClientSocket::~TClientSocket() {}
+TClientSocket::~TClientSocket()
+{
+        Close();
+}
 
 void TClientSocket::Open()
 {
-        socket_.Fail(eeConnect, ECONNREFUSED);
+        Close();
+        int pending = 0, error = 0;
+        intptr_t s = eo_sock_connect(Host.c_str(), Port, &pending, &error);
+        if (s < 0)
+        {
+                socket_.Fail(s == -2 ? eeLookup : eeConnect, error);
+                return;
+        }
+        socket_.fd_ = s;
+        socket_.connecting_ = pending != 0;
+        Active = true;
 }
 
-void TClientSocket::Close() { Active = false; }
+void TClientSocket::Close()
+{
+        if (socket_.fd_ >= 0) eo_sock_close(socket_.fd_);
+        socket_.fd_ = -1;
+        socket_.connecting_ = false;
+        Active = false;
+}
 
 void TCustomWinSocket::Fail(TErrorEvent event, int error)
 {
+        if (fd_ >= 0) eo_sock_close(fd_);
         fd_ = -1;
         connecting_ = false;
         owner_->Active = false;
@@ -483,9 +624,45 @@ void TCustomWinSocket::Fail(TErrorEvent event, int error)
         if (owner_->OnError) owner_->OnError(owner_, this, event, code);
 }
 
-bool TCustomWinSocket::Ready() { return false; }
-int TCustomWinSocket::ReceiveLength() { return 0; }
-int TCustomWinSocket::ReceiveBuf(void*, int) { return 0; }
-int TCustomWinSocket::SendBuf(const void*, int) { return 0; }
+bool TCustomWinSocket::Ready()
+{
+        if (fd_ < 0) return false;
+        if (!connecting_) return true;
+        int error = 0;
+        int r = eo_sock_poll_connect(fd_, &error);
+        if (r < 0)
+        {
+                Fail(eeConnect, error);
+                return false;
+        }
+        if (r == 0) return false;               // still connecting
+        connecting_ = false;
+        return true;
+}
+
+int TCustomWinSocket::ReceiveLength()
+{
+        if (!Ready()) return 0;
+        return eo_sock_available(fd_);
+}
+
+int TCustomWinSocket::ReceiveBuf(void* buffer, int count)
+{
+        if (!Ready() || count <= 0) return 0;
+        return eo_sock_recv(fd_, buffer, count);
+}
+
+int TCustomWinSocket::SendBuf(const void* buffer, int count)
+{
+        if (!Ready() || count <= 0) return 0;
+        int error = 0;
+        int n = eo_sock_send(fd_, buffer, count, &error);
+        if (n < 0)
+        {
+                Fail(eeSend, error);
+                return 0;
+        }
+        return n;
+}
 
 #endif  /* _WIN32 */

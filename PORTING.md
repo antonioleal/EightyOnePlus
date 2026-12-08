@@ -25,7 +25,7 @@ menu item of the Windows version is available.
 | Snapshots (.z81 .ace .z80 .sna), ZIP archives | working (snapshots tested: saved and reloaded unchanged) |
 | Hardware dialog (`HW_.cpp`, compiled unchanged), keyboard, sound, speed, ZX97 options; configurations | working; settings kept in `EightyOne.ini`, named configurations saved, loaded, deleted, reset |
 | Drives window: +3 / +D / DISCiPLE / Opus / Beta / ZX1541 / Larken floppies, Interface 1 microdrives, IDE .hdf/.vhd images, new images (MakeHDF), ZXpand SD | working (microdrive and new .hdf covered by the tests); physical drives not supported |
-| Interface 1 RS232 (serial device or TCP), TS2050, Centronics port, ZX Printer | working: output to a file, TCP or a serial device (termios); ZX Printer paper on screen, saved as .bmp |
+| Interface 1 RS232 (serial device or TCP), TS2050, Centronics port, ZX Printer | working: output to a file, TCP or a serial device (termios, or Windows' COM ports); ZX Printer paper on screen, saved as .bmp |
 | Debugger: registers, breakpoints, step/run, history, symbols, profiler and plot, memory viewer, live memory overview | working |
 | Tools: BASIC lister, sound output, WAV loader, screenshots, memory blocks | working |
 | Upstream forms in the GUI (`port/gui/formview.cpp`) | generic: any headless form is shown as a wx dialog built from its .dfm (scaled to the GTK or Cocoa font); input drives the upstream event handlers and the widgets follow the model; menus, grids, list views, tool bars, glyphs, canvases (GDI emulation), question boxes |
@@ -653,7 +653,9 @@ new .hdf image) are compiled from upstream.  Windows-only pieces:
   guarded) lists the serial ports present as `COMn (/dev/ttyS0)`,
   `/dev/ttyUSB*`, `/dev/ttyACM*` (so upstream's "COM" checks work); opening
   one needs membership of the `dialout` group, else upstream's "Could not
-  open port" message appears.  Printer ports (LPT) are not listed.
+  open port" message appears.  Printer ports (LPT) are not listed.  (On
+  Windows: the system's COM ports; see "Serial ports and sockets" under
+  "Windows port".)
 - `port/compat/ScktComp.hpp`: the VCL's `TClientSocket`, a non-blocking
   TCP connection (the RS232 "TCP/IP..." choice).
 - Physical drives (`DetectPhysDrives`) are Windows device paths and are not
@@ -1259,9 +1261,9 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    Borland's `void _stdcall (*f)()`, `__attribute__((constructor))`.  The
    compatibility layer's `Sleep`, `ReadFile` and four more are named
    `EO_...` on Windows, as kernel32 has them too.  Serial ports and TCP
-   sockets (`comms.cpp`) are stand-ins for now that report "not available"
-   (their tests skipped on Windows), as are a few Unix-only checks (sparse
-   files).  *Done, the program:* `EightyOne.exe` builds for x64, the
+   sockets (`comms.cpp`) were stand-ins at this stage (done since: see
+   "Serial ports and sockets" below), and a few Unix-only checks (sparse
+   files) are skipped.  *Done, the program:* `EightyOne.exe` builds for x64, the
    core and game-controller tests pass, and it runs: the ZX81 starts at
    50 fps in a Win32 window, and the form gallery saves all 52 forms with
    Windows' own controls.  The three GUI files that show the VCL forms
@@ -1326,11 +1328,38 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    resources, named ones first, by name: ours is now `aaaa`, as in
    wxWidgets' samples); the About box says "EightyOne+ for Windows".
 
+**Serial ports and sockets.**  `comms.cpp` sees our `windows.h`, so its
+Windows branch calls `port/compat/win/eo_comms_win.c`, which is built
+into the `eo_win` library with the real one and Winsock (`ws2_32`).  A
+COM port is opened as `\\.\COMn`, configured with `SetCommState` (any
+rate the driver takes, else the nearest standard one; mark and space
+parity and 1.5 stop bits, which Windows has, though 1.5 only with five
+data bits, two otherwise as on Linux), with reads that return at once and
+writes that give up 100 ms after the time their bytes need.  The same
+10 ms timer as on Linux polls `ClearCommError` and `GetCommModemStatus`
+for arrived bytes, drained output, CTS/DSR and the frame, overrun, parity
+and break errors; DTR, RTS and break go through `EscapeCommFunction`.
+The ports listed are those in `HKLM\HARDWARE\DEVICEMAP\SERIALCOMM`
+(built-in, USB adapters, modems, virtual ports) under their own names
+("COM3"), in number order; LPT ports are not listed.  A port that cannot
+be opened says why in the system's words.  The TCP client is
+non-blocking Winsock (a failed connect shows in `select`'s "except" set;
+`OnError` gets Winsock's codes).  Tests: the socket test runs on Windows
+against a local server (`port/tests/loopback_win.c`, the real Winsock
+again; a refused connection takes Windows about a second to report); the
+serial test lists the ports and checks that a missing one cannot be
+opened, and leaves the real ones alone (opening one changes its DTR and
+RTS lines).  There are no pseudo-terminals to stand in for a device, so
+the TS2050 and printer port tests that use one stay Linux and macOS
+only.  On my PC (whose only port, COM3, is Intel AMT's serial-over-LAN)
+a small program opened COM3, set 9600 8N1, 4800 7E2 and 31250 baud,
+read the modem lines and wrote four bytes.
+
 ## Next steps
 
 - **Windows 11, x86_64 and ARM64**: see "Windows port" above;
-  done: the build, the program, the tests, the CI on x64 and ARM64 and a
-  portable zip for each; later, serial ports and sockets, and perhaps an
+  done: the build, the program, the tests, the CI on x64 and ARM64, a
+  portable zip for each, serial ports and sockets; perhaps later an
   installer and code signing.  I build and test on my
   Windows 11 x86_64 PC; ARM64 is tested in CI (perhaps later in QEMU).
 - **Keyboard map and emulator, back and forth**: switching between the

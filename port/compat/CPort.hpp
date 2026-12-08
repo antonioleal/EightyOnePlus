@@ -1,9 +1,11 @@
 /* EightyOne+ - the ComPort library's TComPort (a serial port
  * component for C++ Builder), as used by the Interface 1 form: a POSIX
- * serial device (termios), polled for received bytes by a timer.
+ * serial device (termios) or a Windows COM port, polled for received bytes
+ * by a timer.
  *
- * Ports are listed as "COMn (/dev/ttyXXX)" so that upstream's checks for a
- * "COM" prefix work; Open() uses the device named in the brackets.
+ * On Linux and macOS ports are listed as "COMn (/dev/ttyXXX)" so that
+ * upstream's checks for a "COM" prefix work; Open() uses the device named
+ * in the brackets.  On Windows they are the system's names ("COM3").
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -15,6 +17,7 @@
 
 #include "vcl_model.h"
 #include <functional>
+#include <stdint.h>
 
 enum TDataBits { dbFive, dbSix, dbSeven, dbEight };
 enum TStopBits { sbOneStopBit, sbOne5StopBits, sbTwoStopBits };
@@ -56,7 +59,8 @@ public:
         bool Replace;           // replace bad characters: not supported
 };
 
-// A serial port (ComPort library TComPort) on a POSIX tty: set Port and
+// A serial port (ComPort library TComPort) on a POSIX tty or a Windows
+// COM port: set Port and
 // the line settings, Open(), then Read/Write; a 10 ms timer polls the
 // device and raises the events.
 class TComPort : public TComponent
@@ -65,7 +69,7 @@ public:
         explicit TComPort(TComponent* owner = NULL);
         ~TComPort();
 
-        AnsiString Port;                // "COM1 (/dev/ttyS0)" or a device path
+        AnsiString Port;                // "COM1 (/dev/ttyS0)", a device path or "COM3" (Windows)
         TBaudRate BaudRate;             // brCustom: CustomBaudRate is used
         int CustomBaudRate;             // bits per second
         TDataBits DataBits;
@@ -94,27 +98,31 @@ public:
         int Write(const void* buffer, int count);
         void ClearBuffer(bool input, bool output);      // discards queued bytes
 
-        // The device path for a port name ("COM1 (/dev/ttyS0)" -> /dev/ttyS0).
+        // The device path for a port name ("COM1 (/dev/ttyS0)" -> /dev/ttyS0;
+        // others unchanged).
         static AnsiString DevicePath(const AnsiString& port);
 
 private:
         void Poll(TObject*);            // timer: events for input, lines, errors, drained output
-        void ApplySettings();           // the line settings to the open device (termios)
+        void ApplySettings();           // the line settings to the open device
         void ModemLine(int bit, bool on);       // sets/clears a TIOCM_* output line
-        int fd_;                        // the open device, -1 when closed
+        intptr_t fd_;                   // the open device (a HANDLE on Windows), -1 when closed
         int reported_;                  // received bytes announced, not yet read
         bool sending_;                  // written bytes not yet drained (for OnTxEmpty)
         bool updating_ = false;
         int lastLines_ = -1;            // TIOCM_* bits last seen
         int lastFrame_ = -1, lastOverrun_ = 0, lastParity_ = 0, lastBreaks_ = 0;
         int lastBaud_ = -1;             // CustomBaudRate last applied
+#ifdef _WIN32
+        bool dtr_ = true, rts_ = true;  // the output lines (the settings set them too)
+#endif
         TComParity parity_;
         TTimer* timer_;                 // the 10 ms poll
 };
 
-// The serial ports present on this machine, as "COMn (/dev/...)" (used by
-// upstream's EnumeratePorts in Utils.cpp).  Parallel printers are not
-// listed: printing goes through CUPS.
+// The serial ports present on this machine, as "COMn (/dev/...)" or, on
+// Windows, "COM3" (used by upstream's EnumeratePorts in Utils.cpp).
+// Parallel printers are not listed.
 void EO_EnumerateSerialPorts(TStrings* list);
 
 #endif

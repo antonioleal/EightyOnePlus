@@ -910,58 +910,108 @@ static void testInterface1(const std::string& dir)
         CHECK(!Form1->DiskDrives1->Enabled, "no drives: File > Drives... disabled");
 }
 
-// TClientSocket (Interface 1's TCP/IP serial link) against a local server.
+// TClientSocket (Interface 1's TCP/IP serial link) against a local server
+// (on Windows built with the real Winsock: port/tests/loopback_win.c).
 #ifdef _WIN32
-// Windows: no sockets yet (port/compat/comms.cpp).
-static void testClientSocket() { printf("client-socket: skipped on Windows\n"); }
+extern "C" {
+intptr_t eo_test_listen(int* port);
+intptr_t eo_test_accept(intptr_t server);
+int eo_test_send(intptr_t s, const void* buffer, int count);
+int eo_test_recv(intptr_t s, void* buffer, int count);
+void eo_test_close(intptr_t s);
+}
 #else
-static void testClientSocket()
+static intptr_t eo_test_listen(int* port)
 {
-        printf("client-socket\n");
         int server = socket(AF_INET, SOCK_STREAM, 0);
         sockaddr_in addr;
         memset(&addr, 0, sizeof(addr));
         addr.sin_family = AF_INET;
         addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         socklen_t len = sizeof(addr);
-        bool listening = ::bind(server, (sockaddr*)&addr, sizeof(addr)) == 0 && listen(server, 1) == 0 &&
-                         getsockname(server, (sockaddr*)&addr, &len) == 0;
-        CHECK(listening, "local test server");
-        if (!listening) { close(server); return; }
+        if (server < 0) return -1;
+        if (::bind(server, (sockaddr*)&addr, sizeof(addr)) != 0 || listen(server, 1) != 0 ||
+            getsockname(server, (sockaddr*)&addr, &len) != 0)
+        {
+                close(server);
+                return -1;
+        }
+        *port = ntohs(addr.sin_port);
+        return server;
+}
+static intptr_t eo_test_accept(intptr_t server) { return accept((int)server, NULL, NULL); }
+static int eo_test_send(intptr_t s, const void* buffer, int count) { return (int)send((int)s, buffer, count, 0); }
+static int eo_test_recv(intptr_t s, void* buffer, int count) { return (int)recv((int)s, buffer, count, 0); }
+static void eo_test_close(intptr_t s) { close((int)s); }
+#endif
+
+static void testClientSocket()
+{
+        printf("client-socket\n");
+        int port = 0;
+        intptr_t server = eo_test_listen(&port);
+        CHECK(server >= 0, "local test server");
+        if (server < 0) return;
 
         TClientSocket client(NULL);
         bool failed = false;
         client.OnError = [&failed](TObject*, TCustomWinSocket*, TErrorEvent, int& code) { failed = true; code = 0; };
         client.Host = "127.0.0.1";
-        client.Port = ntohs(addr.sin_port);
+        client.Port = port;
         client.Open();
-        int peer = accept(server, NULL, NULL);
+        intptr_t peer = eo_test_accept(server);
         unsigned char out = 0x5A;
         int sent = 0;
         for (int i = 0; i < 100 && !sent; i++) { sent = client.Socket->SendBuf(&out, 1); if (!sent) usleep(10000); }
         unsigned char got = 0;
-        CHECK(!failed && sent == 1 && recv(peer, &got, 1, 0) == 1 && got == 0x5A, "byte sent to the server");
+        CHECK(!failed && sent == 1 && eo_test_recv(peer, &got, 1) == 1 && got == 0x5A, "byte sent to the server");
         unsigned char reply = 0xA5;
-        send(peer, &reply, 1, 0);
+        eo_test_send(peer, &reply, 1);
         int waiting = 0;
         for (int i = 0; i < 100 && !waiting; i++) { waiting = client.Socket->ReceiveLength(); if (!waiting) usleep(10000); }
         unsigned char in = 0;
         CHECK(waiting == 1 && client.Socket->ReceiveBuf(&in, 1) == 1 && in == 0xA5, "byte received from the server");
-        close(peer);
-        close(server);
+        eo_test_close(peer);
+        eo_test_close(server);
 
         TClientSocket refused(NULL);
         bool error = false;
         refused.OnError = [&error](TObject*, TCustomWinSocket*, TErrorEvent, int& code) { error = true; code = 0; };
         refused.Host = "127.0.0.1";
-        refused.Port = ntohs(addr.sin_port);           // closed now
+        refused.Port = port;                            // closed now
         refused.Open();
-        for (int i = 0; i < 100 && !error; i++) { refused.Socket->ReceiveLength(); if (!error) usleep(10000); }
+        // Windows retries a refused connection for about a second.
+        for (int i = 0; i < 500 && !error; i++) { refused.Socket->ReceiveLength(); if (!error) usleep(10000); }
         CHECK(error, "a refused connection reports OnError");
 }
 
-// Drives > New hard disk: MakeHDF.cpp writes an RS-IDE .hdf image.
+#ifdef _WIN32
+// Windows' COM ports: listed, and a port that is not there cannot be
+// opened (the tests leave the machine's real ports alone: opening one
+// changes its DTR and RTS lines).
+static void testSerialPortsWindows()
+{
+        printf("serial-ports\n");
+        TStringList ports;
+        EO_EnumerateSerialPorts(&ports);
+        bool named = true;
+        for (int i = 0; i < ports.Count; i++)
+        {
+                AnsiString name = ports.Strings[i];
+                printf("  %s\n", name.c_str());
+                if (name.SubString(1, 3) != "COM") named = false;
+        }
+        CHECK(named, "serial ports listed by their COM names");
+        TComPort port(NULL);
+        port.Port = "COM255";
+        AnsiString message;
+        try { port.Open(); } catch (EComPort& e) { message = e.Message; }
+        CHECK(!port.Connected && message.Pos("Could not open COM255: ") == 1,
+              "a missing port cannot be opened, and says why");
+}
 #endif
+
+// Drives > New hard disk: MakeHDF.cpp writes an RS-IDE .hdf image.
 
 static void testMakeHDF(const std::string& dir)
 {
@@ -1157,7 +1207,7 @@ static void testPorts(const std::string& dir)
         ParallelPort->OKClick(NULL);
         CHECK(fileText(out) == "LPRINT", "printer port to a file");
 
-#ifndef _WIN32  // Windows: no serial devices yet (port/compat/comms.cpp)
+#ifndef _WIN32  // Windows has no pseudo-terminals to stand in for a serial device
         std::string slave;
         int master = openPty(slave);
         CHECK(master >= 0, "pseudo-terminal for a serial device");
@@ -1804,6 +1854,9 @@ int main()
         testZoom300(config);
         testInterface1(config);
         testClientSocket();
+#ifdef _WIN32
+        testSerialPortsWindows();
+#endif
         testMakeHDF(config);
         testGameControllers();
         testZXPrinter(config);
