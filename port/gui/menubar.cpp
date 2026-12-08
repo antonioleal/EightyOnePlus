@@ -109,9 +109,21 @@ wxMenu* ModelMenuBar::BuildMenu(TControl* parent)
 {
         wxMenu* menu = new wxMenu;
         unsigned int pixels[16 * 16];
+        // The visible items, without the separators the VCL hides
+        // (AutoLineReduction): at the start or end, or after another one,
+        // which is what hidden items leave (the Control menu on a Spectrum
+        // starts and ends with a ZX81-only group).
+        std::vector<TMenuItem*> shown;
         for (TMenuItem* item : Children(parent))
         {
                 if (!item->Visible) continue;
+                bool separator = item->Caption == "-";
+                if (separator && (shown.empty() || shown.back()->Caption == "-")) continue;
+                shown.push_back(item);
+        }
+        while (!shown.empty() && shown.back()->Caption == "-") shown.pop_back();
+        for (TMenuItem* item : shown)
+        {
                 if (item->Caption == "-")
                 {
                         menu->AppendSeparator();

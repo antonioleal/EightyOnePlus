@@ -408,10 +408,19 @@ wxBitmap CanvasBitmap(TCanvas* canvas, wxSize size)
 // Build a wx menu from the TMenuItems whose Parent is 'parent'.
 void BuildMenu(wxMenu* menu, TForm* form, TControl* parent, std::map<int, TMenuItem*>& ids)
 {
+        // The visible items, without the separators the VCL hides
+        // (AutoLineReduction): at the start or end, or after another one.
+        std::vector<TMenuItem*> shown;
         for (TComponent* comp : form->Components)
         {
                 TMenuItem* item = dynamic_cast<TMenuItem*>(comp);
                 if (!item || item->Parent != parent || !item->Visible) continue;
+                if (item->Caption == "-" && (shown.empty() || shown.back()->Caption == "-")) continue;
+                shown.push_back(item);
+        }
+        while (!shown.empty() && shown.back()->Caption == "-") shown.pop_back();
+        for (TMenuItem* item : shown)
+        {
                 if (item->Caption == "-")
                 {
                         menu->AppendSeparator();
