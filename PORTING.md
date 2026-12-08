@@ -1390,6 +1390,9 @@ read the modem lines and wrote four bytes.
   125 frames a second for the ZX81 and 159-184 for the Spectrums (50 are
   needed), on one of its four cores; the program at 50 frames a second
   uses about half a core.  Still to try: game controllers.
+- **Raspberry Pi: the Control menu's thin lines**: on the Pi the Control
+  menu shows a thin line at its top and bottom; to check there (the
+  desktop theme or our menu bar?).
 
 macOS, still to try:
 
