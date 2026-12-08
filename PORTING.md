@@ -41,7 +41,10 @@ draw the ZX81 and Spectrum 48K test screens with `eightyone-headless` and
 compare them with the Mac's (same SHA-256), run the program for 15 seconds
 under Xvfb (no crash log allowed), make the form gallery (below), and
 build and install their own package (`eightyoneplus`, kept as a download
-with the screens).  macOS: the same on GitHub's Apple Silicon Macs (macOS
+with the screens).  Linux Mint 22, in Linux Mint's own image
+(`linuxmintd/mint22-amd64`): `packages/Mint/build-deb.sh` builds the SDL3
+packages and EightyOne+'s, both are installed, the tests run and the
+installed program starts.  macOS: the same on GitHub's Apple Silicon Macs (macOS
 15 and 26), plus a check that the program is universal, and the disk
 image.
 
@@ -1026,6 +1029,8 @@ distribution SDL3 replaces them; the back ends (ALSA, PulseAudio, PipeWire,
 X11, Wayland ...) are loaded at run time.  Its shlibs entry is
 `libsdl3-0 (>= 3.4.22~)`: the `~` lets `3.4.22-0~mint1` satisfy what
 programs built against it require (without it, 3.4.18-0~mint1 did not).
+CI builds and installs both on every push (the `mint-22` job, in Linux
+Mint's `linuxmintd/mint22-amd64` image).
 
 ## Arch Linux package
 

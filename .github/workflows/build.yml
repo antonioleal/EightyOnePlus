@@ -5,6 +5,8 @@
 #          (as Raspberry Pi OS "trixie"): build, tests, the same screens as
 #          on the Mac, the program started under Xvfb, and each
 #          distribution's own package, built and installed.
+#   mint   Linux Mint 22 (Linux Mint's image): its packages (SDL3 and
+#          EightyOne+) built and installed, tests, the program started.
 #   macos  GitHub's Apple Silicon Macs: build, tests natively (arm64), the
 #          same screens as on Intel, the app started, and the disk image.
 #   windows  Windows on x64 and on ARM64 (GitHub's Windows 11 ARM64
@@ -140,6 +142,64 @@ jobs:
           path: |
             screens/
             packages-out/
+          if-no-files-found: ignore
+
+  # Linux Mint 22 (Ubuntu 24.04 base, no SDL3), in Linux Mint's own image:
+  # packages/Mint/build-deb.sh builds the SDL3 packages first, then
+  # EightyOne+; both are installed, and the build's tests run.
+  mint:
+    name: mint-22
+    runs-on: ubuntu-latest
+    container: linuxmintd/mint22-amd64
+    steps:
+      - name: Build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential devscripts equivs curl git ca-certificates sudo \
+            xvfb xauth procps
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+
+      - name: Machine
+        run: |
+          uname -m
+          cat /etc/os-release
+
+      - name: Package
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          mkdir -p packages-out
+          OUTPUT=$PWD/packages-out packages/Mint/build-deb.sh
+          apt-get install -y ./packages-out/libsdl3-0_*.deb ./packages-out/eightyoneplus_*.deb
+          dpkg -s eightyoneplus | head -3
+          test -x /usr/bin/eightyone
+          test -d /usr/share/eightyone/ROMs
+          test -f /usr/share/applications/eightyone.desktop
+
+      # With the SDL3 and wxWidgets the packaging installed.
+      - name: Build and test
+        run: ./build.sh -t
+
+      # The installed program runs for 15 seconds on a virtual screen.
+      - name: Start the installed program
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: |
+          xvfb-run -a -s '-screen 0 1280x1024x24' sh -c '
+            /usr/bin/eightyone & pid=$!
+            sleep 15
+            kill -0 $pid
+            kill $pid'
+          crash="${XDG_CONFIG_HOME:-$HOME/.config}/EightyOne/crash.log"
+          if [ -f "$crash" ]; then cat "$crash"; exit 1; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: always()
+        with:
+          name: linux-mint-22
+          path: packages-out/
           if-no-files-found: ignore
 
   macos:
