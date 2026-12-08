@@ -1057,7 +1057,14 @@ Clang (macOS) and MSVC (Windows): upstream's real faults were fixed in
 `src/`, and what is only the style of upstream's code (constants such as
 0xff in a `char`, C++Builder's pragmas, unused variables and private
 fields, the bundled minizip's old-style C) is left out by the flags in
-CMakeLists.txt.
+CMakeLists.txt.  The CMake option `EO_ALL_WARNINGS` (`build.sh -w`,
+`build.ps1 -AllWarnings`) leaves nothing out and adds `-Wextra` (MSVC:
+level 4), for an occasional audit, e.g. before a release; only the
+bundled libdsk and minizip stay quiet, and Clang about the Latin-1 bytes.
+When I added it (2026-12-08), an audit showed 1024 warnings on Linux,
+2298 on macOS and about 1300 on Windows, mostly unused parameters (from
+`-Wextra`) and C++Builder's pragmas.
+
 One came from the port's choice of the system zlib: minizip's decryption
 keeps zlib's CRC table as `unsigned long`, the system zlib's is 32-bit
 `z_crc_t`; `unzip.c` is now compiled with `NOUNCRYPT` (`ZipFile_.cpp`

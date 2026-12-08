@@ -12,6 +12,8 @@
 #   -d, --debug     Debug build (default: RelWithDebInfo)
 #   -r, --release   Release build
 #   -t, --test      run the test suite after building
+#   -w, --all-warnings  every compiler warning (-Wall -Wextra, none left
+#                   out), for an audit, e.g. before a release
 #   -j N            parallel jobs (default: number of CPUs)
 #   -h, --help      show this help
 #
@@ -35,9 +37,10 @@ JOBS=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 2)
 CLEAN=0
 DISTCLEAN=0
 TEST=0
+ALL_WARNINGS=OFF
 
 usage() {
-        sed -n '3,20p' "$0" | sed 's/^# \{0,1\}//'
+        sed -n '3,23p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 while [ $# -gt 0 ]; do
@@ -47,6 +50,7 @@ while [ $# -gt 0 ]; do
         -d|--debug)   BUILD_TYPE=Debug ;;
         -r|--release) BUILD_TYPE=Release ;;
         -t|--test)    TEST=1 ;;
+        -w|--all-warnings) ALL_WARNINGS=ON ;;
         -j)           shift; JOBS=${1:?-j needs a number} ;;
         -j*)          JOBS=${1#-j} ;;
         -h|--help)    usage; exit 0 ;;
@@ -127,8 +131,12 @@ else
         CTEST=ctest
 fi
 
-echo "==> Configuring ($BUILD_TYPE)"
-"$CMAKE" -S . -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE="$BUILD_TYPE" >/dev/null
+if [ "$ALL_WARNINGS" = ON ]; then
+        echo "==> Configuring ($BUILD_TYPE, all warnings)"
+else
+        echo "==> Configuring ($BUILD_TYPE)"
+fi
+"$CMAKE" -S . -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE="$BUILD_TYPE" -DEO_ALL_WARNINGS="$ALL_WARNINGS" >/dev/null
 
 echo "==> Compiling with $JOBS jobs"
 "$CMAKE" --build "$BUILD_DIR" -- -j"$JOBS"

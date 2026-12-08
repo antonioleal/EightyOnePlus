@@ -244,8 +244,14 @@ On Windows, in PowerShell:
 `Get-Help .\build.ps1` lists the options. If scripts are not allowed to run,
 use `powershell -ExecutionPolicy Bypass -File build.ps1 ...`.
 
-`./build.sh -h` lists the options: clean, debug or release build, jobs, and
-distclean.
+`./build.sh -h` lists the options: clean, debug or release build, jobs,
+distclean, and all warnings.
+
+The build is normally quiet: the compiler warnings that upstream's style
+produces by the hundred are left out.  For an audit, e.g. before a
+release, `./build.sh -w` (Windows: `.\build.ps1 -AllWarnings`; by hand:
+`-DEO_ALL_WARNINGS=ON`) shows every warning, with `-Wextra` (MSVC: `/W4`);
+the next build without it is quiet again.
 
 By hand:
 

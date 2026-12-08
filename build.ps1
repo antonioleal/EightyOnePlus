@@ -14,6 +14,8 @@ Usage: .\build.ps1 [options]
   -Test            run the test suite after building (not when
                    cross-compiling: ARM64 programs do not run on x64)
   -NoGui           only the emulator core, eightyone-headless and the tests
+  -AllWarnings     every compiler warning (/W4, none left out), for an
+                   audit, e.g. before a release
   -Jobs N          parallel jobs (default: number of CPUs)
 
 Output goes to .\build-ARCH: the emulator (EightyOne.exe),
@@ -30,6 +32,7 @@ param(
     [switch] $Release,
     [switch] $Test,
     [switch] $NoGui,
+    [switch] $AllWarnings,
     [int] $Jobs = [Environment]::ProcessorCount
 )
 $ErrorActionPreference = 'Stop'
@@ -40,6 +43,7 @@ if (-not $Arch) { $Arch = Get-HostArch }
 $BuildDir = "build-$Arch"
 $BuildType = if ($Debug) { 'Debug' } elseif ($Release) { 'Release' } else { 'RelWithDebInfo' }
 $Gui = if ($NoGui) { 'OFF' } else { 'ON' }
+$Warnings = if ($AllWarnings) { 'ON' } else { 'OFF' }
 
 if ($Clean -and (Test-Path $BuildDir)) {
     Write-Host "==> Removing $BuildDir"
@@ -70,8 +74,9 @@ Enter-VsEnv $Arch
 Invoke-Checked powershell -NoProfile -ExecutionPolicy Bypass `
     -File tools\windows\build-deps.ps1 -Arch $Arch -Jobs $Jobs
 
-Write-Host "==> Configuring ($BuildType, $Arch)"
-Invoke-Checked cmake -S . -B $BuildDir -G Ninja "-DCMAKE_BUILD_TYPE=$BuildType" "-DEO_BUILD_GUI=$Gui" | Out-Null
+$what = if ($AllWarnings) { ", all warnings" } else { "" }
+Write-Host "==> Configuring ($BuildType, $Arch$what)"
+Invoke-Checked cmake -S . -B $BuildDir -G Ninja "-DCMAKE_BUILD_TYPE=$BuildType" "-DEO_BUILD_GUI=$Gui" "-DEO_ALL_WARNINGS=$Warnings" | Out-Null
 
 Write-Host "==> Compiling with $Jobs jobs"
 Invoke-Checked cmake --build $BuildDir -j $Jobs

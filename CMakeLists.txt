@@ -158,7 +158,22 @@ else()
   set(EO_WIN_MANIFEST)
 endif()
 
-if(MSVC)
+# Warnings.  Normally the build is quiet: the warnings below are left out
+# because upstream's code is full of them by its style, not its faults.
+# EO_ALL_WARNINGS=ON (build.sh -w, build.ps1 -AllWarnings) leaves nothing
+# out, and adds -Wextra (MSVC: level 4), for an occasional audit, e.g.
+# before a release.  Either way the bundled libraries (libdsk, minizip)
+# stay quiet, and so does Clang about upstream's Latin-1 bytes (above).
+option(EO_ALL_WARNINGS "Every warning, for an audit: -Wall -Wextra (MSVC /W4) without the build's exceptions" OFF)
+if(EO_ALL_WARNINGS)
+  if(MSVC)
+    set(EO_WARNINGS /W4)
+    set(EO_NO_WARNINGS /w)
+  else()
+    set(EO_WARNINGS -Wall -Wextra)
+    set(EO_NO_WARNINGS -w)
+  endif()
+elseif(MSVC)
   # Level 3, without the conversions upstream's code is full of (int to
   # char, size_t to int, double to float, signed and unsigned compared,
   # constants such as 0xff stored in a char, bool compared with int), nor
@@ -176,7 +191,7 @@ endif()
 # Clang (not GCC) reports private fields that are never used: upstream's
 # classes keep fields for the Windows code the port replaces (CMidi's
 # fields are used only by sound/midi.cpp).  After -Wall, which turns it on.
-if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT EO_ALL_WARNINGS)
   list(APPEND EO_WARNINGS -Wno-unused-private-field)
 endif()
 
@@ -402,18 +417,26 @@ target_include_directories(eo_core PRIVATE ${EO_INCLUDE_DIRS} PUBLIC ${PORT}/cor
 target_compile_options(eo_core PRIVATE ${EO_WARNINGS} ${EO_POSIX_FIRST})
 target_compile_definitions(eo_core PRIVATE EO_LINUX_PORT)
 if(NOT MSVC)
-  # The ZXpand firmware writes directory listings with sprintf, which
+  # The ZXpand firmware's tables narrow constants (GCC's error without
+  # -Wno-narrowing), and it writes directory listings with sprintf, which
   # macOS's SDK marks as deprecated.
-  set_source_files_properties(${SRC}/zxpand/zxpandcom.cpp PROPERTIES
-    COMPILE_OPTIONS "-Wno-narrowing;-Wno-deprecated-declarations")
+  if(EO_ALL_WARNINGS)
+    set_source_files_properties(${SRC}/zxpand/zxpandcom.cpp PROPERTIES COMPILE_OPTIONS -Wno-narrowing)
+  else()
+    set_source_files_properties(${SRC}/zxpand/zxpandcom.cpp PROPERTIES
+      COMPILE_OPTIONS "-Wno-narrowing;-Wno-deprecated-declarations")
+  endif()
 endif()
 # minizip is bundled third-party code, in old-style C (function
-# definitions without prototypes, which Clang reports): built without
-# warnings, as libdsk.  (MSVC has none to report, and would warn that /w
-# overrides /W3.)
+# definitions without prototypes): built without warnings, as libdsk.
+# MSVC would warn that /w overrides the target's level, so there the ones
+# it reports are left out by number (at level 3 it reports none).
 if(NOT MSVC)
   set_source_files_properties(${SRC}/zlib/minizip/unzip.c ${SRC}/zlib/minizip/ioapi.c
     PROPERTIES COMPILE_OPTIONS "${EO_NO_WARNINGS}")
+elseif(EO_ALL_WARNINGS)
+  set_source_files_properties(${SRC}/zlib/minizip/unzip.c ${SRC}/zlib/minizip/ioapi.c
+    PROPERTIES COMPILE_OPTIONS "/wd4131;/wd4100;/wd4189;/wd4245")
 endif()
 # minizip's decryption keeps the CRC table as unsigned long, the system
 # zlib's get_crc_table() returns z_crc_t (32 bits); ZipFile_.cpp never
