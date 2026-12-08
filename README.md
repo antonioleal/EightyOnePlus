@@ -307,14 +307,14 @@ sudo cmake --install build
 
 ### macOS
 
-`packages/macOS/make-dmg.sh` builds a release `EightyOnePlus-1.41.dmg`;
+`packages/macOS/make-dmg.sh` builds a release `EightyOnePlus-1.41.000.dmg`;
 open it and drag EightyOne to Applications (see `packages/macOS/README`,
 also for signing). Or copy `build/EightyOne.app` to `/Applications`.
 
 ### Windows
 
 `packages\Windows\make-zip.ps1` builds a release
-`EightyOnePlus-1.41-windows-x64.zip` (`-Arch arm64`: `...-windows-arm64.zip`),
+`EightyOnePlus-1.41.000-windows-x64.zip` (`-Arch arm64`: `...-windows-arm64.zip`),
 a portable folder with `EightyOne.exe` and its ROMs, examples and
 documentation. Unpack it anywhere and run `EightyOne.exe`; there is no
 installer. See `packages/Windows/README`.

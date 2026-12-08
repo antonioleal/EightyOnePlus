@@ -5,7 +5,7 @@
 #   sudo apt install build-essential devscripts equivs
 #   packages/Debian/build-deb.sh          # installs the build dependencies
 #                                         # (sudo), then builds the .deb
-#   sudo apt install /tmp/eightyoneplus_1.41-1_amd64.deb
+#   sudo apt install /tmp/eightyoneplus_1.41.000-1_amd64.deb
 #
 # The source is the local source tree the script lives in (../..).  OUTPUT
 # (default /tmp) receives the .deb; TMP (default /tmp/deb-eightyone) is the
@@ -13,7 +13,10 @@
 set -e
 cd "$(dirname "$0")"; CWD=$(pwd)
 NAME=eightyoneplus
-VERSION=1.41
+VERSION=$(sed -n 's/^project(EightyOne VERSION \([0-9.]*\).*/\1/p' ../../CMakeLists.txt)   # e.g. 1.41.000
+# The changelog's first entry is the package's version: it must be this one.
+CHANGELOG=$(sed -n '1s/^[^(]*(\([^-]*\)-.*/\1/p' debian/changelog)
+[ "$CHANGELOG" = "$VERSION" ] || { echo "debian/changelog is at $CHANGELOG, CMakeLists.txt at $VERSION: add a changelog entry" >&2; exit 1; }
 TMP=${TMP:-/tmp/deb-eightyone}
 OUTPUT=${OUTPUT:-/tmp}
 

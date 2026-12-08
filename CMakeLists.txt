@@ -7,7 +7,13 @@ if(CMAKE_HOST_APPLE)
   set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Oldest macOS release to run on")
 endif()
 
-project(EightyOne VERSION 1.41 LANGUAGES C CXX)
+# EightyOne+'s version: the original EightyOne's (1.41), then a counter of
+# its own in three digits, raised with each release of EightyOne+.  The
+# About box, the Windows resources, the macOS Info.plist, and the names of
+# the dmg, the zips and the Debian, Mint and Arch packages follow it; the
+# package changelogs and Slackware's .info say it again (see PORTING.md).
+project(EightyOne VERSION 1.41.000 LANGUAGES C CXX)
+math(EXPR EO_VERSION_COUNTER "${PROJECT_VERSION_PATCH}")   # 000 -> 0 (Windows resources)
 
 # Upstream code predates C++17 (it uses 'register', implicit conversions, ...).
 set(CMAKE_CXX_STANDARD 14)
@@ -422,7 +428,7 @@ add_library(eo_core STATIC ${CORE_SOURCES} ${PORT_SOURCES} ${FORM_SOURCES} ${RES
 # stays private; users of the library get the emulator API only.
 target_include_directories(eo_core PRIVATE ${EO_INCLUDE_DIRS} PUBLIC ${PORT}/core ${PORT}/host)
 target_compile_options(eo_core PRIVATE ${EO_WARNINGS} ${EO_POSIX_FIRST})
-target_compile_definitions(eo_core PRIVATE EO_LINUX_PORT)
+target_compile_definitions(eo_core PRIVATE EO_LINUX_PORT EO_VERSION="${PROJECT_VERSION}")
 if(NOT MSVC)
   # The ZXpand firmware's tables narrow constants (GCC's error without
   # -Wno-narrowing), and it writes directory listings with sprintf, which

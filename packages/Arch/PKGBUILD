@@ -1,12 +1,12 @@
 # Maintainer: Antonio Leal <antonioleal@yahoo.com>
 #
 # EightyOne+ for Arch Linux.  Built by build-pkg.sh, which copies
-# the local source tree to eightyoneplus-1.41/ next to this PKGBUILD;
+# the local source tree to eightyoneplus-<version>/ next to this PKGBUILD;
 # see README.
 
 pkgname=eightyoneplus
-pkgver=1.41
-pkgrel=2
+pkgver=1.41.000
+pkgrel=1
 pkgdesc="Sinclair ZX80/ZX81/ZX Spectrum emulator (EightyOne+, native Linux port of EightyOne)"
 arch=('x86_64' 'aarch64')
 url="https://sourceforge.net/projects/eightyone-sinclair-emulator"

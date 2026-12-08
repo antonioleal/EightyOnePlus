@@ -191,7 +191,7 @@ source tree as on Linux.
 `packages/macOS/make-dmg.sh` is the macOS counterpart of the Linux packages: it builds a
 Release app in `build-release/`, runs the tests, checks that the program
 is universal (`lipo -verify_arch`), adds `LICENSES.txt` and the GPL to the
-app, signs it, and makes `EightyOnePlus-1.41.dmg` (the app, a link to
+app, signs it, and makes `EightyOnePlus-1.41.000.dmg` (the app, a link to
 /Applications and the licences).  Signing is ad hoc by default, so
 Gatekeeper asks on the first launch (right-click > Open); with
 `CODESIGN_IDENTITY` (a Developer ID) it signs with the hardened runtime,
@@ -236,7 +236,24 @@ menu (`CFBundleName`), the About box (its title, "EightyOne+", set in
 own; and "© 2026 Antonio Leal (EightyOne+ for Linux)", or "for macOS")
 and the disk image.  Where a `+` is not
 allowed or awkward it is written `EightyOnePlus` / `eightyoneplus`
-(packages, bundle id, file names).  What upstream calls EightyOne keeps
+(packages, bundle id, file names).
+
+**Version.**  EightyOne+'s version is EightyOne's followed by a counter of
+its own in three digits: 1.41.000 is EightyOne 1.41, EightyOne+'s first.
+A release of EightyOne+ raises the counter (1.41.001, ...); a new
+EightyOne release brought in starts it again at 000.  The one source is
+`project(EightyOne VERSION 1.41.000)` in CMakeLists.txt: the About box
+("Version 1.41.000"), the Windows resources (1,41,0,0; the counter as a
+number), the macOS Info.plist, and the names of the dmg, the zips and the
+Debian, Mint and Arch packages follow it.  Raising it also takes a new
+entry in `packages/Debian/debian/changelog` and
+`packages/Mint/debian/changelog` (`1.41.001-1`, `1.41.001-1~mint22`),
+`pkgver` in `packages/Arch/PKGBUILD` (with `pkgrel=1`), and `VERSION` in
+Slackware's `EightyOnePlus.info` and `EightyOnePlus.SlackBuild`; the
+Debian, Mint and Arch scripts stop when theirs differs from CMakeLists.txt.
+dpkg and pacman see 1.41.000 as later than the earlier 1.41-2 packages.
+
+What upstream calls EightyOne keeps
 its name: the command `eightyone`,
 `EightyOne.app`, the settings folder (`~/.config/EightyOne`,
 `~/Library/Application Support/EightyOne`), `EightyOne.ini`, the data
@@ -614,9 +631,11 @@ the menu always works.
 The About box is upstream's `About_.cpp` (compiled with `GetVersionNumber`
 from forms.cpp instead of Win32 version resources), with its pictures
 (`TImage` `Picture.Data`), bold/underlined/coloured labels and the clickable
-link, plus one line added by the port under the last copyright line:
-"© 2026 Antonio Leal (EightyOne+ for Linux)", or "for macOS" on a Mac
-(`AddPortCredit` in forms.cpp).
+link, plus the port's additions (`AddPortCredit` in forms.cpp): one line
+under the last copyright line, "© 2026 Antonio Leal (EightyOne+ for
+Linux)" (or "for macOS", "for Windows"); EightyOne+'s version; and a
+second link, to EightyOne+ on GitHub, under upstream's to SourceForge and
+drawn like it.
 
 ## ZX97 options and the tape block editors
 
@@ -717,7 +736,7 @@ names find `MENU.p` and a file in a mixed-case folder.
 `packages/Slackware/` holds the SlackBuild of the EightyOnePlus package
 (`EightyOnePlus.SlackBuild`,
 `slack-desc`, `EightyOnePlus.info`, `README`, `doinst.sh`; SBo template,
-`EightyOnePlus-1.41-x86_64-1_SBo.tgz`, about 4 MB).  Package names are
+`EightyOnePlus-1.41.000-x86_64-1_SBo.tgz`, about 4 MB).  Package names are
 written without the `+` (SlackBuilds, GitHub and file names).  It builds the
 source tree it lives in (`../..`, as it is on disk), as do the Debian, Mint
 and Arch scripts: all four copy it with the same `tar` exclusions (git data,
@@ -996,7 +1015,7 @@ Slackware): I build and test it on Debian 13.
 
 `packages/Mint/` is the Debian packaging for Linux Mint 22 (Ubuntu 24.04
 "noble" base): its `debian/` differs from Debian's only in the changelog
-(`1.41-2~mint22`, noble) and the description.  Mint 22 has wxWidgets 3.2
+(`1.41.000-1~mint22`, noble) and the description.  Mint 22 has wxWidgets 3.2
 but no SDL3, so `build-deb.sh` first runs `sdl3/build-sdl3-deb.sh` when
 `libsdl3-dev` is neither installed nor offered by apt (or an older build of
 ours is installed).  That script packages the SDL release named in
@@ -1411,15 +1430,6 @@ read the modem lines and wrote four bytes.
 - **Keyboard map and emulator, back and forth**: switching between the
   keyboard map window (F1) and the emulator window should work, Alt-Tab
   included, so the map can stay open beside the emulator.
-- **A version number for EightyOne+**: the original EightyOne's version
-  followed by a three-digit counter of our own: 1.41.000 now (EightyOne
-  1.41).  Today the version is EightyOne's alone (`project(EightyOne
-  VERSION 1.41)` in CMakeLists.txt, which feeds the macOS Info.plist and
-  the Windows resources); the packages (Debian 1.41-2, the dmg, the zips)
-  and the About box should show the new one.
-- **About box: a link to EightyOne+**: the address of the EightyOne+
-  repository on GitHub (github.com/antonioleal/EightyOnePlus), beside the
-  credit line `port/forms/forms.cpp` sets for each system.
 - **Raspberry Pi OS "trixie", 64-bit ARM** (Debian 13 for the Pi): I
   cloned the tree on a Pi 400 and followed the Debian instructions; I
   only had to install `devscripts` besides the listed packages (for

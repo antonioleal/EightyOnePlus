@@ -13,7 +13,9 @@
 set -e
 cd "$(dirname "$0")"; CWD=$(pwd)
 NAME=eightyoneplus
-VERSION=1.41
+VERSION=$(sed -n 's/^project(EightyOne VERSION \([0-9.]*\).*/\1/p' ../../CMakeLists.txt)   # e.g. 1.41.000
+PKGVER=$(sed -n 's/^pkgver=//p' PKGBUILD)
+[ "$PKGVER" = "$VERSION" ] || { echo "PKGBUILD's pkgver is $PKGVER, CMakeLists.txt's version $VERSION: change pkgver (pkgrel=1)" >&2; exit 1; }
 TMP=${TMP:-/tmp/pkg-eightyone}
 OUTPUT=${OUTPUT:-/tmp}
 INSTALL=yes

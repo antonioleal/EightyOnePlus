@@ -1,3 +1,11 @@
+eightyoneplus (1.41.000-1) unstable; urgency=medium
+
+  * EightyOne+ 1.41.000: EightyOne+'s own version, EightyOne's (1.41) and
+    a three-digit counter.  The About box shows it, with a link to
+    EightyOne+ on GitHub.
+
+ -- Antonio Leal <antonioleal@yahoo.com>  Tue, 08 Dec 2026 12:00:00 +0000
+
 eightyoneplus (1.41-2) unstable; urgency=medium
 
   * EightyOne+: the Linux and macOS ports joined in one source tree.  The

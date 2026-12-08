@@ -26,7 +26,7 @@ The packages land in /tmp (OUTPUT=... to change).  To install on another
 Mint 22 machine, take both:
 
     sudo apt install /tmp/libsdl3-0_3.4.22-0~mint1_amd64.deb \
-                     /tmp/eightyoneplus_1.41-1~mint22_amd64.deb
+                     /tmp/eightyoneplus_1.41.000-1~mint22_amd64.deb
     eightyone
 
 The SDL3 packages use the Debian/Ubuntu names (libsdl3-0, libsdl3-dev), so

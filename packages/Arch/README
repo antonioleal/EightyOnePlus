@@ -15,7 +15,7 @@ pacman (it asks for sudo).  The package lands in /tmp (OUTPUT=... to
 change).  To only build it:
 
     packages/Arch/build-pkg.sh --noinstall
-    sudo pacman -U /tmp/eightyoneplus-1.41-2-x86_64.pkg.tar.zst
+    sudo pacman -U /tmp/eightyoneplus-1.41.000-1-x86_64.pkg.tar.zst
     eightyone
 
 Contents: /usr/bin/eightyone, data (ROMs, examples, documentation) in

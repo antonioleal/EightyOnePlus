@@ -13,7 +13,7 @@ The script copies the local source tree (../.., as it is on disk) to
 installs the build dependencies (asks for sudo, via mk-build-deps) and runs
 dpkg-buildpackage.  The package lands in /tmp (OUTPUT=... to change):
 
-    sudo apt install /tmp/eightyoneplus_1.41-1_amd64.deb
+    sudo apt install /tmp/eightyoneplus_1.41.000-1_amd64.deb
     eightyone
 
 Contents: /usr/bin/eightyone, data (ROMs, examples, documentation) in

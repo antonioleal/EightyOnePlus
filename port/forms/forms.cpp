@@ -203,13 +203,33 @@ static void SharpenZXpandInfo(THW* hw)
 
 // The port's line in the About box, under upstream's last copyright
 // line (Label21, "(c) 2011-2025 Charlie Robson and Paul Farrow").
+#define EO_HOME_PAGE "https://github.com/antonioleal/EightyOnePlus"
+
 extern const unsigned char zx81_png[];      // port/resources/zx81.png
 extern const unsigned int zx81_png_size;
 
-// The About box's port additions: the ZX81 picture and the port's
-// copyright line (see below).
+// Moves everything in the About box below 'above' down a line, to make
+// room for one.
+static void MakeRoomBelow(TAbout* about, TControl* above, int line)
+{
+        for (TComponent* comp : about->Components)
+        {
+                TControl* c = dynamic_cast<TControl*>(comp);
+                if (c && c->Parent == about && c->Top > above->Top)
+                        c->Top = c->Top + line;
+        }
+        about->ClientHeight = about->ClientHeight + line;
+}
+
+// The About box's port additions: the ZX81 picture, EightyOne+'s version,
+// the port's copyright line and a link to EightyOne+ (see below).
 static void AddPortCredit(TAbout* about)
 {
+        const int line = 16;
+
+        // EightyOne+'s version (upstream's leaves out a part that is 0).
+        about->Version->Caption = "Version " EO_VERSION;
+
         // The port's ZX81 picture (port/resources/zx81.png, also the
         // program's icon) instead of upstream's drawing, fitted to the
         // drawing's width, centred on its height; no "info" icon by the
@@ -232,19 +252,31 @@ static void AddPortCredit(TAbout* about)
         credit->Caption = "\xA9 2026 Antonio Leal (EightyOne+ for Linux)";
 #endif
         credit->Left = about->Label21->Left;
-        credit->Top = about->Label21->Top + 14;
         credit->Width = about->Label21->Width;
         credit->Height = about->Label21->Height;
+        credit->Top = about->Label21->Top;      // out of the way while the rest moves
+        MakeRoomBelow(about, about->Label21, line);
+        credit->Top = about->Label21->Top + 14;
 
-        // Everything below moves down a line.
-        const int line = 16;
-        for (TComponent* comp : about->Components)
-        {
-                TControl* c = dynamic_cast<TControl*>(comp);
-                if (c && c != credit && c->Parent == about && c->Top > about->Label21->Top)
-                        c->Top = c->Top + line;
-        }
-        about->ClientHeight = about->ClientHeight + line;
+        // EightyOne+'s home under upstream's (Label15), a link like it.
+        TLabel* home = about->Label15;
+        MakeRoomBelow(about, home, line);
+        TLabel* link = new TLabel(about);
+        link->Name = "PortHome";
+        link->Parent = about;
+        link->Caption = EO_HOME_PAGE;
+        link->Hint = "Click to visit the EightyOne+ home page";
+        link->ShowHint = home->ShowHint;
+        link->Color = home->Color;
+        link->Font->Color = home->Font->Color;
+        link->Font->Style = home->Font->Style;
+        link->Font->Height = home->Font->Height;
+        link->Font->Name = home->Font->Name;
+        link->Left = home->Left;
+        link->Top = home->Top + line;
+        link->Width = home->Width;
+        link->Height = home->Height;
+        link->OnClick = [](TObject*) { ShellExecute(NULL, NULL, EO_HOME_PAGE, NULL, NULL, SW_NORMAL); };
 }
 
 #include <new>
@@ -2221,12 +2253,10 @@ extern "C" {
 /* =============================================================== misc */
 
 // Upstream reads the version from the Windows executable's resources;
-// here it is fixed: 1.41.0.0.
+// here it is EightyOne+'s (EO_VERSION, from CMakeLists.txt: 1.41.000 is
+// 1, 41, 0, 0).
 bool GetVersionNumber(int& major, int& minor, int& part3, int& part4)
 {
-        major = 1;
-        minor = 41;
-        part3 = 0;
-        part4 = 0;
-        return true;
+        major = minor = part3 = part4 = 0;
+        return sscanf(EO_VERSION, "%d.%d.%d", &major, &minor, &part3) >= 2;
 }
