@@ -31,7 +31,7 @@ menu item of the Windows version is available.
 | Upstream forms in the GUI (`port/gui/formview.cpp`) | generic: any headless form is shown as a wx dialog built from its .dfm (scaled to the GTK or Cocoa font); input drives the upstream event handlers and the widgets follow the model; menus, grids, list views, tool bars, glyphs, canvases (GDI emulation), question boxes |
 | Help: documentation, examples, release history, About, splash screen | working |
 | Packages | Slackware (`packages/Slackware`, used; also built on -current), Debian 13 (`packages/Debian`), Linux Mint 22 (`packages/Mint`, with its own SDL3 packages) and Arch Linux (`packages/Arch`): I ran first tests on each |
-| macOS app and disk image | `EightyOne.app` (universal), `packages/macOS/make-dmg.sh`; checked on an Intel iMac (macOS 14): ZX81 typing, menus, Hardware and debugger windows, Spectrum games; built and tested on Apple Silicon by GitHub Actions (`.github/workflows/build.yml`) |
+| macOS app and disk image | `EightyOne.app` (universal), `packages/macOS/make-dmg.sh`; checked on an Intel iMac (macOS 14): ZX81 typing, menus, Hardware and debugger windows, Spectrum games, sound (Automania's music), a USB joystick; built and tested on Apple Silicon by GitHub Actions (`.github/workflows/build.yml`) |
 
 Continuous integration: `.github/workflows/build.yml` runs on every push
 (see the Actions tab on GitHub).  Linux: Debian 13 (x86-64 and 64-bit ARM,
@@ -775,9 +775,9 @@ reads directions and fire through upstream's ReadJoystick1, then unplugs
 it; `eo-gamepad-tests` drives an SDL virtual gamepad through
 `gamepads.cpp` (`--list` prints the real controllers SDL finds).
 
-By hand: on Slackware, on Windows 11 (x64) and on the Pi 400, a
-Competition Pro USB joystick as a Kempston joystick on the Spectrum
-(Jetpac) plays well.  Still to try: a Mac.
+By hand: on Slackware, on Windows 11 (x64), on the Pi 400 and on macOS
+(14, Intel, in qemu, the joystick passed through), a Competition Pro USB
+joystick as a Kempston joystick on the Spectrum (Jetpac) plays well.
 
 ## ZX Printer, Centronics and TS2050 ports
 
@@ -1446,12 +1446,6 @@ read the modem lines and wrote four bytes.
   needed), on one of its four cores; the program at 50 frames a second
   uses about half a core.  A USB joystick works too (see "Game
   controllers").
-
-macOS, still to try:
-
-- Game controllers on a Mac with one; the gamepad tests pass with SDL's
-  virtual gamepad.  Sound works: on my Mac (macOS 14, Intel, in qemu) the
-  Spectrum beeps and Automania plays its music.
 
 Deferred (I said "forget it for now"):
 
