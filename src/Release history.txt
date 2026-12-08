@@ -4,6 +4,30 @@ This can be done manually or via Options > Configuration > Reset To Default Sett
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+Version 1.41.000 - 24/12/2026 (by Antonio Leal)
+* Bug fixes:
+  - Tape, WAV, CSW, RZX, hard disk and cartridge files that are cut short or damaged are
+    refused, or loaded as far as they are valid, instead of being read past their end.
+  - CSW files with a sample rate above 32767 Hz (e.g. 44100 Hz) were read with a wrong rate.
+  - Switching the machine type computed the RAM size from the previous machine.
+  - Saving a .p file from a tape without a program, and playing past the last block, ran off
+    the end of the tape's block table.
+  - Several uninitialised values and wrong limits found by compiler warnings, e.g. the upper
+    limit in the Set Breakpoint dialog.
+* Changes:
+  - EightyOne+ runs natively on Linux, macOS and Windows (x64 and ARM64), built with
+    wxWidgets and SDL3 instead of C++Builder. The emulation, the dialogs and the settings file
+    are EightyOne's.
+  - The version is EightyOne's followed by a three-digit counter of EightyOne+'s own.
+  - Settings and non-volatile memory are kept in the user's settings folder.
+  - Help > Check For Updates is hidden. MIDI output is not available.
+  - The About box shows a ZX81 picture and a link to EightyOne+ on GitHub.
+* Enhancements:
+  - View > Zoom has a 300% setting (Ctrl+F3).
+  - Several keyboard maps (F1) are pictures of the real keyboards.
+  - Packages for Debian, Linux Mint, Arch Linux and Slackware, a macOS disk image and
+    Windows zip files.
+
 Version 1.41 - 02/03/2025 (by Paul Farrow and John Stroebel)
 * Bug fixes:
   - If a hardware generated ZX81 HSync pulse is output part way through a scanline then it is no
