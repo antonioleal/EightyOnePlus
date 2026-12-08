@@ -713,7 +713,7 @@ void floppy_setimage(int drive, char *filename, int readonly)
                 if (strlen(filename) && access(filename,0))
                 {
                         int drivetype;
-                        dsk_format_t format;
+                        dsk_format_t format = FMT_180K;
 
                         if (drive==0)
                                 drivetype=machine.driveatype;

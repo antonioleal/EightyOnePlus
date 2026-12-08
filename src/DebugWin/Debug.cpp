@@ -723,7 +723,7 @@ bool TDbg::BPRegisterValueHit(breakpoint* const bp)
 
 int TDbg::getRegisterValue(int registerIndex)
 {
-        int value;
+        int value = 0;
 
         switch (registerIndex)
         {

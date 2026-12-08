@@ -38,11 +38,11 @@ class RowRenderer
 {
 public:
         RowRenderer() :
+                mDisplayCellsPerRow(1),
                 mLMargin(0),
                 mKern(0),
                 mCellWidth(1),
-                mBytesPerCell(1),
-                mDisplayCellsPerRow(1)
+                mBytesPerCell(1)
         {};
 
         virtual ~RowRenderer(){};

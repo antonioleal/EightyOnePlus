@@ -288,7 +288,7 @@ void load_snap_joystick(FILE *f)
 }
 void load_snap_chrgen(FILE *f)
 {
-        int Addr, Count, Chr;
+        int Addr = 0x8400, Count, Chr;
 
         while(!feof(f))
         {
@@ -549,14 +549,14 @@ AnsiString GetMachine()
 
 void SetMachine(AnsiString machine)
 {
-        if (machine == "ZX80")        { emulator.machine = MACHINEZX80;   HWSetMachine(MACHINEZX80,   NULL); }
-        else if (machine == "ZX81")   { emulator.machine = MACHINEZX81;   HWSetMachine(MACHINEZX81,   NULL); }
-        else if (machine == "TS1500") { emulator.machine = MACHINETS1500; HWSetMachine(MACHINETS1500, NULL); }
-        else if (machine == "LAMBDA") { emulator.machine = MACHINELAMBDA; HWSetMachine(MACHINELAMBDA, NULL); }
-        else if (machine == "ZX97LE") { emulator.machine = MACHINEZX97LE; HWSetMachine(MACHINEZX97LE, NULL); }
-        else if (machine == "R470")   { emulator.machine = MACHINER470;   HWSetMachine(MACHINER470,   NULL); }
-        else if (machine == "TK85")   { emulator.machine = MACHINETK85;   HWSetMachine(MACHINETK85,   NULL); }
-        else if (machine == "TS1000") { emulator.machine = MACHINETS1000; HWSetMachine(MACHINETS1000, NULL); }
+        if (machine == "ZX80")        { emulator.machine = MACHINEZX80;   HWSetMachine(MACHINEZX80,   0); }
+        else if (machine == "ZX81")   { emulator.machine = MACHINEZX81;   HWSetMachine(MACHINEZX81,   0); }
+        else if (machine == "TS1500") { emulator.machine = MACHINETS1500; HWSetMachine(MACHINETS1500, 0); }
+        else if (machine == "LAMBDA") { emulator.machine = MACHINELAMBDA; HWSetMachine(MACHINELAMBDA, 0); }
+        else if (machine == "ZX97LE") { emulator.machine = MACHINEZX97LE; HWSetMachine(MACHINEZX97LE, 0); }
+        else if (machine == "R470")   { emulator.machine = MACHINER470;   HWSetMachine(MACHINER470,   0); }
+        else if (machine == "TK85")   { emulator.machine = MACHINETK85;   HWSetMachine(MACHINETK85,   0); }
+        else if (machine == "TS1000") { emulator.machine = MACHINETS1000; HWSetMachine(MACHINETS1000, 0); }
 }
 
 void load_snap_machine(FILE *f)
@@ -820,7 +820,7 @@ int load_ACE_snapshot(char* filename)
         FILE* f=fopen(filename,"rb");
         if (!f) return 0;
 
-        HWSetMachine(MACHINEACE, NULL);
+        HWSetMachine(MACHINEACE, 0);
 
         load_snap_ace(f);
         fclose(f);
@@ -852,7 +852,7 @@ int do_load_snap(char *filename)
                         return 0;
                 }
 
-                HWSetMachine(emulator.machine, NULL);
+                HWSetMachine(emulator.machine, 0);
 
                 load_ZX81_snapshot(filename);
         }

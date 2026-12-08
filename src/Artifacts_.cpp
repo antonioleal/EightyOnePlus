@@ -97,7 +97,7 @@ void TArtifacts::SpectraPalette(void)
 
 int DetermineLevel(int component)
 {
-        int level;
+        int level = 0;
 
         switch (component)
         {

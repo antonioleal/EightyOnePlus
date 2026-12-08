@@ -2243,7 +2243,7 @@ void THW::SetupForZX81(void)
 
         RomCartridgeBox->ItemIndex = ROMCARTRIDGENONE;
 
-        UpdateRomCartridgeControls(NewMachine, NULL);
+        UpdateRomCartridgeControls(NewMachine, 0);
 
         SetZX80Icon();
         SetSpectrum128Icon();

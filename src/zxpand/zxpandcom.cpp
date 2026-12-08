@@ -171,7 +171,7 @@ static const rom char* validfns = &zx2ascii81[24];
         DEFB    $97                     ; <     $e4
         DEFB    $98                     ; >     $e5
 */
-static char ROM zx80Token2ascii[] = ";,()?-+*/???=<>";
+static char ROM zx80Token2ascii[] = ";,()?-+*/??\?=<>";
 
 
 #if defined(__BORLANDC__)

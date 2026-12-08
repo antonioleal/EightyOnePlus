@@ -160,8 +160,12 @@ endif()
 
 if(MSVC)
   # Level 3, without the conversions upstream's code is full of (int to
-  # char, size_t to int, double to float, signed and unsigned compared).
-  set(EO_WARNINGS /W3 /wd4244 /wd4267 /wd4305 /wd4018 /wd4146 /wd4800)
+  # char, size_t to int, double to float, signed and unsigned compared,
+  # constants such as 0xff stored in a char, bool compared with int), nor
+  # C++Builder's pragmas (package, resource) or unused variables, as the
+  # GCC flags below.
+  set(EO_WARNINGS /W3 /wd4244 /wd4267 /wd4305 /wd4018 /wd4146 /wd4800
+    /wd4309 /wd4838 /wd4805 /wd4068 /wd4101)
   set(EO_NO_WARNINGS /w)
 else()
   set(EO_WARNINGS -Wall -Wno-unknown-pragmas -Wno-unused-variable

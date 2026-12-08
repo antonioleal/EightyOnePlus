@@ -180,16 +180,25 @@ BOOL WriteFile(HANDLE h, const void* buf, DWORD len, DWORD* done, LPOVERLAPPED o
         return n >= 0;
 }
 
+/* MSVC's off_t and lseek() are 32-bit: seek with 64 bits there. */
+#ifdef _WIN32
+typedef long long eo_off_t;
+#define eo_lseek _lseeki64
+#else
+typedef off_t eo_off_t;
+#define eo_lseek lseek
+#endif
+
 DWORD SetFilePointer(HANDLE h, LONG dist, LONG* distHigh, DWORD method)
 {
-        off_t off = (off_t)(uint32_t)dist;
-        off_t r;
+        eo_off_t off = (eo_off_t)(uint32_t)dist;
+        eo_off_t r;
         int whence = method == FILE_END ? SEEK_END : method == FILE_CURRENT ? SEEK_CUR : SEEK_SET;
 
-        if (distHigh) off |= (off_t)(*distHigh) << 32;
-        else off = (off_t)dist;
+        if (distHigh) off |= (eo_off_t)(*distHigh) << 32;
+        else off = (eo_off_t)dist;
 
-        r = lseek((int)(intptr_t)h, off, whence);
+        r = eo_lseek((int)(intptr_t)h, off, whence);
         if (r < 0) return INVALID_SET_FILE_POINTER;
         if (distHigh) *distHigh = (LONG)(r >> 32);
         return (DWORD)r;

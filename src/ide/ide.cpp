@@ -462,7 +462,7 @@ static int ATA_ReadData(void)
 {
         ATA_DRIVE *Drv=&ATA_Channel.drive[ATA_Channel.cur_drive];
         int byte1, byte2;
-        int Data;
+        int Data = 0;
 
         if (ATA_Channel.action != ATA_PIO_IN) return(0xff);
 

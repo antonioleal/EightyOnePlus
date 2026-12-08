@@ -243,14 +243,14 @@ void TTZX::LoadFile(AnsiString Filename, bool Insert)
                 {
                         if (emulator.machine != MACHINEZX80)
                         {
-                                HWSetMachine(MACHINEZX80, NULL);
+                                HWSetMachine(MACHINEZX80, 0);
                         }
                 }
                 else if (Extension == ".B81" || ((Extension == ".TXT" || Extension == ".BAS") && (emulator.machine == MACHINEZX81 || emulator.machine == MACHINETS1000 || emulator.machine == MACHINETS1500 || emulator.machine == MACHINETK85)))
                 {
                         if ((emulator.machine != MACHINEZX81 && emulator.machine != MACHINETS1000 && emulator.machine != MACHINETS1500 && emulator.machine != MACHINETK85))
                         {
-                                HWSetMachine(MACHINEZX81, NULL);
+                                HWSetMachine(MACHINEZX81, 0);
                         }
                 }
                 else if (Extension == ".B82" || ((Extension == ".TXT" || Extension == ".BAS") && emulator.machine == MACHINESPECTRUM))
@@ -898,7 +898,7 @@ void __fastcall TTZX::SaveDialogTypeChange(TObject *Sender)
 
         d=(TSaveDialog *)Sender;
         h=(THandle *)GetParent(d->Handle);
-        SendMessage((HWND)h, CDM_SETCONTROLTEXT, edt1, (long)(Fname.c_str()));
+        SendMessage((HWND)h, CDM_SETCONTROLTEXT, edt1, (LPARAM)(Fname.c_str()));
 }
 
 //---------------------------------------------------------------------------

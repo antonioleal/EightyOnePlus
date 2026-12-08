@@ -255,11 +255,11 @@ bool TWavFile::NewFile(void)
         FileName = "";
         Signed = false;
 
-        strncpy(Head.Head,"RIFF",4);
+        memcpy(Head.Head,"RIFF",4);
         Head.TotalLen=36;
-        strncpy(Head.Type,"WAVE",4);
+        memcpy(Head.Type,"WAVE",4);
 
-        strncpy(Format.Head,"fmt ",4);
+        memcpy(Format.Head,"fmt ",4);
         Format.BlkLen=16;
         Format.fill=1;
         Format.NoChannels=1;
@@ -268,7 +268,7 @@ bool TWavFile::NewFile(void)
         Format.BytesSample=1;
         Format.BitsSample=8;
 
-        strncpy(Data.Head,"data",4);
+        memcpy(Data.Head,"data",4);
         Data.DataLen=0;
         Data.Data=NULL;
 

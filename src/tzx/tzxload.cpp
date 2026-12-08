@@ -234,6 +234,8 @@ bool TTZXFile::LoadGeneralBlock(FILE *f)
         else
         {
             Data=NULL;
+            SymDefD=NULL;
+            bytes=0;
         }
 
         Tape[CurBlock].BlockID=TZX_BLOCK_GENERAL;
@@ -820,6 +822,7 @@ void TTZXFile::ValidateFile(AnsiString FileName, char* tempdata, int len)
                 startSystemVariables = 0x4000;
                 elineOffset = 0x400A - startSystemVariables;
         }
+        else return;
 
         unsigned char lowByte = program[elineOffset];
         unsigned char highByte = program[elineOffset + 1];

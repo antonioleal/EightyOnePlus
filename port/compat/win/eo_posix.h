@@ -31,9 +31,9 @@ typedef unsigned short mode_t;
 #endif
 
 /* access() modes.  Windows' _access() stops the program for any other
-   value than 0, 2, 4 or 6: X_OK (1) asks only whether the file exists. */
+   value than 0, 2, 4 or 6, so there is no X_OK (1): nothing uses it, and
+   Interface1.cpp and Plus3Drives.cpp define their own. */
 #define F_OK 0
-#define X_OK 0
 #define W_OK 2
 #define R_OK 4
 

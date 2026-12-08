@@ -49,7 +49,7 @@ __fastcall TSplash::TSplash(TComponent* Owner)
         Left = (Screen->Width - Width) /2;
         Top = (Screen->Height - Height) /2;
         Progress->Position=0;
-        SetWindowPos(Handle, HWND_TOPMOST,Left,Top,Width,Height,NULL);
+        SetWindowPos(Handle, HWND_TOPMOST,Left,Top,Width,Height,0);
 }
 //---------------------------------------------------------------------------
 void TSplash::SetProgress(int Max, AnsiString text)

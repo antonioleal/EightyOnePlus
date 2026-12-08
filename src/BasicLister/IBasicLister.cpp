@@ -319,7 +319,7 @@ void IBasicLister::RenderToken(HDC hdc, HDC cshdc, int& address, int& x, int& y,
                 address++;
                 lengthRemaining--;
 
-                unsigned char arg2;
+                unsigned char arg2 = 0;
                 if (GetEmbeddedControlCodeSize(c) == 2)
                 {
                         arg2 = (unsigned char)getbyte(address);

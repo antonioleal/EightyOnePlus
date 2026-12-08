@@ -669,7 +669,7 @@ int TSetBreakpoint::GetBreakAddressMaxDigits(BreakpointType type)
 
 int TSetBreakpoint::GetBreakValueMaxDigits(BreakpointType type, BreakpointCondition condition, RegisterType registerIndex)
 {
-        int limit;
+        int limit = 0;
 
         switch (type)
         {

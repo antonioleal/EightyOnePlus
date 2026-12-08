@@ -665,7 +665,7 @@ void IBasicLoader::ExtractZxTokenNumericBlocks()
         unsigned char* pPos = mLineBuffer;
 
         bool withinBrackets = false;
-        int base;
+        int base = 0;
 
         while (*pPos != '\0')
         {

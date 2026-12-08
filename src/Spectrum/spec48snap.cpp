@@ -878,7 +878,7 @@ void spec_save_z80(char *fname)
 {
         FILE *f;
         int i;
-        int mode, flags;
+        int mode = 0, flags = 0;
 
         f=fopen(fname,"wb");
         if (!f) return;

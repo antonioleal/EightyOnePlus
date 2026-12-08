@@ -61,7 +61,7 @@ void TEditDataForm::DecodeData(int BlockNo)
         unsigned char c;
 
         AnsiString text1, text2;
-        int i,j,DataLen;
+        int i,j,DataLen=0;
         unsigned char *p;
 
         Pause->Text = TZXFile.Tape[BlockNo].Pause;

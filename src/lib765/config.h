@@ -1,7 +1,7 @@
 #ifndef LIB765CONFIG_H
 #define LIB765CONFIG_H
 
-#ifndef __linux__
+#if !defined(__linux__) && !defined(PATH_MAX)
 #define PATH_MAX 256
 #else
 #include <limits.h>

@@ -1745,7 +1745,7 @@ int spec48_do_scanline(SCANLINE *CurScanLine)
         int LastPC;
         int SpeedUp, SpeedUpCount;
         int InteruptTime;
-        int shiftCount;
+        static int shiftCount=0;
 
         int HSyncDuration = spectrum.model >= SPECCY128 ? 31 : 27;
         const int BackPorchDuration = 5;
@@ -1778,7 +1778,7 @@ int spec48_do_scanline(SCANLINE *CurScanLine)
 
         if (fts<=0) IntDue=1;
 
-        MaxScanLen = scale * emulator.single_step? 1:500;
+        MaxScanLen = emulator.single_step? 1:500;
         do
         {
                 LastPC=z80.pc.w;

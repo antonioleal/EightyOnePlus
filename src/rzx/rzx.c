@@ -209,7 +209,7 @@ int rzx_scan(void)
       case RZXBLK_CREATOR:
            /* read the info about the emulator which created this RZX */
            fread(block.buff,24,1,rzxfile);
-           strncpy(file_emul.name,(char*)block.buff,19);
+           snprintf(file_emul.name,sizeof(file_emul.name),"%.19s",(char*)block.buff);
            file_emul.ver_major=(rzx_u16)(block.buff[20]+256*block.buff[21]);
            file_emul.ver_minor=(rzx_u16)(block.buff[22]+256*block.buff[23]);
            /* check for custom data */
