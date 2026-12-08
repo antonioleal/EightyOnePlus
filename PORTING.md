@@ -1050,7 +1050,12 @@ labels.
 
 The port's own code (`port/`, the generated `_dfm.cpp` files) compiles
 without warnings, also with `-Wextra` and none of the build's `-Wno-...`
-options.  The build's remaining warnings are upstream code in `src/`.
+options.  The whole build compiles without warnings with GCC (Linux),
+Clang (macOS) and MSVC (Windows): upstream's real faults were fixed in
+`src/`, and what is only the style of upstream's code (constants such as
+0xff in a `char`, C++Builder's pragmas, unused variables and private
+fields, the bundled minizip's old-style C) is left out by the flags in
+CMakeLists.txt.
 One came from the port's choice of the system zlib: minizip's decryption
 keeps zlib's CRC table as `unsigned long`, the system zlib's is 32-bit
 `z_crc_t`; `unzip.c` is now compiled with `NOUNCRYPT` (`ZipFile_.cpp`
@@ -1331,6 +1336,15 @@ Windows, like macOS, does not tell upper from lower case in file names, so
 - **Keyboard map and emulator, back and forth**: switching between the
   keyboard map window (F1) and the emulator window should work, Alt-Tab
   included, so the map can stay open beside the emulator.
+- **A version number for EightyOne+**: the original EightyOne's version
+  followed by a three-digit counter of our own: 1.41.000 now (EightyOne
+  1.41).  Today the version is EightyOne's alone (`project(EightyOne
+  VERSION 1.41)` in CMakeLists.txt, which feeds the macOS Info.plist and
+  the Windows resources); the packages (Debian 1.41-2, the dmg, the zips)
+  and the About box should show the new one.
+- **About box: a link to EightyOne+**: the address of the EightyOne+
+  repository on GitHub (github.com/antonioleal/EightyOnePlus), beside the
+  credit line `port/forms/forms.cpp` sets for each system.
 - **Raspberry Pi OS "trixie", 64-bit ARM** (Debian 13 for the Pi): I
   cloned the tree on a Pi 400 and followed the Debian instructions; I
   only had to install `devscripts` besides the listed packages (for
