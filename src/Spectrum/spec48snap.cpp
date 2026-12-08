@@ -46,7 +46,7 @@
 extern void HWSetMachine(int machine, int speccy);
 
 extern BYTE MultifaceMem[16384];
-extern BYTE SpectrumMem[(128+64)*1024];  //enough memory for 64k ROM + 128k RAM
+extern BYTE SpectrumMem[];  // spec48.cpp: 64k ROM + 128k RAM + 16k for the SE
 extern BYTE TimexMem[(64+64)*1024];  // Timex has two more blocks of 64k each
 extern BYTE TimexWritable[16];
 

@@ -41,6 +41,13 @@ endif()
 if(NOT MSVC)
   add_compile_options(-fsigned-char)
 endif()
+# macOS: C's tentative definitions as ordinary ones (GCC's default since
+# version 10), not common symbols, which Apple's linker aligns by their
+# size and then has to reduce ("reducing alignment of section
+# __DATA,__common": upstream's PlusDDrives is 2.9 MB).
+if(APPLE)
+  add_compile_options($<$<COMPILE_LANGUAGE:C>:-fno-common>)
+endif()
 
 # Upstream's sources are Latin-1: the BASIC listers' keyword lists use '¦'
 # (0xA6) as a separator.  Clang warns about every such byte in a string
@@ -183,9 +190,14 @@ elseif(MSVC)
     /wd4309 /wd4838 /wd4805 /wd4068 /wd4101)
   set(EO_NO_WARNINGS /w)
 else()
+  # -Wno-unused-result: upstream ignores what fread, read, write and fgets
+  # return in 42 places, which GCC reports when glibc's _FORTIFY_SOURCE is
+  # on (the Debian and Arch packages, Ubuntu's GCC); see PORTING.md's
+  # to-dos.
   set(EO_WARNINGS -Wall -Wno-unknown-pragmas -Wno-unused-variable
     -Wno-unused-but-set-variable -Wno-unused-function -Wno-parentheses
-    -Wno-sign-compare -Wno-char-subscripts -Wno-misleading-indentation)
+    -Wno-sign-compare -Wno-char-subscripts -Wno-misleading-indentation
+    -Wno-unused-result)
   set(EO_NO_WARNINGS -w)
 endif()
 # Clang (not GCC) reports private fields that are never used: upstream's

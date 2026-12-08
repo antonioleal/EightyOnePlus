@@ -1056,8 +1056,14 @@ options.  The whole build compiles without warnings with GCC (Linux),
 Clang (macOS) and MSVC (Windows): upstream's real faults were fixed in
 `src/`, and what is only the style of upstream's code (constants such as
 0xff in a `char`, C++Builder's pragmas, unused variables and private
-fields, the bundled minizip's old-style C) is left out by the flags in
-CMakeLists.txt.  The CMake option `EO_ALL_WARNINGS` (`build.sh -w`,
+fields, the bundled minizip's old-style C, unchecked `fread` results) is
+left out by the flags in CMakeLists.txt.  CI's builds see more than mine:
+newer compilers (Ubuntu's GCC 15), the packages' hardening and link-time
+optimisation, and Xcode's newer linker found a false alarm in
+`TObject`'s inlined `new`/`delete` (now in `vcl_model.cpp`), a
+declaration of `SpectrumMem` with the wrong size, and upstream's large C
+globals as common symbols, which Apple's linker had to realign (C is now
+compiled with `-fno-common` there, as GCC does).  The CMake option `EO_ALL_WARNINGS` (`build.sh -w`,
 `build.ps1 -AllWarnings`) leaves nothing out and adds `-Wextra` (MSVC:
 level 4), for an occasional audit, e.g. before a release; only the
 bundled libdsk and minizip stay quiet, and Clang about the Latin-1 bytes.
@@ -1378,6 +1384,13 @@ read the modem lines and wrote four bytes.
   VERSION 1.41)` in CMakeLists.txt, which feeds the macOS Info.plist and
   the Windows resources); the packages (Debian 1.41-2, the dmg, the zips)
   and the About box should show the new one.
+- **Short reads in upstream's file loaders**: 42 places ignore what
+  `fread`, `read`, `write` or `fgets` return (tapes, WAV, snapshots, RZX,
+  IDE, floppy, ZXpand, Digitalker), so a truncated or damaged file is read
+  as garbage instead of being refused.  GCC reports them when glibc's
+  `_FORTIFY_SOURCE` is on (the packages, Ubuntu); the build leaves them
+  out (`-Wno-unused-result`), an audit (`build.sh -w`) shows them.  Check
+  the results, most as "not a valid file".
 - **About box: a link to EightyOne+**: the address of the EightyOne+
   repository on GitHub (github.com/antonioleal/EightyOnePlus), beside the
   credit line `port/forms/forms.cpp` sets for each system.

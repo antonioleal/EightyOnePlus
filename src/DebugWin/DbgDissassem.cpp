@@ -61,7 +61,7 @@ AnsiString TDbg::DisassembleAddress(int* Ad)
         int Addr = *Ad;
         int Opcode;
         int p;
-        int Offset;
+        int Offset = 0;
 
         AnsiString StrAddr;
         AnsiString StrCode;

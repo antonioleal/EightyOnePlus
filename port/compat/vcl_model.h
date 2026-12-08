@@ -45,14 +45,11 @@ public:
         virtual ~TObject() {}
         // As in the VCL (TObject.InitInstance), objects created with new
         // start zero-filled: upstream forms leave members such as FILE*
-        // pointers to that (Interface1.cpp's InFile/OutFile).
-        static void* operator new(size_t size)
-        {
-                void* p = ::operator new(size);
-                memset(p, 0, size);
-                return p;
-        }
-        static void operator delete(void* p) { ::operator delete(p); }
+        // pointers to that (Interface1.cpp's InFile/OutFile).  Defined in
+        // vcl_model.cpp: inlined, GCC 15 took the pair for a mismatched
+        // allocation and deallocation (-Wmismatched-new-delete).
+        static void* operator new(size_t size);
+        static void operator delete(void* p);
 };
 
 // An event handler taking the sender (VCL TNotifyEvent: OnClick, OnChange...).

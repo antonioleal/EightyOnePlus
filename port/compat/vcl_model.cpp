@@ -24,6 +24,21 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <string.h>
+
+/* --------------------------------------------------------------- TObject */
+
+void* TObject::operator new(size_t size)
+{
+        void* p = ::operator new(size);
+        memset(p, 0, size);
+        return p;
+}
+
+void TObject::operator delete(void* p)
+{
+        ::operator delete(p);
+}
 
 /* -------------------------------------------------------------- TStrings */
 

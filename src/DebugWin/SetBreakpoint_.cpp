@@ -756,6 +756,7 @@ void TSetBreakpoint::GetBreakAddressLimits(BreakpointType type, int& lowerLimit,
 void TSetBreakpoint::GetBreakValueLimits(BreakpointType type, BreakpointCondition condition, RegisterType registerIndex, int& lowerLimit, int& upperLimit)
 {
         lowerLimit = 0;
+        upperLimit = 0xFFFF;    // a type not listed below (none selected)
         
         switch (type)
         {
