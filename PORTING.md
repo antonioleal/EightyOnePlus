@@ -1447,6 +1447,11 @@ read the modem lines and wrote four bytes.
   uses about half a core.  A USB joystick works too (see "Game
   controllers").
 
+- **Upstream's reported issues**: look through the issues reported for
+  EightyOne (github.com/charlierobson/EightyOne/issues) and see which
+  apply to EightyOne+ (in upstream's code, which the port shares, or in
+  what the port replaced).  Discuss each one before changing anything.
+
 Deferred (I said "forget it for now"):
 
 - **External ROMs?** load the ROM files from
