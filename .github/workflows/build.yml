@@ -205,8 +205,11 @@ jobs:
   macos:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    # GitHub is often short of macos-26 runners (the job waits, then is
-    # cancelled): it does not fail the run; its results still show.
+    # GitHub is often short of macos-26 runners: the job waits 15 minutes,
+    # then fails without running ("not acquired by Runner"), and the run
+    # shows as failed although every other job passed.  A failure in its
+    # steps does not fail the run.  The disk image is made on macos-15,
+    # which always gets a runner.
     continue-on-error: ${{ matrix.os == 'macos-26' }}
     strategy:
       fail-fast: false
@@ -277,7 +280,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Disk image
-        if: matrix.os == 'macos-26'
+        if: matrix.os == 'macos-15'
         run: packages/macOS/make-dmg.sh
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
@@ -288,7 +291,7 @@ jobs:
           if-no-files-found: ignore
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
-        if: matrix.os == 'macos-26'
+        if: matrix.os == 'macos-15'
         with:
           name: EightyOnePlus-dmg
           path: EightyOnePlus-*.dmg
