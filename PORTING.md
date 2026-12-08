@@ -775,9 +775,9 @@ reads directions and fire through upstream's ReadJoystick1, then unplugs
 it; `eo-gamepad-tests` drives an SDL virtual gamepad through
 `gamepads.cpp` (`--list` prints the real controllers SDL finds).
 
-By hand: on Slackware, a Competition Pro USB joystick as a Kempston
-joystick on the Spectrum (Jetpac) plays well.  Still to try: Windows, the
-Pi and a Mac.
+By hand: on Slackware, on Windows 11 (x64) and on the Pi 400, a
+Competition Pro USB joystick as a Kempston joystick on the Spectrum
+(Jetpac) plays well.  Still to try: a Mac.
 
 ## ZX Printer, Centronics and TS2050 ports
 
@@ -1444,7 +1444,8 @@ read the modem lines and wrote four bytes.
   keyboard work, and the emulation has room to spare: with no window,
   125 frames a second for the ZX81 and 159-184 for the Spectrums (50 are
   needed), on one of its four cores; the program at 50 frames a second
-  uses about half a core.  Still to try: game controllers.
+  uses about half a core.  A USB joystick works too (see "Game
+  controllers").
 
 macOS, still to try:
 
