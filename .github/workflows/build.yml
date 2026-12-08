@@ -16,9 +16,14 @@
 #          gallery.
 name: Build
 
+# A push that changes only documentation (README.md, PORTING.md, the
+# packages' READMEs) builds nothing: no run.  One that also changes
+# anything else runs everything.
 on:
   push:
+    paths-ignore: ['**.md', 'packages/*/README']
   pull_request:
+    paths-ignore: ['**.md', 'packages/*/README']
   workflow_dispatch:      # the "Run workflow" button in the Actions tab
 
 env:
