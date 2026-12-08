@@ -1341,6 +1341,8 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    label's own background colour is now used everywhere (the splash
    screen's black status line was white).  The live memory overview's
    menu strip shows as buttons (a Windows dialog has no menu bar).
+   By hand on my PC (x64): sound and the keyboard work; game controllers
+   are still to try.
 4. **CI.**  `windows-x64` (`windows-latest`) and `windows-arm64`
    (GitHub's ARM64 Windows runner): build, tests, test screens, the
    program for 15 seconds, the form gallery, the programs uploaded.
