@@ -30,7 +30,7 @@ With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
 zx80kb, zx80zxpandkb, lambdakb, tk85kb, spec16kb, the
 Spectrum 128, +2 and +3 (also Spanish and Arabic), tc2048kb,
-tc2068kbTimeWord, KeypadUk, KeypadSpanish and zx80IntegralFunctions.
+KeypadUk, KeypadSpanish and zx80IntegralFunctions.
 
 Done so far: zx81kb (ZX81), zx81zxpandkb (ZX81 with a ZXpand), ts1000kb
 (Timex Sinclair 1000), ts1000zxpandkb (TS1000 with a ZXpand) and
@@ -43,7 +43,12 @@ png/ts1500kb.png); r470kb (Ringo R470), a picture I made by hand,
 with the ZX81's grey graphics blocks chequered and the case extended above
 and below to fill the 505x223 box; ts2068kb (Timex Sinclair 2068, also
 shown for the TC2068), a picture I made by hand: levelled, with the
-Spectrum's symbols where it differed and the case extended the same way; acekb (Jupiter Ace), the photo Jupiter_ACE.png itself, levelled;
+Spectrum's symbols where it differed and the case extended the same way;
+tc2068kbTimeWord (TC2068 with the TimeWord word processor), its overlay
+card V1.2 in black, made from ts2068kb.png (its keys, the card's words as
+on photos of the real card); png/tc2068kbTimeWord_black.png, _silver.png
+and _gold.png are the masters of the card in its three colours, and
+tc2068kbTimeWord.png is a copy of the one installed (black); acekb (Jupiter Ace), the photo Jupiter_ACE.png itself, levelled;
 spec48kb (ZX Spectrum 48K), the photo ZXSpectrum.png itself (cropped and
 corrected by hand), as port/resources/keyboards/spec48kb.png; spec48kbNordic
 (48K with the Nordic ROM), ZXSpectrum_nordic.png: the same photo with the

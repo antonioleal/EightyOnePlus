@@ -512,7 +512,14 @@ ZX81's, and the case extended above and below to the box's proportions.
 The TS2068 (`ts2068kb`, also shown for the TC2068) is a picture I made by
 hand too: levelled (it was turned about 0.2 degrees), with the symbols
 the machine prints (! @ <= ; : , and \ under D) where it differed, and
-the case extended above and below with the plate's own grey.  The Jupiter Ace (`acekb`) is
+the case extended above and below with the plate's own grey.  With the
+TimeWord word processor cartridge, the TC2068 shows TimeWord's overlay
+card (`tc2068kbTimeWord`): the black V1.2 card, made from that picture
+(its keys, and the card's words as photos of the real card show them);
+the black, silver and gold cards are kept as masters in
+`tools/keyboards/png` (`tc2068kbTimeWord_black.png` and so on), and
+`tc2068kbTimeWord.png` there is a copy of the one installed.
+The Jupiter Ace (`acekb`) is
 its photo used as it is, turned 0.55 degrees so the rows of keys are
 level, as a PNG (`style="photo"`).  The ZX
 Spectrum 48K (`spec48kb`) is a photo used as it is: cropped and corrected

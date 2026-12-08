@@ -192,6 +192,12 @@ LAYOUTS = {
     # with the Spectrum's symbols where it differed (! @ <= ; : , and \ under
     # D) and the case extended to the 505x223 box.  Never traced.
     "ts2068kb": dict(retouched=True),
+    # The TC2068 with the TimeWord cartridge (2026-12-08): the TimeWord V1.2
+    # overlay card, black, made from ts2068kb.png: its keys, the card's
+    # words.  png/tc2068kbTimeWord_black.png, _silver.png and _gold.png are
+    # the masters of the cards TimeWord came on; the one installed is copied
+    # to png/tc2068kbTimeWord.png (and resources).  Never traced.
+    "tc2068kbTimeWord": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),
