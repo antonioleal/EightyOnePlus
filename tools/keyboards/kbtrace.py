@@ -170,6 +170,10 @@ LAYOUTS = {
     # Norwegian, white Swedish and Finnish), as upstream's Nordic picture
     # has them: ZXSpectrum_nordic.png, made by tools/keyboards/nordic.py.
     "spec48kbNordic": dict(scan="ZXSpectrum_nordic.png", style="photo"),
+    # The 16K: the same photo with light grey keys, the only difference
+    # between upstream's 48K and 16K pictures (the first Spectrums' keys):
+    # ZXSpectrum_16k.png, made by tools/keyboards/spec16.py.
+    "spec16kb": dict(scan="ZXSpectrum_16k.png", style="photo"),
     "spec48kb_traced": dict(scan="ZXSpectrum.png", style="palette", keys=40, key=(75, 100, 118),
                      clean_keys=True,
                      # the photo's misprints fixed: Q <- and E >- are <= and

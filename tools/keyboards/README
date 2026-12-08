@@ -28,7 +28,7 @@ pictures, see tools/pictures/README): enlarged four times with Scale2x, as the
 program used to do when showing them large: sharp edges, rounded letters.
 With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
-zx80kb, zx80zxpandkb, lambdakb, tk85kb, spec16kb, the
+zx80kb, zx80zxpandkb, lambdakb, tk85kb, the
 Spectrum 128, +2 and +3 (also Spanish and Arabic), tc2048kb,
 KeypadUk, KeypadSpanish and zx80IntegralFunctions.
 
@@ -52,7 +52,9 @@ tc2068kbTimeWord.png is a copy of the one installed (black); acekb (Jupiter Ace)
 spec48kb (ZX Spectrum 48K), the photo ZXSpectrum.png itself (cropped and
 corrected by hand), as port/resources/keyboards/spec48kb.png; spec48kbNordic
 (48K with the Nordic ROM), ZXSpectrum_nordic.png: the same photo with the
-Nordic letters added by tools/keyboards/nordic.py.
+Nordic letters added by tools/keyboards/nordic.py; spec16kb (ZX Spectrum
+16K), ZXSpectrum_16k.png: the same photo with light grey keys, made by
+tools/keyboards/spec16.py.
 
 
 Adding a keyboard
@@ -233,3 +235,11 @@ Finnish) letter after the red keywords under Y, U, S, D, F and G (Æ Ä,
 the key above), in Nimbus Sans Bold (the keyboard's Helvetica: the photo
 has no such letters to take) at the red keywords' cap height and base
 line, in the photo's own red and white.
+
+spec16.py makes ZXSpectrum_16k.png from ZXSpectrum.png: upstream's 16K
+and 48K pictures differ only in the keys' colour (blue-grey on the 48K,
+light grey on the 16K, as on the first Spectrums).  Each key pixel's
+colour becomes upstream's 16K grey (its pink halved) at the photo's own
+brightness there, so the shading and grain stay; the legends and the case
+are untouched.  Run it again (then kbtrace.py spec16kb) after correcting
+ZXSpectrum.png.

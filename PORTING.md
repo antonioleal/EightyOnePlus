@@ -526,7 +526,9 @@ Spectrum 48K (`spec48kb`) is a photo used as it is: cropped and corrected
 by hand (Q <=, E >=, K, the graphics blocks), with margins added, as a
 PNG (`style="photo"`);
 the Nordic 48K's (`spec48kbNordic`) is that photo with the Nordic ROM's
-letters added (tools/keyboards/nordic.py).
+letters added (tools/keyboards/nordic.py), and the 16K's (`spec16kb`) is
+that photo with light grey keys (tools/keyboards/spec16.py), the only way
+upstream's 16K picture differs from its 48K one.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)
