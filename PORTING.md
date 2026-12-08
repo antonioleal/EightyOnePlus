@@ -775,6 +775,10 @@ reads directions and fire through upstream's ReadJoystick1, then unplugs
 it; `eo-gamepad-tests` drives an SDL virtual gamepad through
 `gamepads.cpp` (`--list` prints the real controllers SDL finds).
 
+By hand: on Slackware, a Competition Pro USB joystick as a Kempston
+joystick on the Spectrum (Jetpac) plays well.  Still to try: Windows, the
+Pi and a Mac.
+
 ## ZX Printer, Centronics and TS2050 ports
 
 Upstream's `zxprinter/zxprinter.cpp` (View > ZX Printer: the paper with
