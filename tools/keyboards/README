@@ -57,8 +57,10 @@ Nordic letters added by tools/keyboards/nordic.py; spec16kb (ZX Spectrum
 tools/keyboards/spec16.py; tc2048kb (Timex Computer 2048), the keyboard
 cut from the photo of the whole computer scans/TC2048.png: its slight
 turn and perspective corrected (from the lines between the keys), cropped
-to the 505x223 box's proportions (a strip of the case above and below)
-and retouched by hand.
+to the 505x223 box's proportions (a strip of the case above and below),
+retouched by hand, and its reflections taken off: the black plate's
+brightness, measured in small blocks, taken as a veil of added light and
+removed from the whole picture (whites kept white).
 
 
 Adding a keyboard

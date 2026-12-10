@@ -530,7 +530,8 @@ letters added (tools/keyboards/nordic.py), and the 16K's (`spec16kb`) is
 that photo with light grey keys (tools/keyboards/spec16.py), the only way
 upstream's 16K picture differs from its 48K one.  The TC2048
 (`tc2048kb`) is its keyboard cut from a photo of the whole computer, the
-photo's slight turn and perspective corrected, then retouched by hand.
+photo's slight turn and perspective corrected, retouched by hand, and
+the photo's reflections taken off so the black is even.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)
