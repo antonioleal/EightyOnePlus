@@ -36,7 +36,9 @@ Done so far: zx81kb (ZX81), zx81zxpandkb (ZX81 with a ZXpand), ts1000kb
 (Timex Sinclair 1000), ts1000zxpandkb (TS1000 with a ZXpand) and
 zx97kb (ZX97 Lite), all from the scan zx81kb.png; ts1500kb (Timex Sinclair
 1500), a picture I made by hand (keycaps on the brushed plate, which
-fills the 505x223 box), no longer traced; ts1500zxpandkb (TS1500 with
+fills the 505x223 box; its silver squares and keycaps evened out to the
+right-hand ones', the photo's light having fallen off to the left), no
+longer traced; ts1500zxpandkb (TS1500 with
 a ZXpand), the same picture with the ZXpand's legends added by
 tools/keyboards/ts1500zxpand.py (run it again after editing
 png/ts1500kb.png); r470kb (Ringo R470), a picture I made by hand,

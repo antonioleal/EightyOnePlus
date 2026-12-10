@@ -502,7 +502,9 @@ ZX81's with the words under its number keys (DIR, HLOAD, HSAVE, F4 ... F0)
 set from the scan's letters, the number row moved up to make room.
 The TS1500 (`ts1500kb`) is a picture I made by hand: its keycaps on the
 brushed plate, in the proportions of the 505x223 box, so nothing is
-squeezed.  The TS1500 with ZXpand (`ts1500zxpandkb`) is the same picture
+squeezed; its silver squares and keycaps made even (the photo's light fell
+off to the left: the right-hand squares' silver and the right-hand keys'
+grey used for all), then retouched by hand.  The TS1500 with ZXpand (`ts1500zxpandkb`) is the same picture
 with the ZXpand's legends, as upstream's ZXpand picture has them, added
 by `tools/keyboards/ts1500zxpand.py`: ZXPAND over LPRINT and CONFIG over
 LLIST (stacked, smaller), CAT/COPY above Z, in Liberation Sans (the
