@@ -29,7 +29,7 @@ program used to do when showing them large: sharp edges, rounded letters.
 With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
 zx80kb, zx80zxpandkb, lambdakb, tk85kb, the
-Spectrum 128, +2 and +3 (also Spanish and Arabic), tc2048kb,
+Spectrum 128, +2 and +3 (also Spanish and Arabic),
 KeypadUk, KeypadSpanish and zx80IntegralFunctions.
 
 Done so far: zx81kb (ZX81), zx81zxpandkb (ZX81 with a ZXpand), ts1000kb
@@ -54,7 +54,11 @@ corrected by hand), as port/resources/keyboards/spec48kb.png; spec48kbNordic
 (48K with the Nordic ROM), ZXSpectrum_nordic.png: the same photo with the
 Nordic letters added by tools/keyboards/nordic.py; spec16kb (ZX Spectrum
 16K), ZXSpectrum_16k.png: the same photo with light grey keys, made by
-tools/keyboards/spec16.py.
+tools/keyboards/spec16.py; tc2048kb (Timex Computer 2048), the keyboard
+cut from the photo of the whole computer scans/TC2048.png: its slight
+turn and perspective corrected (from the lines between the keys), cropped
+to the 505x223 box's proportions (a strip of the case above and below)
+and retouched by hand.
 
 
 Adding a keyboard

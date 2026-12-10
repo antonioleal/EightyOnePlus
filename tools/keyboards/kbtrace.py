@@ -202,6 +202,10 @@ LAYOUTS = {
     # the masters of the cards TimeWord came on; the one installed is copied
     # to png/tc2068kbTimeWord.png (and resources).  Never traced.
     "tc2068kbTimeWord": dict(retouched=True),
+    # The TC2048 (2026-12-10): the keyboard cut from a photo of the whole
+    # computer (scans/TC2048.png), its perspective corrected and cropped to
+    # the 505x223 box's proportions, then retouched by hand.  Never traced.
+    "tc2048kb": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),
