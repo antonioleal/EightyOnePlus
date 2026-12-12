@@ -53,6 +53,9 @@
 #ifdef EO_HAVE_GTK3
 #include <gtk/gtk.h>
 #endif
+#ifdef __WXMSW__
+#include <wx/msw/wrapwin.h>        // a drop-down list's state (CB_GETDROPPEDSTATE)
+#endif
 #include <algorithm>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1595,8 +1598,16 @@ void FormView::Sync()
                         TComboBox* combo = As<TComboBox>(c);
                         wxArrayString items;
                         for (int i = 0; i < combo->Items->Count; i++) items.Add(W(combo->Items->Strings[i]));
-                        if (items != ch->GetStrings()) ch->Set(items);
-                        ch->SetSelection(combo->ItemIndex >= 0 ? (int)combo->ItemIndex : wxNOT_FOUND);
+                        // Not while its list is open (Windows: setting the
+                        // selection moves the list's highlight back, every
+                        // 1/4 s), and only when it differs.
+                        bool open = false;
+#ifdef __WXMSW__
+                        open = ::SendMessageW((HWND)ch->GetHWND(), CB_GETDROPPEDSTATE, 0, 0) != 0;
+#endif
+                        int want = combo->ItemIndex >= 0 ? (int)combo->ItemIndex : wxNOT_FOUND;
+                        if (!open && items != ch->GetStrings()) ch->Set(items);
+                        if (!open && ch->GetSelection() != want) ch->SetSelection(want);
 #ifdef __WXOSX__
                         SyncChoiceTicks(ch);
 #endif

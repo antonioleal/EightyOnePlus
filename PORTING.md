@@ -1458,7 +1458,11 @@ read the modem lines and wrote four bytes.
   ikjordan also found two faults in `tools\windows\get-toolchain.ps1`, now fixed:
   with Visual Studio already installed, its `setup.exe` refused `--wait`;
   with two Visual Studios installed, the script mixed them up (Windows
-  PowerShell 5.1 reads vswhere's list as one object).
+  PowerShell 5.1 reads vswhere's list as one object).  And on Windows
+  (x64 and ARM64) an open drop-down list jumped back to its old item
+  every 1/4 s, when the program brought the dialog up to date: now an
+  open list is left alone, and the selection is set only when it
+  differs (`port/gui/formview.cpp`).
 - **Raspberry Pi OS "trixie", 64-bit ARM** (Debian 13 for the Pi): I
   cloned the tree on a Pi 400 and followed the Debian instructions; I
   only had to install `devscripts` besides the listed packages (for
