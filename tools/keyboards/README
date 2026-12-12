@@ -28,7 +28,7 @@ pictures, see tools/pictures/README): enlarged four times with Scale2x, as the
 program used to do when showing them large: sharp edges, rounded letters.
 With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
-zx80zxpandkb, lambdakb, tk85kb, the
+lambdakb, tk85kb, the
 Spectrum 128, +2 and +3 (also Spanish and Arabic),
 KeypadUk, KeypadSpanish and zx80IntegralFunctions.
 
@@ -68,7 +68,12 @@ perspective corrected (its four edges fitted, its real proportions, 2.42
 to 1, worked out from the corners; the keys then 130.5 pixels apart
 across and down), the reflection on it taken off, the keys and print
 sharpened, the black made one colour with a little of its grain, extended
-above and below to the 505x223 box's proportions, and retouched by hand.
+above and below to the 505x223 box's proportions, and retouched by hand;
+zx80zxpandkb (ZX80 with a ZXpand), the same picture with the ZXpand's
+three words, as upstream's ZXpand picture has them (DELETE above P,
+CONFIG above L, CAT above Z), added by tools/keyboards/zx80zxpand.py from
+letters of the card's own white words (run it again after editing
+png/zx80kb.png).
 
 
 Adding a keyboard

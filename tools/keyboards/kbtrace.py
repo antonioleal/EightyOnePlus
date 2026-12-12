@@ -214,6 +214,10 @@ LAYOUTS = {
     # black made one colour, extended above and below to the 505x223 box's
     # proportions, then retouched by hand.  Never traced.
     "zx80kb": dict(retouched=True),
+    # The ZX80 with a ZXpand: made by zx80zxpand.py from png/zx80kb.png
+    # (DELETE above P, CONFIG above L, CAT above Z, from the card's own
+    # letters).  Never traced.
+    "zx80zxpandkb": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),

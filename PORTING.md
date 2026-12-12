@@ -537,7 +537,10 @@ the photo's reflections taken off so the black is even.  The ZX80's
 (`zx80kb`) is a photo of a ZX80 4K overlay card on a table, its
 perspective corrected (the card's real proportions worked out from its
 corners), the reflection taken off, the keys sharpened, the black made
-even and extended to the box's proportions, then retouched by hand.
+even and extended to the box's proportions, then retouched by hand.  The
+ZX80 with ZXpand (`zx80zxpandkb`) is the same picture with the ZXpand's
+DELETE above P, CONFIG above L and CAT above Z, added by
+`tools/keyboards/zx80zxpand.py` from letters of the card's own words.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)
