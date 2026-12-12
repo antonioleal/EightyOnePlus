@@ -124,6 +124,43 @@ field would make files that other emulators may misread.  Keeping them
 would need another format, such as .szx, which has blocks for more of
 this hardware: a larger piece of work, for later if wanted.
 
+### #132 There is no sound with EightyOne version 1.41 under Windows 11
+
+<https://github.com/charlierobson/EightyOne/issues/132> (open, 2026-03-19)
+
+**Labels:** none
+
+**The issue:** on every Spectrum model, most games and demos play no
+music in EightyOne 1.41 (the tape noise is heard; 1.40 and the real
+Spectrum play the music).  Not Windows 11 after all: upstream traced it
+to the Spectrum's I/O ports ending in FDh (the 128K's AY sound chip at
+FFFDh and BFFDh, the paging at 7FFDh, the +3's 1FFDh, its disk drive and
+printer).  EightyOne decodes the whole high byte of the address, the
+real hardware only some of its lines.  Music routines that write to the
+AY with `OUTI` or `OTIR` (the Z80 decrements B before the output, so
+`LD BC,FFFDh` + `OUTI` goes to port FEFDh) miss the AY.  Upstream's fix
+is in pull request
+[#133](https://github.com/charlierobson/EightyOne/pull/133) (open, not
+merged): only A15-A12 of the high byte are decoded for these ports.  The
+same pull request also changes the Z80's HALT and interrupt timing and
+the ZX81 video, which are not part of this issue.
+
+**In EightyOne+:** the same.  On a Spectrum 128K, from the core tests:
+
+| Program | AY register selected | Right |
+|---|---|---|
+| `LD A,0Ah` `LD BC,FFFDh` `OUT (C),A` (port FFFDh) | 0Ah | yes |
+| `LD BC,FFFDh` `LD HL,8100h` `OUTI` with 0Ah at 8100h (port FEFDh) | none (00h) | **no** |
+
+**Decision:** fixed (2026-12-12), with only the port part of upstream's fix (its
+commit 9f0efab, `src/Spectrum/spec48.cpp`): for ports ending in FDh,
+the high byte is matched on A15-A12 (`& 0xF0`), when writing and when
+reading.  Not the HALT and interrupt changes from the same pull request:
+upstream has not merged them, and they change the ZX81's picture; they
+can be reviewed on their own.  The core tests
+(`spectrum-ay-ports`) select an AY register and write it with `OUTI`
+(ports FEFDh and BEFDh) on the Spectrum 128K.
+
 ## Still to review
 
-#1-#34, #36-#41, #43, #51, #130-#132.
+#1-#34, #36-#41, #43, #51, #130, #131.

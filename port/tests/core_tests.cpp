@@ -92,6 +92,7 @@ extern std::set<int> dirtyBird;        // memoryWindow.cpp
 #include "forms.h"
 #include "BasicLister/BasicLister_.h"
 #include "sound/SoundOP.h"
+#include "sound/sound.h"
 #include "SplashScreen.h"
 #include <functional>
 #include <zlib.h>
@@ -1508,6 +1509,33 @@ static void scramble(int from, int to, bool spectrum)
 
 // Snapshots (.z81, .z80, .sna) saved and loaded back give the same
 // memory and registers.
+// Spectrum 128K, the AY at ports FFFDh (register) and BFFDh (data): only
+// A15-A12 of the high byte are decoded (upstream issue 132).  Music
+// routines write with OUTI, which decrements B first: LD BC,FFFDh + OUTI
+// goes to FEFDh, LD BC,BFFDh + OUTI to BEFDh.
+extern BYTE SPECLastfffd;
+static void testSpectrumAYPorts()
+{
+        printf("spectrum-ay-ports\n");
+        CHECK(eo::SelectMachine(MACHINESPECTRUM, SPECCY128), "select Spectrum 128K");
+        frames(50);
+        auto run = [](const std::vector<int>& code) {
+                for (size_t i = 0; i < code.size(); i++) spec48_setbyte(0x8000 + i, code[i]);
+                z80.pc.w = 0x8000; z80.sp.w = 0x9000; z80.iff1 = z80.iff2 = 0; z80.halted = 0;
+                for (int n = 0; !z80.halted && n < 20; n++) z80_do_opcode();
+        };
+        spec48_setbyte(0x8100, 0x02);           // AY register 2 (tone B, fine)
+        spec48_setbyte(0x8101, 0x5A);           // its value
+        SPECLastfffd = 0; Sound.AYRegisterStore[2] = 0;
+        run({0x01,0xFD,0xFF, 0x21,0x00,0x81, 0xED,0xA3, 0x76});        // LD BC,FFFDh; LD HL,8100h; OUTI
+        CHECK(SPECLastfffd == 0x02, "OUTI to FEFDh selects an AY register");
+        run({0x01,0xFD,0xBF, 0x21,0x01,0x81, 0xED,0xA3, 0x76});        // LD BC,BFFDh; LD HL,8101h; OUTI
+        CHECK(Sound.AYRegisterStore[2] == 0x5A, "OUTI to BEFDh writes it");
+        // The program went into RAM and left the Z80 halted: start again.
+        eo::Reset();
+        frames(50);
+}
+
 static void testSnapshots(const std::string& dir)
 {
         printf("snapshots\n");
@@ -1986,6 +2014,7 @@ int main()
         testPorts(config);
         testUserFolders(config);
         testZXpandNames(config);
+        testSpectrumAYPorts();
         testSnapshots(config);
         testDebugger();
         testMemoryViewer();
