@@ -333,7 +333,7 @@ port/headless/       command-line runner
 port/tests/          CTest regression tests
 tools/fix-includes.py        include rewriter (case + '\' → '/')
 tools/dfm2cpp.py             .dfm (text or binary) → C++ that creates a form's controls
-tools/keyboards/             keyboard scans and kbtrace.py → port/resources/keyboards/*.svg
+tools/keyboards/             keyboard scans and photos, kbtrace.py and the other scripts → port/resources/keyboards/*.png
 tools/macos/build-deps.sh    downloads and builds wxWidgets and SDL3 into deps/ (macOS)
 tools/macos/get-cmake.sh     the installed cmake, or downloads CMake into deps/ (macOS)
 port/compat/case-aliases/    Windows.h: the other spelling, Linux only
@@ -487,8 +487,8 @@ wide, in `port/resources/keyboards` (a copy of each in
 `tools/keyboards/png`, to edit by hand).  Upstream's bitmaps are enlarged
 four times with that Scale2x by `tools/bmp2png.py`; others are
 traced from scans or are photos.  `tools/keyboards/kbtrace.py NAME`
-traces `tools/keyboards/scans/NAME.png` with potrace into
-`tools/keyboards/svg/NAME.svg`, drawn as the PNG with rsvg-convert: clean keys where the scan's are, every
+traces `tools/keyboards/scans/NAME.png` with potrace into an SVG (a
+temporary file), drawn as the PNG with rsvg-convert: clean keys where the scan's are, every
 legend as printed (no font), the ZX81 graphics blocks as upstream's exact
 patterns, upstream's colours, and black margins giving it the 505x223
 shape it is stretched to (see `tools/keyboards/README`).  The ZX81 scan

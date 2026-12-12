@@ -10,8 +10,7 @@ them, compiled in from port/resources/keyboards:
     port/resources/keyboards/NAME.png    the picture compiled into the program
     tools/keyboards/png/NAME.png         a copy of it, to edit by hand
     tools/keyboards/scans/NAME.png       a scan or photo (kept here, not installed)
-    tools/keyboards/kbtrace.py           the tracer: a scan -> svg/NAME.svg -> NAME.png
-    tools/keyboards/svg/NAME.svg         a trace, kept to draw the PNG again
+    tools/keyboards/kbtrace.py           the tracer: a scan -> an SVG -> NAME.png
     tools/bmp2png.py                     upstream's bitmap -> NAME.png
 
 NAME is the picture's name in the .dfm: zx81kb, ts1000kb, spec48kb,
@@ -90,7 +89,7 @@ Adding a keyboard
    legends on a few keys) needs no scan of its own: give it the same scan
    and 'relabel' entries, as zx81zxpandkb does.
 3. Run   tools/keyboards/kbtrace.py NAME
-   It writes the trace, tools/keyboards/svg/NAME.svg, and draws it with
+   It traces the scan as an SVG (a temporary file) and draws it with
    rsvg-convert as port/resources/keyboards/NAME.png (at a whole zoom
    giving about 2000 pixels across), copied to tools/keyboards/png/.  Look
    at it next to the scan.

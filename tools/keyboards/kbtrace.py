@@ -5,9 +5,8 @@ Usage: tools/keyboards/kbtrace.py NAME [--scan-colours] [--force]
 
 NAME is the picture's name in src/Keyboard_.dfm (zx81kb, ts1000kb ...).
 Reads the scan LAYOUTS names for it (in tools/keyboards/scans; one
-scan can make several pictures) and writes the trace,
-tools/keyboards/svg/NAME.svg, drawn as port/resources/keyboards/NAME.png
-(rsvg-convert), which the program then shows instead of upstream's
+scan can make several pictures) and traces it as an SVG (a temporary
+file), drawn as port/resources/keyboards/NAME.png (rsvg-convert), which the program then shows instead of upstream's
 505x223 bitmap (see PORTING.md, "Keyboard map"), with a copy to edit by
 hand in tools/keyboards/png.  A "photo" style picture is the PNG only.
 
@@ -1682,16 +1681,15 @@ def main():
     if LAYOUTS.get(name, {}).get("style") == "photo":
         photo_picture(name, LAYOUTS[name], dst)
     else:
-        # The trace is kept as tools/keyboards/svg/NAME.svg and drawn as a
-        # PNG about 2000 pixels wide: the program shows only PNGs.
-        svg = os.path.join(here, "svg", name + ".svg")
-        os.makedirs(os.path.dirname(svg), exist_ok=True)
-        with open(svg, "w") as f:
-            f.write(trace(name, "--scan-colours" in sys.argv))
-        width = float(re.search(r'<svg[^>]* width="([\d.]+)"', open(svg).read()).group(1))
-        zoom = max(1, round(2000 / width))
-        subprocess.run(["rsvg-convert", "-z", str(zoom), "-o", dst, svg], check=True)
-        print(f"{svg}: {os.path.getsize(svg)} bytes")
+        # The trace, an SVG in a temporary folder, drawn as a PNG about
+        # 2000 pixels wide (the program shows only PNGs), then thrown away.
+        with tempfile.TemporaryDirectory() as d:
+            svg = os.path.join(d, name + ".svg")
+            with open(svg, "w") as f:
+                f.write(trace(name, "--scan-colours" in sys.argv))
+            width = float(re.search(r'<svg[^>]* width="([\d.]+)"', open(svg).read()).group(1))
+            zoom = max(1, round(2000 / width))
+            subprocess.run(["rsvg-convert", "-z", str(zoom), "-o", dst, svg], check=True)
     copy = os.path.join(here, "png", name + ".png")     # the copy to edit by hand
     os.makedirs(os.path.dirname(copy), exist_ok=True)
     shutil.copyfile(dst, copy)
