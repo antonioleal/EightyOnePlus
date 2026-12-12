@@ -238,6 +238,10 @@ static void testZX81UpperOperands()
                 CHECK(run(at, {0xDD,0xCB,0x05,0xC6, 0x76}) && memory[0x5005] == 0x2B,
                       ("SET 0,(IX+05h)" + where).c_str());
         }
+        // The programs went into the ZX81's RAM and left it halted: start
+        // it again, so the tests after this one see a ZX81 as it boots.
+        eo::Reset();
+        frames(100);
 }
 
 // Small Z80 programs run to HALT: block moves, loops, 16-bit maths, stack.
@@ -474,7 +478,9 @@ static void testTvAndSpeed(QuietHost& host)
 {
         printf("tv-speed\n");
         CHECK(eo::SelectMachine(MACHINEZX81), "select ZX81");
-        frames(20);
+        // The ZX81 boots: its picture settles after 20-30 frames (at 20 it
+        // was sometimes still moving on macOS).
+        frames(100);
         // An ink pixel (the K cursor): brightness sets the black level.
         uint32_t paper = host.screen[(size_t)120 * host.width + 160];
         size_t ink = 0;
