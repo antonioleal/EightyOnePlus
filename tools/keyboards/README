@@ -69,7 +69,9 @@ to 1, worked out from the corners; the keys then 130.5 pixels apart
 across and down), the reflection on it taken off, the keys and print
 sharpened, the black made one colour with a little of its grain, extended
 above and below to the 505x223 box's proportions, and retouched by hand;
-zx80zxpandkb (ZX80 with a ZXpand), the same picture with the ZXpand's
+then its keys made clean by tools/keyboards/zx80keys.py: each key redrawn
+as a rounded rectangle (its edges found to a fraction of a pixel) in one
+even blue, the print on it laid back on top; zx80zxpandkb (ZX80 with a ZXpand), the same picture with the ZXpand's
 three words, as upstream's ZXpand picture has them (DELETE above P,
 CONFIG above L, CAT above Z), added by tools/keyboards/zx80zxpand.py from
 letters of the card's own white words (run it again after editing

@@ -212,7 +212,8 @@ LAYOUTS = {
     # edges fitted, its real proportions worked out from the four corners),
     # the reflection on it taken off, the keys and print sharpened, the
     # black made one colour, extended above and below to the 505x223 box's
-    # proportions, then retouched by hand.  Never traced.
+    # proportions, then retouched by hand; its keys then made clean by
+    # zx80keys.py (one even blue, straight edges).  Never traced.
     "zx80kb": dict(retouched=True),
     # The ZX80 with a ZXpand: made by zx80zxpand.py from png/zx80kb.png
     # (DELETE above P, CONFIG above L, CAT above Z, from the card's own
