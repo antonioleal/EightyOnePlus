@@ -22,8 +22,8 @@ Windows and the VCL that it uses.
 | Windows 10 or 11 | x86_64 | a portable zip |
 | Windows 11 | ARM64 | a portable zip |
 
-Every change is built and tested on each of these (except Slackware and
-Mint) by GitHub's CI, ARM ones included: the same test screens must come
+Tests are made mainly on a Slackware 15.0 machine, an old Intel Mac running Sonoma, a Windows 11 x86_64 and a Raspberry Pi 400 with "trixie"
+Additionally, and except for Slackware, every change is built and tested on each of these by GitHub's CI, ARM ones included: the same test screens must come
 out pixel for pixel on every system.
 
 ## Features
