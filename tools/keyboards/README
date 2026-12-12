@@ -28,7 +28,7 @@ pictures, see tools/pictures/README): enlarged four times with Scale2x, as the
 program used to do when showing them large: sharp edges, rounded letters.
 With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
-zx80kb, zx80zxpandkb, lambdakb, tk85kb, the
+zx80zxpandkb, lambdakb, tk85kb, the
 Spectrum 128, +2 and +3 (also Spanish and Arabic),
 KeypadUk, KeypadSpanish and zx80IntegralFunctions.
 
@@ -62,7 +62,13 @@ turn and perspective corrected (from the lines between the keys), cropped
 to the 505x223 box's proportions (a strip of the case above and below),
 retouched by hand, and its reflections taken off: the black plate's
 brightness, measured in small blocks, taken as a veil of added light and
-removed from the whole picture (whites kept white).
+removed from the whole picture (whites kept white); zx80kb (ZX80), the
+photo scans/ZX80_4K_overlay.jpg of a ZX80 4K overlay card: the card's
+perspective corrected (its four edges fitted, its real proportions, 2.42
+to 1, worked out from the corners; the keys then 130.5 pixels apart
+across and down), the reflection on it taken off, the keys and print
+sharpened, the black made one colour with a little of its grain, extended
+above and below to the 505x223 box's proportions, and retouched by hand.
 
 
 Adding a keyboard

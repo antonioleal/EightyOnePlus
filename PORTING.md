@@ -533,7 +533,11 @@ that photo with light grey keys (tools/keyboards/spec16.py), the only way
 upstream's 16K picture differs from its 48K one.  The TC2048
 (`tc2048kb`) is its keyboard cut from a photo of the whole computer, the
 photo's slight turn and perspective corrected, retouched by hand, and
-the photo's reflections taken off so the black is even.
+the photo's reflections taken off so the black is even.  The ZX80's
+(`zx80kb`) is a photo of a ZX80 4K overlay card on a table, its
+perspective corrected (the card's real proportions worked out from its
+corners), the reflection taken off, the keys sharpened, the black made
+even and extended to the box's proportions, then retouched by hand.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)

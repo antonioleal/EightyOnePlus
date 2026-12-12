@@ -207,6 +207,13 @@ LAYOUTS = {
     # the 505x223 box's proportions, the photo's reflections taken off (the
     # black plate made even), then retouched by hand.  Never traced.
     "tc2048kb": dict(retouched=True),
+    # The ZX80 (2026-12-12): a photo of a ZX80 4K overlay card on a table
+    # (scans/ZX80_4K_overlay.jpg): the card's perspective corrected (its
+    # edges fitted, its real proportions worked out from the four corners),
+    # the reflection on it taken off, the keys and print sharpened, the
+    # black made one colour, extended above and below to the 505x223 box's
+    # proportions, then retouched by hand.  Never traced.
+    "zx80kb": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),
