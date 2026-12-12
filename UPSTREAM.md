@@ -1,18 +1,19 @@
-# Upstream issues
+# Upstream
 
 EightyOne+ shares most of its code with EightyOne 1.41, so the issues
 reported for EightyOne
 ([github.com/charlierobson/EightyOne/issues](https://github.com/charlierobson/EightyOne/issues))
-may apply to it as well.  I go through them one by one.  For each issue I
+may apply to it as well, and the pull requests sent to it may hold fixes
+for EightyOne+ too.  I go through them one by one.  For each issue I
 first check whether it really is a fault in EightyOne+, then I decide
 what to do.  This file records each issue, its labels on GitHub (bug,
 enhancement, ZX81, Spectrum, ...; the newer issues have none) and the
-decision.
+decision, and each pull request I considered and what I took from it.
 
 When I started on 2026-12-10, upstream had 48 issues, numbered 1 to 137
 (open and closed).
 
-## Reviewed
+## Issues reviewed
 
 ### #137 ZXPand+ emulation error
 
@@ -161,6 +162,36 @@ can be reviewed on their own.  The core tests
 (`spectrum-ay-ports`) select an AY register and write it with `OUTI`
 (ports FEFDh and BEFDh) on the Spectrum 128K.
 
-## Still to review
+## Issues still to review
 
 #1-#34, #36-#41, #43, #51, #130, #131.
+
+## Pull requests considered
+
+### #133 Relaxed IO port decoding of high-byte for 0xFD low-byte
+
+<https://github.com/charlierobson/EightyOne/pull/133> (open, not merged,
+2026-03-21)
+
+**What it holds:** three commits.  9f0efab: the Spectrum's ports ending
+in FDh decode only A15-A12 of the high byte (issue #132).  5fb84c5: the
+Z80's HALT and interrupt timing (the PC after a HALT is fetched while
+halted; no interrupt after a DD or FD prefix or an EI), the Spectrum
+48K's interrupt position, and the ZX81's video to match.  69f0552: data
+types in that ZX81 code.
+
+**Taken:** 9f0efab only, for issue #132 (2026-12-12).  **Not taken:**
+5fb84c5 and 69f0552: not part of issue #132, not merged upstream, and
+they change the ZX81's picture; they can be reviewed on their own.
+
+## Pull requests still to consider
+
+- Merged upstream after the 1.41 release (2 March 2025), and apparently
+  not in EightyOne+, which starts from that release:
+  #124 Added Automatic Fullscreen mode selection,
+  #125 Removed redundant sound initialization call,
+  #126 Improved FullScreen window coverage and consistency,
+  #127 Fixed fast load/save patch settings for Lambda 8300,
+  #128 Fixed stuck keys when application loses focus.
+- Open: #129 Fixed possible infinite loop when using DirectDraw video,
+  #134 Frame improvements for Ace and Speccy.
