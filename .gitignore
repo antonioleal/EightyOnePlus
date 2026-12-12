@@ -11,6 +11,9 @@
 /deps/
 /test/
 
+# files I put here for a look (pictures, logs), not versioned
+/temp/
+
 *.o
 *.ppm
 

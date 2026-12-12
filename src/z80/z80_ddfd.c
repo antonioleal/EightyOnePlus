@@ -43,10 +43,10 @@ break;
 case 0x21:		/* LD REGISTER,nnnn */
 InsertMCycle(3);
 contend( PC, 3 );
-REGISTERL=opcode_fetch(PC++);
+REGISTERL=readoperandbyte(PC++);
 InsertMCycle(3);
 contend( PC, 3 );
-REGISTERH=opcode_fetch(PC++);
+REGISTERH=readoperandbyte(PC++);
 break;
 
 case 0x22:		/* LD (nnnn),REGISTER */
@@ -70,7 +70,7 @@ break;
 case 0x26:		/* LD REGISTERH,nn */
 InsertMCycle(3);
 contend( PC, 3 );
-REGISTERH=opcode_fetch(PC++);
+REGISTERH=readoperandbyte(PC++);
 break;
 
 case 0x29:		/* ADD REGISTER,REGISTER */
@@ -98,7 +98,7 @@ break;
 case 0x2e:		/* LD REGISTERL,nn */
 InsertMCycle(3);
 contend( PC, 3 );
-REGISTERL=opcode_fetch(PC++);
+REGISTERL=readoperandbyte(PC++);
 break;
 
 case 0x34:		/* INC (REGISTER+dd) */
@@ -108,7 +108,7 @@ AddToMCycle(5);
 InsertMCycle(4);
 InsertMCycle(3);
 {
-  WORD wordtemp=(WORD)(REGISTER+(SBYTE)opcode_fetch(PC++));
+  WORD wordtemp=(WORD)(REGISTER+(SBYTE)readoperandbyte(PC++));
   BYTE bytetemp=readbyte(wordtemp);
   INC(bytetemp);
   writebyte(wordtemp,bytetemp);
@@ -122,7 +122,7 @@ AddToMCycle(5);
 InsertMCycle(4);
 InsertMCycle(3);
 {
-  WORD wordtemp=(WORD)(REGISTER+(SBYTE)opcode_fetch(PC++));
+  WORD wordtemp=(WORD)(REGISTER+(SBYTE)readoperandbyte(PC++));
   BYTE bytetemp=readbyte(wordtemp);
   DEC(bytetemp);
   writebyte(wordtemp,bytetemp);
@@ -135,8 +135,8 @@ InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
 {
-  WORD wordtemp=(WORD)(REGISTER+(SBYTE)opcode_fetch(PC++));
-  writebyte(wordtemp,opcode_fetch(PC++));
+  WORD wordtemp=(WORD)(REGISTER+(SBYTE)readoperandbyte(PC++));
+  writebyte(wordtemp,readoperandbyte(PC++));
 }
 break;
 
@@ -157,7 +157,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-B=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+B=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
 break;
 
 case 0x4c:		/* LD C,REGISTERH */
@@ -173,7 +173,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-C=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+C=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
 break;
 
 case 0x54:		/* LD D,REGISTERH */
@@ -189,7 +189,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-D=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+D=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
 break;
 
 case 0x5c:		/* LD E,REGISTERH */
@@ -205,7 +205,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-E=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+E=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
 break;
 
 case 0x60:		/* LD REGISTERH,B */
@@ -236,7 +236,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-H=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+H=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
 break;
 
 case 0x67:		/* LD REGISTERH,A */
@@ -271,7 +271,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-L=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+L=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
 break;
 
 case 0x6f:		/* LD REGISTERL,A */
@@ -283,7 +283,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-writebyte( REGISTER + (SBYTE)opcode_fetch(PC++), B);
+writebyte( REGISTER + (SBYTE)readoperandbyte(PC++), B);
 break;
 
 case 0x71:		/* LD (REGISTER+dd),C */
@@ -291,7 +291,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-writebyte( REGISTER + (SBYTE)opcode_fetch(PC++), C);
+writebyte( REGISTER + (SBYTE)readoperandbyte(PC++), C);
 break;
 
 case 0x72:		/* LD (REGISTER+dd),D */
@@ -299,7 +299,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-writebyte( REGISTER + (SBYTE)opcode_fetch(PC++), D);
+writebyte( REGISTER + (SBYTE)readoperandbyte(PC++), D);
 break;
 
 case 0x73:		/* LD (REGISTER+dd),E */
@@ -307,7 +307,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-writebyte( REGISTER + (SBYTE)opcode_fetch(PC++), E);
+writebyte( REGISTER + (SBYTE)readoperandbyte(PC++), E);
 break;
 
 case 0x74:		/* LD (REGISTER+dd),H */
@@ -315,7 +315,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-writebyte( REGISTER + (SBYTE)opcode_fetch(PC++), H);
+writebyte( REGISTER + (SBYTE)readoperandbyte(PC++), H);
 break;
 
 case 0x75:		/* LD (REGISTER+dd),L */
@@ -323,7 +323,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-writebyte( REGISTER + (SBYTE)opcode_fetch(PC++), L);
+writebyte( REGISTER + (SBYTE)readoperandbyte(PC++), L);
 break;
 
 case 0x77:		/* LD (REGISTER+dd),A */
@@ -331,7 +331,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-writebyte( REGISTER + (SBYTE)opcode_fetch(PC++), A);
+writebyte( REGISTER + (SBYTE)readoperandbyte(PC++), A);
 break;
 
 case 0x7c:		/* LD A,REGISTERH */
@@ -347,7 +347,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
-A=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+A=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
 break;
 
 case 0x84:		/* ADD A,REGISTERH */
@@ -364,7 +364,7 @@ InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
 {
-  BYTE bytetemp=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+  BYTE bytetemp=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
   ADD(bytetemp);
 }
 break;
@@ -383,7 +383,7 @@ InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
 {
-  BYTE bytetemp=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+  BYTE bytetemp=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
   ADC(bytetemp);
 }
 break;
@@ -401,7 +401,7 @@ tstates += 11;		/* FIXME: how is this contended? */
 AddToMCycle(5);
 InsertMCycle(3);
 {
-  BYTE bytetemp=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+  BYTE bytetemp=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
   SUB(bytetemp);
 }
 break;
@@ -420,7 +420,7 @@ InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
 {
-  BYTE bytetemp=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+  BYTE bytetemp=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
   SBC(bytetemp);
 }
 break;
@@ -439,7 +439,7 @@ InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
 {
-  BYTE bytetemp=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+  BYTE bytetemp=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
   AND(bytetemp);
 }
 break;
@@ -458,7 +458,7 @@ InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
 {
-  BYTE bytetemp=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+  BYTE bytetemp=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
   XOR(bytetemp);
 }
 break;
@@ -477,7 +477,7 @@ InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
 {
-  BYTE bytetemp=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+  BYTE bytetemp=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
   OR(bytetemp);
 }
 break;
@@ -496,7 +496,7 @@ InsertMCycle(3);
 AddToMCycle(5);
 InsertMCycle(3);
 {
-  BYTE bytetemp=readbyte( REGISTER + (SBYTE)opcode_fetch(PC++) );
+  BYTE bytetemp=readbyte( REGISTER + (SBYTE)readoperandbyte(PC++) );
   CP(bytetemp);
 }
 break;
@@ -507,10 +507,10 @@ case 0xcb:		/* {DD,FD}CBxx opcodes */
   WORD tempaddr; BYTE opcode3;
   InsertMCycle(3);
   contend( PC, 3 );
-  tempaddr = (WORD)(REGISTER + (SBYTE)opcode_fetch( PC++ ));
+  tempaddr = (WORD)(REGISTER + (SBYTE)readoperandbyte( PC++ ));
   AddToMCycle(5);
   contend( PC, 4 );
-  opcode3 = opcode_fetch( PC++ );
+  opcode3 = readoperandbyte( PC++ );
 #ifdef HAVE_ENOUGH_MEMORY
   switch(opcode3) {
 #include "z80_ddfdcb.c"

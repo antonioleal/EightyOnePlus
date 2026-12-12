@@ -211,6 +211,35 @@ static std::string rtrim(std::string s)
         return s;
 }
 
+// ZX81, code run above 32K (upstream issue 136): only opcode fetches see
+// the display hardware (bit 6 clear: a NOP for the Z80); an instruction's
+// immediate data and index offsets are read as they are.
+static void testZX81UpperOperands()
+{
+        printf("zx81-upper-operands\n");
+        CHECK(eo::SelectMachine(MACHINEZX81), "select ZX81");
+        // The code at 4100h, run there and from its echo at C100h.
+        // Only opcodes with bit 6 set run up there (C6h, DDh 7Eh, DDh CBh);
+        // their data bytes (05h) have it clear.
+        auto run = [](int at, const std::vector<int>& code) {
+                for (size_t i = 0; i < code.size(); i++) memory[0x4100 + i] = code[i];
+                z80.af.b.h = 1; z80.ix.w = 0x5000; memory[0x5005] = 0x2A;
+                z80.pc.w = at; z80.sp.w = 0x7000; z80.iff1 = z80.iff2 = 0; z80.halted = 0;
+                for (int n = 0; !z80.halted && n < 20; n++) z80_do_opcode();
+                return z80.halted != 0;
+        };
+        for (int at : { 0x4100, 0xC100 })
+        {
+                std::string where = at == 0x4100 ? " below 32K" : " above 32K";
+                CHECK(run(at, {0xC6,0x05, 0x76}) && z80.af.b.h == 0x06,
+                      ("ADD A,05h" + where).c_str());
+                CHECK(run(at, {0xDD,0x7E,0x05, 0x76}) && z80.af.b.h == 0x2A,
+                      ("LD A,(IX+05h)" + where).c_str());
+                CHECK(run(at, {0xDD,0xCB,0x05,0xC6, 0x76}) && memory[0x5005] == 0x2B,
+                      ("SET 0,(IX+05h)" + where).c_str());
+        }
+}
+
 // Small Z80 programs run to HALT: block moves, loops, 16-bit maths, stack.
 static void testZ80()
 {
@@ -1908,6 +1937,7 @@ int main()
         CHECK(rtrim(s[23]) == "0/0", "report 0/0");
 
         testZ80();
+        testZX81UpperOperands();
 
         printf("spectrum\n");
         CHECK(eo::SelectMachine(MACHINESPECTRUM, SPECCY48), "select Spectrum 48K");
