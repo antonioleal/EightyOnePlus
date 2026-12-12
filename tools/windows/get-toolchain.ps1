@@ -49,15 +49,19 @@ $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer
 
 # The newest Visual Studio 2022 or later:
 # @{ Path; Name; Workload; Missing = workload and components it lacks }.
+# vswhere -latest gives that one instance.  (Not "-sort" and the first of
+# the list: Windows PowerShell 5.1's ConvertFrom-Json gives a JSON array
+# back as one object, so with two Visual Studios installed the "first"
+# was all of them, their paths run together.)
 function Find-VisualStudio {
     if (-not (Test-Path $vswhere)) { return $null }
-    $all = @(& $vswhere -products * -version '[17.0,)' -sort -format json | ConvertFrom-Json)
-    if (-not $all) { return $null }
-    $vs = $all[0]
+    $vs = & $vswhere -products '*' -version '[17.0,)' -latest -format json | ConvertFrom-Json
+    if (-not $vs) { return $null }
     $workload = if ($VsWorkloads.ContainsKey($vs.productId)) { $VsWorkloads[$vs.productId] } else { $VsWorkloads['other'] }
-    # Each one asked of vswhere; the instance found must be among those that have it.
+    # Each one asked of vswhere; the instance found must be among those that
+    # have it (not -latest here: that could be an older one that has it).
     $missing = @(@($workload) + @($VsComponents.Keys) | Where-Object {
-        $with = @(& $vswhere -products * -version '[17.0,)' -requires $_ -property installationPath)
+        $with = @(& $vswhere -products '*' -version '[17.0,)' -requires $_ -property installationPath)
         $with -notcontains $vs.installationPath
     })
     [pscustomobject]@{ Path = $vs.installationPath; Name = $vs.displayName; Workload = $workload; Missing = $missing }
@@ -130,24 +134,29 @@ if (-not $Yes) {
 }
 
 # Arguments for Visual Studio's installer: the workload and components, a
-# progress window without questions, no restart.
-function Get-VsArguments([string] $workload) {
+# progress window without questions, no restart.  --wait only for the
+# bootstrapper winget runs (else it returns before the installation is
+# done); the installed Visual Studio's own setup.exe refuses it, and
+# Start-Process -Wait waits for that one.
+function Get-VsArguments([string] $workload, [switch] $Wait) {
     $a = @('--add', $workload, '--includeRecommended')
     foreach ($c in $VsComponents.Keys) { $a += @('--add', $c) }
-    $a + @('--passive', '--wait', '--norestart')
+    $a += @('--passive', '--norestart')
+    if ($Wait) { $a += '--wait' }
+    $a
 }
 
 if (-not $vs) {
     Write-Host '==> Installing the Build Tools for Visual Studio 2026 (this takes a while)'
     & winget install --id $VsBuildToolsId --exact --source winget `
         --accept-package-agreements --accept-source-agreements `
-        --override ((Get-VsArguments $VsWorkloads['Microsoft.VisualStudio.Product.BuildTools']) -join ' ')
+        --override ((Get-VsArguments $VsWorkloads['Microsoft.VisualStudio.Product.BuildTools'] -Wait) -join ' ')
 } elseif ($vs.Missing) {
     Write-Host "==> Adding the missing components to $($vs.Name)"
     $setup = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\setup.exe'
     $arguments = @('modify', '--installPath', "`"$($vs.Path)`"") + (Get-VsArguments $vs.Workload)
     $p = Start-Process $setup -ArgumentList $arguments -Verb RunAs -Wait -PassThru
-    Write-Host "    (Visual Studio's installer exited with code $($p.ExitCode))"
+    Write-Host "    (Visual Studio's installer exited with code $($p.ExitCode); its logs are in $env:TEMP)"
 }
 if (-not $python) {
     Write-Host '==> Installing Python 3'

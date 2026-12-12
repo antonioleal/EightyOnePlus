@@ -1453,7 +1453,12 @@ read the modem lines and wrote four bytes.
   done: the build, the program, the tests, the CI on x64 and ARM64, a
   portable zip for each, serial ports and sockets; perhaps later an
   installer and code signing.  I build and test on my
-  Windows 11 x86_64 PC; ARM64 is tested in CI (perhaps later in QEMU).
+  Windows 11 x86_64 PC; ARM64 is tested in CI, and ikjordan (GitHub)
+  built it on an ARM64 PC (2026-12): it works just like the x64 version.
+  ikjordan also found two faults in `tools\windows\get-toolchain.ps1`, now fixed:
+  with Visual Studio already installed, its `setup.exe` refused `--wait`;
+  with two Visual Studios installed, the script mixed them up (Windows
+  PowerShell 5.1 reads vswhere's list as one object).
 - **Raspberry Pi OS "trixie", 64-bit ARM** (Debian 13 for the Pi): I
   cloned the tree on a Pi 400 and followed the Debian instructions; I
   only had to install `devscripts` besides the listed packages (for
