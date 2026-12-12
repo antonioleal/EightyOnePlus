@@ -621,8 +621,8 @@ FormView::FormView(wxWindow* parent, TForm* form)
         // From now on the form's Left/Top/Width/Height are the window's (in
         // .dfm units): form code can place windows relative to each other
         // (e.g. the keyboard map's companions).
-        form_->Left = lastLeft_ = (int)(GetPosition().x / scale_);
-        form_->Top = lastTop_ = (int)(GetPosition().y / scale_);
+        form_->Left = lastLeft_ = ToDfm(GetPosition().x);
+        form_->Top = lastTop_ = ToDfm(GetPosition().y);
         NoteSize();     // the VCL frame, as the .dfm generator assumes
         Bind(wxEVT_MOVE, &FormView::OnMoveWindow, this);
         if (form_->OnKeyDown || form_->OnKeyUp)
@@ -641,8 +641,8 @@ void FormView::OnMoveWindow(wxMoveEvent& event)
 {
         event.Skip();
         wxPoint p = GetPosition();
-        form_->Left = lastLeft_ = (int)(p.x / scale_);
-        form_->Top = lastTop_ = (int)(p.y / scale_);
+        form_->Left = lastLeft_ = ToDfm(p.x);
+        form_->Top = lastTop_ = ToDfm(p.y);
 }
 
 // Form code moved the form.
@@ -654,8 +654,15 @@ void FormView::SyncPosition()
         // A borderless form (the splash) centres itself on the screen in
         // screen pixels; the GUI does that.
         if (form_->Borderless) { CentreOnScreen(); return; }
-        Move((int)(form_->Left * scale_), (int)(form_->Top * scale_));
+        Move(ToPixels(form_->Left), ToPixels(form_->Top));
 }
+
+// A window position in pixels from .dfm units and back, both rounded: with
+// a scale of 1 or more a position read back is the one set.  (Truncated,
+// the ZX80's keyboard map and its functions window, which upstream keeps
+// side by side with a timer, crept a pixel each time, moving on their own.)
+int FormView::ToPixels(int dfm) const { return (int)std::lround(dfm * scale_); }
+int FormView::ToDfm(int pixels) const { return (int)std::lround(pixels / scale_); }
 
 // Form code resized the form (e.g. the Drives window fits its height to
 // the drive groups shown): resize the client area by as much, moving

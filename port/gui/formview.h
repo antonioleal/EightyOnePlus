@@ -121,6 +121,8 @@ private:
         void OnMoveWindow(wxMoveEvent& event);
         void OnKeyWindow(wxKeyEvent& event);
         void SyncPosition();
+        int ToPixels(int dfm) const;    // a window position: .dfm units -> pixels
+        int ToDfm(int pixels) const;    // and back (both rounded)
         void AutoSizeForm();
         // Widens the form if a combo or tool bar button outgrew it (Build).
         void FitControls();

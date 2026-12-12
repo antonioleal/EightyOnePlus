@@ -467,7 +467,10 @@ Help > Keyboard Map (F1) is upstream's `Keyboard_.cpp` with its companions
 (`TTimer`, fired from the GUI's clock through `eo::ServiceTimers`), forms
 hidden until shown (as in the VCL) with the GUI showing or hiding a form's
 window when its code sets `Visible`, form positions kept in step with the
-windows (so the companions stay beside the keyboard), `AutoSize` forms,
+windows (so the companions stay beside the keyboard: a position is
+converted to pixels and back with rounding, so it reads back as set;
+truncated, the keyboard and its companion crept a pixel at a time, moving
+on their own), `AutoSize` forms,
 the form's colour, double-click on pictures (double size) and key events
 for forms that handle them (typing into the keyboard map reaches the
 machine).
