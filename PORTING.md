@@ -470,7 +470,10 @@ window when its code sets `Visible`, form positions kept in step with the
 windows (so the companions stay beside the keyboard: a position is
 converted to pixels and back with rounding, so it reads back as set;
 truncated, the keyboard and its companion crept a pixel at a time, moving
-on their own), `AutoSize` forms,
+on their own; and on a Wayland desktop the program asks GTK for X11 first,
+through XWayland, since Wayland lets no program know or set where its
+windows are: on Raspberry Pi OS neither window followed the other),
+`AutoSize` forms,
 the form's colour, double-click on pictures (double size) and key events
 for forms that handle them (typing into the keyboard map reaches the
 machine).

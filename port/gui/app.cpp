@@ -60,6 +60,22 @@ private:
 
 wxIMPLEMENT_APP(EightyOneApp);
 
+#ifdef __WXGTK__
+// On a Wayland desktop, X11 first (XWayland), Wayland if there is none:
+// Wayland lets no program know or set where its windows are, and upstream
+// keeps the keyboard map's companions (the ZX80's functions, the Spectrum
+// 128's keypad) beside it by moving them (Raspberry Pi OS: neither followed
+// the other).  Set before GTK starts; a GDK_BACKEND of one's own is kept.
+static const struct PreferX11
+{
+        PreferX11()
+        {
+                if (getenv("WAYLAND_DISPLAY") && !getenv("GDK_BACKEND"))
+                        setenv("GDK_BACKEND", "x11,wayland", 0);
+        }
+} preferX11;
+#endif
+
 extern bool Restart;    // forms.cpp: Options > Configuration > Reset to Default Settings
 
 int EightyOneApp::OnRun()
