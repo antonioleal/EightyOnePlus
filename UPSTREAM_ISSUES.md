@@ -5,7 +5,9 @@ reported for EightyOne
 ([github.com/charlierobson/EightyOne/issues](https://github.com/charlierobson/EightyOne/issues))
 may apply to it as well.  I go through them one by one.  For each issue I
 first check whether it really is a fault in EightyOne+, then I decide
-what to do.  This file records each issue and the decision.
+what to do.  This file records each issue, its labels on GitHub (bug,
+enhancement, ZX81, Spectrum, ...; the newer issues have none) and the
+decision.
 
 When I started on 2026-12-10, upstream had 48 issues, numbered 1 to 137
 (open and closed).
@@ -15,6 +17,8 @@ When I started on 2026-12-10, upstream had 48 issues, numbered 1 to 137
 ### #137 ZXPand+ emulation error
 
 <https://github.com/charlierobson/EightyOne/issues/137> (open, 2026-06-23)
+
+**Labels:** none
 
 **The issue:** when the ZX81 asks the emulated ZXpand to delete a file or
 an empty folder on the SD card (ZXpand Commander, or the API call
@@ -43,6 +47,8 @@ Clang, MSVC 2022), and deleting works.
 ### #136 Z80 Immediate Reads Fail in ZX81 Upper Memory
 
 <https://github.com/charlierobson/EightyOne/issues/136> (open, 2026-04-27)
+
+**Labels:** none
 
 **The issue:** the Z80 core reads an instruction's immediate data (the
 `n` of `ADD A,n`, the `nn` of `LD HL,nn`, an index offset `d`) with the
@@ -81,6 +87,43 @@ fetches stay.  That includes the last byte of DD CB d op and FD CB d op,
 which the Z80 also reads as data.  The core tests run immediate
 loads and maths above 32K on the ZX81 (`zx81-upper-operands`).
 
+### #135 Spectrum Snapshot items missing
+
+<https://github.com/charlierobson/EightyOne/issues/135> (open, 2026-04-05)
+
+**Labels:** none
+
+**The issue:** a Spectrum snapshot does not keep the SpecDrum setting,
+and perhaps other things; the reporter asks for an analysis.
+
+**In EightyOne+:** the same.  From the core tests I turned on the
+SpecDrum and the uSpeech on a Spectrum 48K, saved a .z80 and a .sna,
+turned both off and loaded: both stayed off, in both formats.
+
+The .z80 format (version 3, which EightyOne writes) has fields for some
+of the hardware, and EightyOne uses them; the rest has no place in it.
+The .sna format keeps only the memory and the Z80's registers.
+
+| Kept in a .z80 | Not kept |
+|---|---|
+| the model (16K, 48K, 128K, +2, +2A, +3, TC2048, TC2068, TS2068) | SpecDrum |
+| ZX Interface 1 (and whether its ROM is paged in), DISCiPLE, +D | uSpeech |
+| AY sound (Sinclair 128K or Fuller Box) and its registers | Kempston mouse |
+| the joystick interface, and a programmable one's keys | the hard disk interfaces (divIDE, ZXCF, ...) |
+| keyboard issue 2 | the 128 keypad |
+| the 128K, +3 and Timex paging | the ZX Printer |
+| SPECTRA (a zxsp extension of the format) and the Multiface's RAM | |
+
+When a snapshot is loaded, the settings that are not kept stay as they
+are, unless the snapshot is for another model: then the model's setup
+in the hardware dialog turns the SpecDrum and the uSpeech off.
+
+**Decision:** no change (2026-12-12).  It is the format's limit, not a
+fault in the code: the .z80 has no field for these, and an EightyOne-only
+field would make files that other emulators may misread.  Keeping them
+would need another format, such as .szx, which has blocks for more of
+this hardware: a larger piece of work, for later if wanted.
+
 ## Still to review
 
-#1-#34, #36-#41, #43, #51, #130-#132, #135.
+#1-#34, #36-#41, #43, #51, #130-#132.
