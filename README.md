@@ -9,7 +9,7 @@ The original is a 32-bit Windows program written with Borland C++ Builder
 and the VCL. EightyOne+ builds the original emulator sources with GCC,
 Clang or Visual Studio and CMake, and runs them in a wxWidgets 3.2 window
 (GTK 3 on Linux, Cocoa on macOS, Win32 on Windows) with SDL3 for sound and
-game controllers. **EightyOne+** It is not a rewrite. The upstream code (the Z80 core, the
+game controllers. EightyOne+ is not a rewrite. The upstream code (the Z80 core, the
 machines, the tape and disk systems, and the dialogs and tools) is compiled
 nearly unchanged. A small compatibility layer stands in for the parts of
 Windows and the VCL that it uses.
@@ -22,8 +22,8 @@ Windows and the VCL that it uses.
 | Windows 10 or 11 | x86_64 | a portable zip |
 | Windows 11 | ARM64 | a portable zip |
 
-Tests are made mainly on a Slackware 15.0 machine, an old Intel Mac running Sonoma, a Windows 11 x86_64 and a Raspberry Pi 400 with "trixie"
-Additionally, and except for Slackware, every change is built and tested on each of these by GitHub's CI, ARM ones included: the same test screens must come
+Tests are made mainly on a Slackware 15.0 machine, an old Intel Mac running Sonoma, a Windows 11 x86_64 and a Raspberry Pi 400 with "trixie".
+Additionally, every change is built and tested by GitHub's CI on the other systems of the table, ARM ones included (Debian 13 on ARM64 standing for the Pi, Apple Silicon Macs): the same test screens must come
 out pixel for pixel on every system.
 
 ## Features
@@ -360,8 +360,11 @@ Other details:
   directory (one containing `ROMs/`).
 - **Serial ports** (Interface 1 or TS2050 RS232): on Linux your user must
   be in the `dialout` group; on macOS the `/dev/cu.*` devices are offered,
-  e.g. USB serial adapters. Not available on Windows yet (nor the
-  Interface 1 network).
+  e.g. USB serial adapters; on Windows the COM ports. The Interface 1
+  network (TCP) works on all of them.
+- **Wayland** (Linux): the program runs through XWayland, because Wayland
+  does not let a program place its windows (the keyboard map's companion
+  windows follow it); a `GDK_BACKEND` of your own is kept.
 - **Crashes:** if the emulator crashes, it writes a report, `crash.log`, to
   the settings directory (on Windows also a minidump, `crash.dmp`).
 
@@ -382,7 +385,7 @@ build/eightyone-headless --machine zx81 --frames 250 --type "p2+2|" --ppm out.pp
 | `port/forms/`, `port/facade/` | The ported main-window menu handlers, and headers that stand in for upstream ones |
 | `port/host/` | The interface between the emulation core and its front end |
 | `port/tests/` | The regression tests run by `ctest` |
-| `tools/` | Build-time generators. `dfm2cpp.py` turns the forms' .dfm files into C++. `keyboards/` holds scans of real keyboards and the tracer that turns them into the keyboard map's SVGs (`port/resources/keyboards/`). |
+| `tools/` | Build-time generators. `dfm2cpp.py` turns the forms' .dfm files into C++. `keyboards/` holds the scans and photos of real keyboards and the scripts that made the keyboard map's pictures (`port/resources/keyboards/`, PNG). |
 | `tools/macos/` | `build-deps.sh` builds wxWidgets and SDL3 into `deps/`; `get-cmake.sh` finds or downloads CMake |
 | `tools/windows/` | `get-toolchain.ps1` installs Visual Studio's C++ tools, Python and Git; `build-deps.ps1` builds zlib, wxWidgets and SDL3 into `deps\`; `vsenv.ps1` sets up Visual Studio's compiler |
 | `packages/` | Slackware, Debian (and Ubuntu, Raspberry Pi OS), Linux Mint and Arch Linux packaging; the macOS disk image (`packages/macOS/make-dmg.sh`); the Windows zips (`packages/Windows/make-zip.ps1`); licences |
@@ -400,8 +403,6 @@ Every menu item of the original EightyOne is available. Known gaps:
   files work.
 - Display modes are not switched for full screen; the picture is scaled
   instead.
-- Windows: serial ports and TCP sockets (Interface 1 and TS2050 RS232,
-  the Interface 1 network) are not available yet.
 
 ## License
 
