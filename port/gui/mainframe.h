@@ -102,6 +102,8 @@ private:
         long framesSinceStart_;         // frames run since clockStart_
         Clock::time_point fpsStart_;    // the fps measurement's start
         Clock::time_point formsSynced_; // when the forms were last synced
+        Clock::time_point audioPlayed_; // when the sound queue last went down
+        double audioQueued_ = 0;        // the sound queue then (in frames)
         int fpsFrames_;                 // frames since fpsStart_
         double fps_;                    // shown in the status bar
 };

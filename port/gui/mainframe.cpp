@@ -210,11 +210,22 @@ void MainFrame::OnTimer(wxTimerEvent&)
         // The sound card's clock is the reference: keep 2-5 frames of audio
         // queued (40-100 ms).  Running low -> one frame early; too much ->
         // skip one.  The wall clock above stays the baseline, so a stalled
-        // audio device can't stop the emulation.
+        // audio device can't stop the emulation: if the queue hasn't gone
+        // down for 200 ms the device isn't playing (on the Raspberry Pi it
+        // stops for seconds at times), and the sound is dropped rather than
+        // waited for.
         if (audio_.IsOpen())
         {
                 double queued = audio_.QueuedFrames();
-                if (queued > 5.0 && due > framesSinceStart_)
+                if (queued < audioQueued_) audioPlayed_ = now;
+                audioQueued_ = queued;
+                if (queued > 5.0 && std::chrono::duration<double>(now - audioPlayed_).count() > 0.2)
+                {
+                        audio_.Clear();         // stalled: don't wait for it
+                        audioQueued_ = 0;
+                        audioPlayed_ = now;
+                }
+                else if (queued > 5.0 && due > framesSinceStart_)
                         framesSinceStart_++;            // audio ahead: skip
                 else if (queued < 2.0 && due <= framesSinceStart_)
                         due = framesSinceStart_ + 1;    // audio running dry

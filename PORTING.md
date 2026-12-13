@@ -18,7 +18,7 @@ menu item of the Windows version is available.
 |---|---|
 | Z80 core; ZX80, ZX81, TS1000/TS1500, Lambda, R470, TK85, ZX97 Lite, Spectrum 16/48/128/+2/+3/TC/TS, Jupiter Ace | working; ZX80, ZX81, Spectrum 48 and 128 covered by the tests |
 | Video: scan lines → 32-bit frame buffer (`port/core/display.cpp`, port of `AccDraw_.cpp`) | working: zoom 100-400 %, full screen (Display Settings: stretch or letterbox), border sizes, TV emulation, display annotations; each picture is painted before the next frame is made (on the Raspberry Pi a flash load, slower than real time there, otherwise showed nothing until it ended) |
-| Sound (beeper, AY, SP0256, Digitalker, SpecDrum) | working: upstream `sound/SoundForm.cpp`, played through SDL3 (`port/gui/audio_sdl.cpp`), emulation paced by the sound card; MIDI output not implemented |
+| Sound (beeper, AY, SP0256, Digitalker, SpecDrum) | working: upstream `sound/SoundForm.cpp`, played through SDL3 (`port/gui/audio_sdl.cpp`), emulation paced by the sound card (a device that stops playing, as the Raspberry Pi's did while a file dialog was open, is not waited for); MIDI output not implemented |
 | Keyboard (`kbstatus.cpp`), keyboard maps (F1), 128 keypad | working, fed with Windows VK codes |
 | Joysticks | winmm API emulated, fed by SDL3 game controllers (`port/gui/gamepads.cpp`) or the number pad |
 | Tapes: TZX deck = upstream Tape Manager (.tzx .tap .p .o .81 .p81 .80 .t81 .a83), WAV deck and WAV loader (.wav .csw), BASIC listings (.b80 .b81 .b82 .bas .txt), tape block editors | working: flash and real-time loading, flash saving, auto-load, saving the deck in every format |
