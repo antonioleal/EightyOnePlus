@@ -325,10 +325,26 @@ SAVE * and CAT with a tape in the deck (flash load, auto start/stop on),
 check the tape has not moved and the cartridge file keeps its size, then
 LOAD "" from the tape.
 
+### #39 Application icon is corrupted
+
+<https://github.com/charlierobson/EightyOne/issues/39> (closed, 2021-01-26)
+
+**Labels:** none
+
+**The issue:** the icon's author reports that EightyOne's application
+icon (Source/icons/zx81.ico) got corrupted, the white and transparent
+areas mixed up so the keyboard lacks its white keys, and attaches the
+original.
+
+**In EightyOne+:** not used.  EightyOne+ has its own application icon,
+one of the project's PNGs (port/resources/).
+
+**Decision:** no change (2026-12-13).
+
 ## Issues still to review
 
 Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
-#9, #10, #23, #27, #29, #31, #36, #38, #39.
+#9, #10, #23, #27, #29, #31, #36, #38.
 
 ## Faults found in EightyOne+
 
