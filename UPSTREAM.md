@@ -330,6 +330,27 @@ LOAD "" from the tape.
 Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
 #9, #10, #23, #27, #29, #31, #36, #38, #39.
 
+## Faults found in EightyOne+
+
+Faults in the code EightyOne+ shares with EightyOne, found here and not
+(yet) reported upstream.
+
+### EX (SP),HL with SP at FFFFh reads and writes past the end of memory
+
+Found 2026-12-13.  EX (SP),HL, EX (SP),IX and EX (SP),IY exchange the
+register with the two bytes at SP and SP+1.  Upstream's Z80 core
+(`src/z80/z80_ops.c`, `src/z80/z80_ddfd.c`) passes `SP+1` as an int, so
+with SP at FFFFh the second byte is read from and written to 10000h,
+past the end of the 64K, instead of 0000h (a real Z80 wraps round; POP,
+RET and the 16-bit loads do wrap here).  On the Spectrum the read uses a
+fifth, missing, memory bank: a 48K Spectrum with the 128K's ROM chosen
+(the Hardware dialog's Browse... accepts any ROM) runs into it within a
+second and crashes; the write can overwrite other memory.
+
+**Fixed** (2026-12-13): `(WORD)(SP+1)`.  The core tests
+(`z80-stack-wrap`) run the three instructions with SP at FFFFh on a 48K
+Spectrum: the low byte comes from FFFFh, the high one from 0000h.
+
 ## Pull requests considered
 
 ### #133 Relaxed IO port decoding of high-byte for 0xFD low-byte

@@ -1146,14 +1146,14 @@ int z80_do_opcode()
       break;
     case 0xe3:		/* EX (SP),HL */
       {
-	BYTE bytetempl=readbyte(SP), bytetemph=readbyte(SP+1);
+	BYTE bytetempl=readbyte(SP), bytetemph=readbyte((WORD)(SP+1));
         InsertMCycle(3);
         InsertMCycle(4);
         InsertMCycle(3);
         InsertMCycle(5);
-	contend( SP, 3 ); contend( SP+1, 4 );
-	contend( SP, 3 ); contend( SP+1, 5 );
-	writebyte(SP,L); writebyte(SP+1,H);
+	contend( SP, 3 ); contend( (WORD)(SP+1), 4 );
+	contend( SP, 3 ); contend( (WORD)(SP+1), 5 );
+	writebyte(SP,L); writebyte((WORD)(SP+1),H);
 	L=bytetempl; H=bytetemph;
       }
       break;

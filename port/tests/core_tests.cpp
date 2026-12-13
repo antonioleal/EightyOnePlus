@@ -1556,6 +1556,32 @@ static void testSpectrumAYPorts()
         frames(50);
 }
 
+// EX (SP),HL / IX / IY with SP at FFFFh: the second byte is at 0000h (the
+// address wraps round, as on a real Z80), not at 10000h, past the end of
+// memory (a 48K Spectrum with the 128K's ROM crashed this way).
+static void testZ80StackWrap()
+{
+        printf("z80-stack-wrap\n");
+        CHECK(eo::SelectMachine(MACHINESPECTRUM, SPECCY48), "select Spectrum 48K");
+        frames(50);
+        int rom0 = spec48_getbyte(0x0000);
+        struct { std::vector<int> code; const char* name; WORD* reg; } cases[] = {
+                { {0x31,0xFF,0xFF, 0x21,0x34,0x12, 0xE3, 0x76}, "EX (SP),HL", &z80.hl.w },
+                { {0x31,0xFF,0xFF, 0xDD,0x21,0x34,0x12, 0xDD,0xE3, 0x76}, "EX (SP),IX", &z80.ix.w },
+                { {0x31,0xFF,0xFF, 0xFD,0x21,0x34,0x12, 0xFD,0xE3, 0x76}, "EX (SP),IY", &z80.iy.w } };
+        for (auto& c : cases)
+        {
+                spec48_setbyte(0xFFFF, 0xAB);
+                for (size_t i = 0; i < c.code.size(); i++) spec48_setbyte(0x8000 + i, c.code[i]);
+                z80.pc.w = 0x8000; z80.iff1 = z80.iff2 = 0; z80.halted = 0;
+                for (int n = 0; !z80.halted && n < 20; n++) z80_do_opcode();
+                CHECK(*c.reg == ((rom0 << 8) | 0xAB) && spec48_getbyte(0xFFFF) == 0x34 && spec48_getbyte(0x0000) == rom0,
+                      (std::string(c.name) + " with SP FFFFh: bytes from FFFFh and 0000h").c_str());
+        }
+        eo::Reset();
+        frames(50);
+}
+
 // The AY's quiet volumes (upstream issue 51): a tone on channel A at
 // volumes 0 to 4, and 15, of 15, 3 dB apart on the chip.  The levels were
 // rounded to whole steps, so the quiet ones were silent; upstream's pull
@@ -2110,6 +2136,7 @@ int main()
         testUserFolders(config);
         testZXpandNames(config);
         testSpectrumAYPorts();
+        testZ80StackWrap();
         testAYVolume(host);
         testInverseVideo(host);
         testSnapshots(config);
