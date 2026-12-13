@@ -222,6 +222,10 @@ LAYOUTS = {
     # (scans/TK85_kbd.png): clean keys, the photo's print enlarged, the
     # graphics drawn.  Never traced.
     "tk85kb": dict(retouched=True),
+    # The Lambda 8300: a photo of the real computer (scans/Lambda8300.png)
+    # straightened, cut and cleaned by lambda8300.py, then retouched by
+    # hand (key rims, specks).  Never traced.
+    "lambdakb": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),

@@ -553,7 +553,10 @@ The TK85's (`tk85kb`) is rebuilt by `tools/keyboards/tk85keys.py` from
 a photo of the real keyboard: each key a clean rounded rectangle where it
 is in the photo, the print from the photo's own letters enlarged twice
 and sharpened, one colour per letter, and the ZX81 graphics on the keys
-drawn exactly.
+drawn exactly.  The Lambda 8300's (`lambdakb`) is a photo of the real
+computer made into the map by `tools/keyboards/lambda8300.py`: its slight
+turn and keystone corrected, cut with the cream case around the keyboard,
+the dust removed.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)

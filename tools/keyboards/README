@@ -27,7 +27,7 @@ pictures, see tools/pictures/README): enlarged four times with Scale2x, as the
 program used to do when showing them large: sharp edges, rounded letters.
 With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
-lambdakb, the
+the
 Spectrum 128, +2 and +3 (also Spanish and Arabic),
 KeypadUk, KeypadSpanish and zx80IntegralFunctions.
 
@@ -81,7 +81,15 @@ even grey on an even plate; the print from the photo's own letters, one
 colour each (white, yellow, blue), enlarged twice and sharpened; the ZX81
 graphics on the keys drawn exactly (a frame, each quarter solid, empty or
 chequered, as printed); specks left out; the plate extended to the box's
-proportions (2244x991).
+proportions (2244x991); lambdakb (Lambda 8300), a photo of the real
+computer (scans/Lambda8300.png) made into the map by
+tools/keyboards/lambda8300.py: the keyboard panel's edges fitted, the
+photo's slight turn and keystone corrected at 1.5 times the size, cut to
+the box's proportions with the cream case around the panel (the top band
+made one smooth cream), dust and white specks removed, the keys' outlines
+evened, sharpened a little (the tabs' dark green words more) (1931x853),
+then retouched by hand (key rims, specks): running lambda8300.py again
+overwrites the retouch.  It shows the real keyboard, with RESET and the second SHIFT.
 
 
 Adding a keyboard
