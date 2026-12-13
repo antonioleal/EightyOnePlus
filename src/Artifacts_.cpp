@@ -165,7 +165,13 @@ void TArtifacts::StandardPalette(void)
         for(i=0;i<16;i++)
         {
                 colour=i;
-                if (emulator.inverse) colour=(i&8) + (7-(colour&7));
+                if (emulator.inverse)
+                {
+                        colour=(i&8) + (7-(colour&7));
+                        // ZX80, ZX81 and their kin: black becomes bright white, as their
+                        // paper is; the Spectrum and Ace keep white (EightyOne issue 41)
+                        if (i==0 && emulator.machine!=MACHINESPECTRUM && emulator.machine!=MACHINEACE) colour=15;
+                }
 
                 difference=(1000*(((colour>7)?HiBrightLevel:ContrastLevel)-BrightnessLevel))/16;
                 basecolour=(difference*((colour&7)+9))/1000;
@@ -173,9 +179,9 @@ void TArtifacts::StandardPalette(void)
 
                 if (Vibrant->Checked)
                 {
-                        colb = (colour&1) ? ((i>7) ? HiBrightLevel:ContrastLevel) :BrightnessLevel;
-                        colg = (colour&4) ? ((i>7) ? HiBrightLevel:ContrastLevel) :BrightnessLevel;
-                        colr = (colour&2) ? ((i>7) ? HiBrightLevel:ContrastLevel) :BrightnessLevel;
+                        colb = (colour&1) ? ((colour>7) ? HiBrightLevel:ContrastLevel) :BrightnessLevel;
+                        colg = (colour&4) ? ((colour>7) ? HiBrightLevel:ContrastLevel) :BrightnessLevel;
+                        colr = (colour&2) ? ((colour>7) ? HiBrightLevel:ContrastLevel) :BrightnessLevel;
                 }
                 else
                 {

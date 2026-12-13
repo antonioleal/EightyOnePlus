@@ -32,6 +32,7 @@
 #include <sys/stat.h>
 #include <string>
 #include <vector>
+#include <map>
 #include <set>
 
 #include "windows.h"
@@ -1575,6 +1576,42 @@ static void testAYVolume(QuietHost& host)
         frames(50);
 }
 
+// Inverse Video (upstream issue 41): the ZX80 and ZX81 turn bright white
+// paper and black ink into black paper and bright white ink; the
+// Spectrum's ink becomes its (not bright) white paper.
+static void testInverseVideo(QuietHost& host)
+{
+        printf("inverse-video\n");
+        // The screen's two colours: paper (the commonest) and ink.
+        auto colours = [&](uint32_t& paper, uint32_t& ink) {
+                std::map<uint32_t, int> n;
+                for (uint32_t p : host.screen) n[p & 0xFFFFFF]++;
+                paper = ink = 0;
+                int np = -1, ni = -1;
+                for (auto& kv : n)
+                        if (kv.second > np) { ink = paper; ni = np; paper = kv.first; np = kv.second; }
+                        else if (kv.second > ni) { ink = kv.first; ni = kv.second; }
+        };
+        struct { int machine, model; const char* name; bool bright; } ms[] = {
+                { MACHINEZX81, 0, "ZX81", true }, { MACHINEZX80, 0, "ZX80", true },
+                { MACHINESPECTRUM, SPECCY48, "Spectrum 48K", false } };
+        for (auto& m : ms)
+        {
+                CHECK(eo::SelectMachine(m.machine, m.model), (std::string("select ") + m.name).c_str());
+                frames(200);
+                uint32_t paper, ink, invPaper, invInk;
+                colours(paper, ink);
+                Form1->InverseVideoClick(Form1);
+                frames(5);
+                colours(invPaper, invInk);
+                Form1->InverseVideoClick(Form1);
+                frames(5);
+                printf("  %s: paper %06X ink %06X, inverse: paper %06X ink %06X\n", m.name, paper, ink, invPaper, invInk);
+                CHECK(invPaper == ink && invInk == paper,
+                      (std::string(m.name) + " inverse: paper and ink swapped" + (m.bright ? " (ink bright white)" : "")).c_str());
+        }
+}
+
 static void testSnapshots(const std::string& dir)
 {
         printf("snapshots\n");
@@ -2055,6 +2092,7 @@ int main()
         testZXpandNames(config);
         testSpectrumAYPorts();
         testAYVolume(host);
+        testInverseVideo(host);
         testSnapshots(config);
         testDebugger();
         testMemoryViewer();

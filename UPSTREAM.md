@@ -255,9 +255,45 @@ beeper, speech and SpecDrum sound as before (the same arithmetic,
 rearranged).  The core tests (`ay-volume`) play a tone at volumes 0 to 4
 and 15 and check each is louder than the one before.
 
+### #41 ZX80/ZX81 Inverse Video mode is dull white on black, not bright white on black
+
+<https://github.com/charlierobson/EightyOne/issues/41> (open, 2021-07-21)
+
+**Labels:** bug, ZX80, ZX81
+
+**The issue:** with View > Inverse Video, a ZX80 or ZX81 shows dull
+white on black; it should be bright white on black.  The Spectrum should
+stay dull white on black.
+
+**In EightyOne+:** the same.  The ZX80 and ZX81 draw black ink (colour
+0) on bright white paper (colour 15).  Inverse Video (`src/Artifacts_.cpp`)
+swaps black and white but keeps each colour's brightness, so the ink
+became white (7), not bright white.  The Spectrum's paper is white (7),
+so its inverse is right.  Measured in the core tests (the screen's
+colours, paper / ink):
+
+| Machine | Normal | Inverse before | Inverse after |
+|---|---|---|---|
+| ZX81 | FFFFFF / 000000 | 000000 / C3C3C3 | 000000 / FFFFFF |
+| ZX80 | FFFFFF / 000000 | 000000 / C3C3C3 | 000000 / FFFFFF |
+| Spectrum 48K | C3C3C3 / 000000 | 000000 / C3C3C3 | 000000 / C3C3C3 |
+
+Upstream's code is unchanged.
+
+**Decision:** fixed (2026-12-13), in `src/Artifacts_.cpp`: under Inverse
+Video, black becomes bright white on the ZX80, ZX81 and the machines
+built on them (TS1000, TS1500, Lambda, ZX97 Lite, R470, TK85); the
+Spectrum and the Jupiter Ace keep upstream's rule.  The Vibrant colours
+now take their brightness from the inverted colour (the same as before
+for every other colour).  On the Lambda, which draws white on black,
+the inverse paper is now bright white.  The core tests
+(`inverse-video`) check that paper and ink swap on the ZX81, ZX80 and
+Spectrum 48K.
+
 ## Issues still to review
 
-#1-#34, #36-#41, #43.
+Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
+#9, #10, #23, #27, #29, #31, #36, #38, #39, #40.
 
 ## Pull requests considered
 

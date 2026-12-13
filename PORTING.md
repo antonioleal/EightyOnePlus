@@ -49,8 +49,8 @@ installed program starts.  macOS: the same on GitHub's Apple Silicon Macs (macOS
 image.
 
 Tests: `ctest` in the build directory runs `eo-core-tests` (one test per
-feature, 37: Z80 core, machines booting, tapes and listings,
-snapshots, hardware and sound settings, the AY's volumes, Interface 1, ZX Printer, ports,
+feature, 38: Z80 core, machines booting, tapes and listings,
+snapshots, hardware and sound settings, the AY's volumes, inverse video, Interface 1, ZX Printer, ports,
 game controllers, debugger, memory viewer, menus, question boxes ...)
 and `eo-gamepad-tests` (SDL3 virtual gamepads).
 
