@@ -220,9 +220,44 @@ ten buttons is fire, and the sticks and D-pad are the directions.
 **Decision:** no change (2026-12-13).  A feature request: I wait for the
 feature to appear in EightyOne upstream, then take it from there.
 
+### #51 Inaccurate AY sound noise emulation
+
+<https://github.com/charlierobson/EightyOne/issues/51> (closed, 2024-12-31)
+
+**Labels:** bug, Spectrum 128K
+
+**The issue:** two faults of the AY sound chip, with a test program:
+an AY channel at volume 1, 2 or 3 is silent; and noise is heard on a
+channel whose noise is switched off in the mixer (register 7).  Upstream
+closed it on 2025-01-22.
+
+**In EightyOne+:** the second fault was fixed before 1.41 (upstream pull
+request [#67](https://github.com/charlierobson/EightyOne/pull/67),
+commit 2c86b42: noise generated apart from the tones): all of it is in
+our sources.  The first was not.  The 16 volume levels, 3 dB apart on a
+scale of 0 to 31, were rounded to whole numbers: volumes 1 to 3 came out as 0, and 4 to 6
+the same.  Measured in the core tests, on a Spectrum 128K, a tone on
+channel A (peak to peak, at the host):
+
+| AY volume | 0 | 1 | 2 | 3 | 4 | 15 |
+|---|---|---|---|---|---|---|
+| Before | 0 | 0 | 0 | 0 | 0 | 7680 |
+| After | 0 | 60 | 86 | 120 | 170 | 7680 |
+
+Upstream fixed it in pull request
+[#123](https://github.com/charlierobson/EightyOne/pull/123), merged on
+2025-03-04, the day after the 1.41 release.
+
+**Decision:** fixed (2026-12-13), with pull request #123's three commits
+(below), applied unchanged to `src/sound/sound.cpp` and `sound.h`: the
+AY's levels kept as fractions, its output scaled to 16 bits.  The
+beeper, speech and SpecDrum sound as before (the same arithmetic,
+rearranged).  The core tests (`ay-volume`) play a tone at volumes 0 to 4
+and 15 and check each is louder than the one before.
+
 ## Issues still to review
 
-#1-#34, #36-#41, #43, #51.
+#1-#34, #36-#41, #43.
 
 ## Pull requests considered
 
@@ -241,6 +276,18 @@ types in that ZX81 code.
 **Taken:** 9f0efab only, for issue #132 (2026-12-12).  **Not taken:**
 5fb84c5 and 69f0552: not part of issue #132, not merged upstream, and
 they change the ZX81's picture; they can be reviewed on their own.
+
+### #123 Increased amplitude dynamic range of AY sound devices
+
+<https://github.com/charlierobson/EightyOne/pull/123> (merged upstream,
+2025-03-04, after the 1.41 release)
+
+**What it holds:** three commits.  0e28e2d: the AY's volume levels as
+fractions (no longer rounded), its output scaled to 16 bits.  7d5241f
+and ae8d8a2: the beeper, speech and SpecDrum adjusted to that (at
+7d5241f alone upstream does not compile; ae8d8a2 completes it).
+
+**Taken:** all three, for issue #51 (2026-12-13).
 
 ## Pull requests still to consider
 

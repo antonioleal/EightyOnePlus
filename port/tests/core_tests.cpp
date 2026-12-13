@@ -1536,6 +1536,45 @@ static void testSpectrumAYPorts()
         frames(50);
 }
 
+// The AY's quiet volumes (upstream issue 51): a tone on channel A at
+// volumes 0 to 4, and 15, of 15, 3 dB apart on the chip.  The levels were
+// rounded to whole steps, so the quiet ones were silent; upstream's pull
+// request 123 (0e28e2d, 7d5241f, ae8d8a2) keeps them as fractions.
+static void testAYVolume(QuietHost& host)
+{
+        printf("ay-volume\n");
+        CHECK(eo::SelectMachine(MACHINESPECTRUM, SPECCY128), "select Spectrum 128K");
+        frames(50);
+        int level[5];
+        for (int v = 0; v <= 4; v++)
+        {
+                Sound.AYWrite(7, 0x3E, 0);      // tone A only, no noise
+                Sound.AYWrite(0, 0x40, 0);      // tone A period 40h (about 1.7 kHz)
+                Sound.AYWrite(1, 0x00, 0);
+                Sound.AYWrite(8, v, 0);         // channel A volume
+                frames(3);
+                host.ResetAudioLevel();
+                frames(5);
+                level[v] = host.AudioLevel();
+        }
+        Sound.AYWrite(8, 15, 0);
+        frames(3);
+        host.ResetAudioLevel();
+        frames(5);
+        int full = host.AudioLevel();
+        printf("  level at volume 15: %d\n", full);
+        printf("  levels at volumes 0-4: %d %d %d %d %d\n", level[0], level[1], level[2], level[3], level[4]);
+        CHECK(level[0] == 0, "AY volume 0: silence");
+        CHECK(level[1] > 0, "AY volume 1 is audible");
+        CHECK(level[1] < level[2] && level[2] < level[3] && level[3] < level[4],
+              "AY volumes 1 to 4 each louder than the one before");
+        CHECK(full > 20 * level[4], "AY volume 15 much louder still (33 dB above 4)");
+        Sound.AYWrite(8, 0, 0);
+        Sound.AYWrite(7, 0x3F, 0);
+        eo::Reset();
+        frames(50);
+}
+
 static void testSnapshots(const std::string& dir)
 {
         printf("snapshots\n");
@@ -2015,6 +2054,7 @@ int main()
         testUserFolders(config);
         testZXpandNames(config);
         testSpectrumAYPorts();
+        testAYVolume(host);
         testSnapshots(config);
         testDebugger();
         testMemoryViewer();
