@@ -549,6 +549,11 @@ rectangles in one even blue, with the print laid back on top.  The
 ZX80 with ZXpand (`zx80zxpandkb`) is the same picture with the ZXpand's
 DELETE above P, CONFIG above L and CAT above Z, added by
 `tools/keyboards/zx80zxpand.py` from letters of the card's own words.
+The TK85's (`tk85kb`) is rebuilt by `tools/keyboards/tk85keys.py` from
+a photo of the real keyboard: each key a clean rounded rectangle where it
+is in the photo, the print from the photo's own letters enlarged twice
+and sharpened, one colour per letter, and the ZX81 graphics on the keys
+drawn exactly.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)

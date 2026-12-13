@@ -218,6 +218,10 @@ LAYOUTS = {
     # (DELETE above P, CONFIG above L, CAT above Z, from the card's own
     # letters).  Never traced.
     "zx80zxpandkb": dict(retouched=True),
+    # The TK85: rebuilt by tk85keys.py from a photo of the real keyboard
+    # (scans/TK85_kbd.png): clean keys, the photo's print enlarged, the
+    # graphics drawn.  Never traced.
+    "tk85kb": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),

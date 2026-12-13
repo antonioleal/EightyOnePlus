@@ -27,7 +27,7 @@ pictures, see tools/pictures/README): enlarged four times with Scale2x, as the
 program used to do when showing them large: sharp edges, rounded letters.
 With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
-lambdakb, tk85kb, the
+lambdakb, the
 Spectrum 128, +2 and +3 (also Spanish and Arabic),
 KeypadUk, KeypadSpanish and zx80IntegralFunctions.
 
@@ -74,7 +74,14 @@ even blue, the print on it laid back on top; zx80zxpandkb (ZX80 with a ZXpand), 
 three words, as upstream's ZXpand picture has them (DELETE above P,
 CONFIG above L, CAT above Z), added by tools/keyboards/zx80zxpand.py from
 letters of the card's own white words (run it again after editing
-png/zx80kb.png).
+png/zx80kb.png); tk85kb (TK85), rebuilt by tools/keyboards/tk85keys.py
+from a photo of the real keyboard (scans/TK85_kbd.png, 1082x402): each key
+a rounded rectangle where it is in the photo, with its dark outline, one
+even grey on an even plate; the print from the photo's own letters, one
+colour each (white, yellow, blue), enlarged twice and sharpened; the ZX81
+graphics on the keys drawn exactly (a frame, each quarter solid, empty or
+chequered, as printed); specks left out; the plate extended to the box's
+proportions (2244x991).
 
 
 Adding a keyboard
