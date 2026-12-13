@@ -162,9 +162,51 @@ can be reviewed on their own.  The core tests
 (`spectrum-ay-ports`) select an AY register and write it with `OUTI`
 (ports FEFDh and BEFDh) on the Spectrum 128K.
 
+### #131 User unable to get joysticks to work on v1.41
+
+<https://github.com/charlierobson/EightyOne/issues/131> (open, 2026-03-19)
+
+**Labels:** none
+
+**The issue:** a user (Spinnetti, in the
+[forum thread](https://www.sinclairzxworld.com/viewtopic.php?p=62139#p62139)
+the issue points to) cannot use his game pad in EightyOne on a new
+Windows PC: Windows sees the pad and its buttons, EightyOne reacts to
+nothing, with every joystick option of 1.41 tried.  Not 1.41 after all:
+1.40, with a fresh .ini, fails the same way on the new PC, while 1.40
+works on his old laptop (a ZX81 with WRX and ZONX, his own game).
+
+**In EightyOne+:** I read the code; I could not test his pad.  Upstream
+(1.40 and 1.41 alike, `src/Joystick/Joystick.cpp`) reads controllers
+with the old Windows multimedia joystick API (`joyGetPosEx`).  Three
+things there can make a pad that Windows sees look dead or stuck:
+
+| In upstream | Effect |
+|---|---|
+| The POV hat is not read (no `JOY_RETURNPOV`) | a D-pad that the pad reports as a hat, as many modern pads do, moves nothing; only the sticks and buttons count |
+| The second stick's axes (Z, R) are read as directions too | on a pad without them, both limits work out as 0, and a reading of 0 would hold left and right (or up and down) at once (not confirmed) |
+| 1.40 reads only the first two joystick numbers | a pad Windows numbers higher is not seen (1.41 offers 16) |
+
+None of this is in EightyOne+: on Linux, macOS and Windows,
+`port/gui/gamepads.cpp` reads controllers through SDL3 and gives them to
+upstream's code in the old API's form.  A known gamepad's D-pad counts
+as directions (any other joystick's first hat too), a missing axis reads
+as centred, controllers are numbered as SDL finds them, plugging one in
+or out updates the menus, and a saved choice of controller survives a
+restart.  (1.41 also keeps "no controller" as -1 in a plain `char`;
+EightyOne+ compiles with signed `char` everywhere, so that holds on ARM
+Linux too.)  The core tests read a controller through upstream's
+ReadJoystick1, `eo-gamepad-tests` drives an SDL virtual gamepad (its
+D-pad included), and a USB joystick (Competition Pro) works by hand on
+all four systems.  A pad whose D-pad is a hat I have not tried by hand.
+
+**Decision:** no change (2026-12-13).  The fault is in upstream's Windows
+joystick code since before 1.41; EightyOne+ reads controllers through
+SDL3.
+
 ## Issues still to review
 
-#1-#34, #36-#41, #43, #51, #130, #131.
+#1-#34, #36-#41, #43, #51, #130.
 
 ## Pull requests considered
 
