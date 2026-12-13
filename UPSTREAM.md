@@ -204,9 +204,25 @@ all four systems.  A pad whose D-pad is a hat I have not tried by hand.
 joystick code since before 1.41; EightyOne+ reads controllers through
 SDL3.
 
+### #130 Provide ability to map joystick controls to emulator inputs
+
+<https://github.com/charlierobson/EightyOne/issues/130> (open, 2025-07-23)
+
+**Labels:** none
+
+**The issue:** a feature request: let the user choose which button of a
+game controller does what, as other emulators (Spectaculator) do, for
+example for a Mega Drive pad on a USB adapter.  Today any of the first
+ten buttons is fire, and the sticks and D-pad are the directions.
+
+**In EightyOne+:** the same as in EightyOne 1.41; not a fault.
+
+**Decision:** no change (2026-12-13).  A feature request: I wait for the
+feature to appear in EightyOne upstream, then take it from there.
+
 ## Issues still to review
 
-#1-#34, #36-#41, #43, #51, #130.
+#1-#34, #36-#41, #43, #51.
 
 ## Pull requests considered
 
