@@ -325,6 +325,25 @@ SAVE * and CAT with a tape in the deck (flash load, auto start/stop on),
 check the tape has not moved and the cartridge file keeps its size, then
 LOAD "" from the tape.
 
+### #38 Auto-load for the ZX81 does not work if 60Hz frame rate is selected
+
+<https://github.com/charlierobson/EightyOne/issues/38> (closed, 2019-02-19)
+
+**Labels:** bug, ZX81
+
+**The issue:** with the ZX81 set to 60 Hz, auto-load (inserting a tape
+with auto-load on) did not load the program.  Closed upstream in 2021:
+"Fixed some revisions ago".
+
+**In EightyOne+:** fixed, as in EightyOne 1.41: its auto-load
+(port/core/tape.cpp, upstream's TForm1::DoAutoLoad) steps once a frame at
+60 Hz and every other frame at 50 Hz.  Checked: at 60 Hz the ZX81 is
+reset, LOAD "" is typed, the program loads (flash and real-time) and the
+tape stops; then I typed RUN and other keys by hand, and they work as
+usual.
+
+**Decision:** no change (2026-12-13).
+
 ### #39 Application icon is corrupted
 
 <https://github.com/charlierobson/EightyOne/issues/39> (closed, 2021-01-26)
@@ -344,7 +363,7 @@ one of the project's PNGs (port/resources/).
 ## Issues still to review
 
 Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
-#9, #10, #23, #27, #29, #31, #36, #38.
+#9, #10, #23, #27, #29, #31, #36.
 
 ## Faults found in EightyOne+
 
