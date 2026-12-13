@@ -976,6 +976,15 @@ static void testInterface1(const std::string& dir)
         eo::PowerCycle();
         frames(150);
 
+        // A tape in the deck, started and stopped by the ROM's LOAD: the
+        // microdrive must not start it (upstream issue 40).
+        eo::TapeOptions tapeWas = eo::GetTapeOptions(), tapeOpts = tapeWas;
+        tapeOpts.flashLoad = true;
+        tapeOpts.autoStart = true;
+        tapeOpts.autoLoad = false;
+        eo::SetTapeOptions(tapeOpts);
+        CHECK(eo::InsertTape(dir + "/test.tap"), "a tape in the deck (flash load, auto start/stop)");
+
         const int line[] = { 0xD0, '"', 'm', '"', ';', '1', ';', '"', 'e', 'i', 'g', 'h', 't', 'y', '"', 13 };
         for (int c : line) specKey(c);
         for (int i = 0; i < 3000 && !IF1->MotorRunning(); i++) frames(1);
@@ -1026,6 +1035,16 @@ static void testInterface1(const std::string& dir)
         for (size_t i = 0; i + 10 <= data.size(); i++)
                 if (!memcmp(&data[i], "eighty    ", 10)) names++;
         CHECK(names > 100, "the cartridge's sectors carry its name");
+        CHECK(data.size() == 254 * 543 + 1, "the cartridge file keeps its size");
+        eo::TapeStatus tape = eo::GetTapeStatus();
+        CHECK(tape.block == 0 && !tape.playing, "the microdrive did not start the tape");
+        // LOAD "" still starts it (the Spectrum's own ROM).
+        for (int c : { 0xEF, (int)'"', (int)'"', 13 }) specKey(c);
+        frames(300);
+        CHECK(peek16(23627) - peek16(23635) > 5 && peek(peek16(23635) + 4) == 0xF5,
+              "LOAD \"\" with the Interface 1: the tape starts and loads (10 PRINT ...)");
+        eo::EjectTape();
+        eo::SetTapeOptions(tapeWas);
 
         HW->FDCBox->ItemIndex = HW->SelectEntry(HW->FDCBox, "None");
         HW->FDCBoxChange(HW->FDCBox);

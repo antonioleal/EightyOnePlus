@@ -290,10 +290,45 @@ the inverse paper is now bright white.  The core tests
 (`inverse-video`) check that paper and ink swap on the ZX81, ZX80 and
 Spectrum 48K.
 
+### #40 Strange Microdrive behaviour
+
+<https://github.com/charlierobson/EightyOne/issues/40> (closed, 2021-07-20)
+
+**Labels:** bug, Spectrum, Spectrum 128K
+
+**The issue:** on a Spectrum with the Interface 1, a program that formats
+a cartridge and copies files from tape to it fails, with a tape in the
+Tape Manager.  The closing comment (2021-09-02) names two faults: the
+cartridge grew when written back to its `.mdr` file (junk blocks were
+added; fixed then, only valid blocks are written), and reading a
+Microdrive could start the Tape Manager when auto start/stop is on (the
+workaround given: switch auto start/stop and flash loading off).
+
+**In EightyOne+:** the first is fixed (`MDVSaveFile`, `src/Interface1.cpp`).
+The second was not, in 1.41 or since.  Upstream's tape detector
+(`SPECLoadCheck`, `src/Spectrum/spec48.cpp`) starts the tape when the
+Spectrum loops reading the keyboard port with one register counting, as
+the ROM's tape loader does; the Interface 1 ROM's microdrive routines
+have such a loop (at 1642h).  Measured in the core tests on a Spectrum
+48K (FORMAT, SAVE * and CAT, a tape in the deck):
+
+| Tape Manager | Tape after FORMAT and SAVE * |
+|---|---|
+| flash load, auto start/stop | played to the end |
+| real-time load, auto start/stop | moved on three blocks (1 to 4 of 12) |
+| flash load, no auto start/stop | not moved |
+
+**Decision:** fixed (2026-12-13), in `SPECLoadCheck`: the tape is not
+started while the Interface 1 ROM is paged in (the tape is always loaded
+by the Spectrum's own ROM).  The core tests (`interface1`) now FORMAT,
+SAVE * and CAT with a tape in the deck (flash load, auto start/stop on),
+check the tape has not moved and the cartridge file keeps its size, then
+LOAD "" from the tape.
+
 ## Issues still to review
 
 Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
-#9, #10, #23, #27, #29, #31, #36, #38, #39, #40.
+#9, #10, #23, #27, #29, #31, #36, #38, #39.
 
 ## Pull requests considered
 

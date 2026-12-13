@@ -572,6 +572,14 @@ void SPECLoadCheck(void)
         static int Diff, TDiff;
         int DiffA, DiffB, DiffC, DiffD, DiffE, DiffH, DiffL, DiffCount;
 
+        // The Interface 1 ROM's microdrive loops look like a tape loader;
+        // the tape is loaded by the Spectrum's own ROM (EightyOne issue 40)
+        if (machine.floppytype==FLOPPYIF1 && SPECBlk[0]==2)
+        {
+                LoopCount=0;
+                return;
+        }
+
         // First check to see if we're already flash loading, if not
         // establish whether this is a loader
 
