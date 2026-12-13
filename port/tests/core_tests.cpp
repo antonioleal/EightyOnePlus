@@ -729,6 +729,24 @@ static void testKeyboardMap()
         PCAllKeysUp();
         CHECK(eo::SelectMachine(MACHINEZX81), "select ZX81");
         CHECK(Keyboard->zx81kb->Visible && !Keyboard->zx80kb->Visible && !KeyboardFunctions->Visible, "ZX81 keyboard shown");
+        // Keys typed in the keyboard map window: the left Shift (as the host
+        // reports it) is the machine's SHIFT there too: SHIFT-L is '='.
+        {
+                bool rshift = emulator.UseRShift;
+                emulator.UseRShift = false;
+                eo::AllKeysUp();
+                WORD k = VK_LSHIFT;
+                Keyboard->FormKeyDown(Keyboard, k, TShiftState());
+                k = 'L';
+                Keyboard->FormKeyDown(Keyboard, k, TShiftState());
+                CHECK((ZXKeyboard[0] & 1) && (ZXKeyboard[6] & 2), "keyboard map window: left Shift + L presses SHIFT+L");
+                Keyboard->FormKeyUp(Keyboard, k, TShiftState());
+                k = VK_LSHIFT;
+                Keyboard->FormKeyUp(Keyboard, k, TShiftState());
+                CHECK(!(ZXKeyboard[0] & 1) && !(ZXKeyboard[6] & 2), "keyboard map window: both released");
+                eo::AllKeysUp();
+                emulator.UseRShift = rshift;
+        }
         CHECK(eo::SelectMachine(MACHINEACE), "select Jupiter Ace");
         if (getenv("EO_TEST_DEBUG"))
                 for (TComponent* c : Keyboard->Components)

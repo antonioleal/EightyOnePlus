@@ -20,6 +20,7 @@
 #include "vcl_model.h"
 #include "zx81config.h"
 #include "kbstatus.h"
+#include "emulator.h"
 
 #include "main_.h"
 #include "HW_.h"
@@ -2016,10 +2017,13 @@ void TForm1::KeyboardMap1Click(TObject*)
 }
 
 // Keys typed while a keyboard map window has the focus go to the machine
-// (upstream: TForm1::FormKeyDown/FormKeyUp).
-void TForm1::FormKeyDown(TObject*, WORD& Key, TShiftState) { PCKeyDown(Key); }
+// (upstream: TForm1::FormKeyDown/FormKeyUp), the same way as keys typed in
+// the main window: the left and right Shift, Ctrl and Alt become the plain
+// VK_SHIFT, VK_CONTROL and VK_MENU the key tables know (passed on as they
+// came, Shift never reached the machine: SHIFT-L typed L on the ZX81).
+void TForm1::FormKeyDown(TObject*, WORD& Key, TShiftState) { eo::KeyDown(Key); }
 void TForm1::FormKeyPress(TObject*, char&) {}  // characters: nothing (keys go through FormKeyDown)
-void TForm1::FormKeyUp(TObject*, WORD& Key, TShiftState) { PCKeyUp(Key); }
+void TForm1::FormKeyUp(TObject*, WORD& Key, TShiftState) { eo::KeyUp(Key); }
 
 // Options > Display Settings...
 void TForm1::FullScreenSettings1Click(TObject*)
