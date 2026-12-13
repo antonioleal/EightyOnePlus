@@ -48,11 +48,19 @@ void DisplayPanel::SetFrame(const uint32_t* pixels, int width, int height, int s
                         *rgb++ = (unsigned char)p;
                 }
         }
+        frameTime_ = std::chrono::steady_clock::now();
+        painted_ = false;
         Refresh(false);
+}
+
+bool DisplayPanel::AwaitingPaint() const
+{
+        return !painted_ && std::chrono::steady_clock::now() - frameTime_ < std::chrono::milliseconds(100);
 }
 
 void DisplayPanel::OnPaint(wxPaintEvent&)
 {
+        painted_ = true;
         wxAutoBufferedPaintDC dc(this);
         wxSize client = GetClientSize();
 

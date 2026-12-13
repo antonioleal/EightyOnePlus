@@ -226,6 +226,14 @@ void MainFrame::OnTimer(wxTimerEvent&)
                 menus_->Sync();
         }
 
+        // The last picture is painted before the next is made.  GTK paints
+        // only when idle: a machine that can't keep up (a Spectrum loading
+        // a tape at flash speed on the Raspberry Pi) would otherwise keep
+        // it busy, and the window would show nothing until it caught up.
+        // On minimised windows nothing is painted: no wait.
+        if (framesSinceStart_ < due && display_->AwaitingPaint() && !IsIconized() && IsShownOnScreen())
+                return;
+
         inFrame_ = true;
         while (framesSinceStart_ < due)
         {

@@ -5,6 +5,7 @@
 
 #include <wx/panel.h>
 #include <wx/image.h>
+#include <chrono>
 #include <functional>
 #include <stdint.h>
 
@@ -18,6 +19,10 @@ public:
         // A new frame (0x00RRGGBB pixels); repaints the panel.
         void SetFrame(const uint32_t* pixels, int width, int height, int stride);
         wxSize GetFrameSize() const { return wxSize(width_, height_); } // the last frame's size
+
+        // The last frame is not painted yet (for at most 100 ms after it
+        // came, so a window that cannot paint never holds the emulator up).
+        bool AwaitingPaint() const;
 
         // Keyboard input for the emulator (VK codes, see WxKeyToVK), and
         // focus lost (the main window releases all keys then).
@@ -38,6 +43,8 @@ private:
         wxImage image_;                 // the last frame
         int width_, height_;            // its size
         bool stretch_ = false, whiteBars_ = false;      // see SetFit
+        bool painted_ = true;                           // see AwaitingPaint
+        std::chrono::steady_clock::time_point frameTime_;       // when the last frame came
 };
 
 #endif
