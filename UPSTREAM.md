@@ -360,10 +360,31 @@ one of the project's PNGs (port/resources/).
 
 **Decision:** no change (2026-12-13).
 
+### #36 Timex 2048 Hi-Color Mode Displaying Incorrectly
+
+<https://github.com/charlierobson/EightyOne/issues/36> (closed, 2018-08-11)
+
+**Labels:** bug
+
+**The issue:** someone writing a TC2048 game saw the hi-colour mode show
+every colour as BRIGHT 1, never the darker shades.  Closed upstream the
+next day as not a bug: the shades are there, but the TV brightness has to
+be set low to tell them apart, and Vibrant Colours makes that worse.
+
+**In EightyOne+:** not a fault.  Hi-colour mode reads the BRIGHT bit of
+each 8x1 colour byte just as normal mode reads it from the attributes
+(src/Spectrum/spec48.cpp).  In the core tests, on a TC2048 with the
+default TV settings, I switched hi-colour on with OUT (255),2, gave the
+32 columns papers 0 to 7, BRIGHT 0 and BRIGHT 1 in turn, and read the
+picture: the dark shades come out at C3h, the bright ones at FFh, and
+the colours are the same as in normal mode with the same attributes.
+
+**Decision:** no change (2026-12-29).
+
 ## Issues still to review
 
 Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
-#9, #10, #23, #27, #29, #31, #36.
+#9, #10, #23, #27, #29, #31.
 
 ## Faults found in EightyOne+
 
