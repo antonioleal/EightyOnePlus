@@ -556,9 +556,9 @@ and sharpened, one colour per letter, and the ZX81 graphics on the keys
 drawn exactly.  The Lambda 8300's (`lambdakb`) is a photo of the real
 computer made into the map by `tools/keyboards/lambda8300.py`: its slight
 turn and keystone corrected, cut with the cream case around the keyboard,
-the dust removed.  The Spectrum 128's (`spec128kb`) is likewise a photo
-of the real computer, straightened, cut and made darker by
-`tools/keyboards/spec128.py`.
+the dust removed.  The Spectrum 128's (`spec128kb`) and the Spanish
+128's (`spec128kbSpanish`) are likewise photos of the real computers,
+straightened, cut and made darker by `tools/keyboards/spec128.py`.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)

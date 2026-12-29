@@ -27,8 +27,8 @@ pictures, see tools/pictures/README): enlarged four times with Scale2x, as the
 program used to do when showing them large: sharp edges, rounded letters.
 With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
-the Spectrum 128's Spanish and Arabic, the +2 and +3 (also Spanish and
-Arabic), KeypadUk, KeypadSpanish and zx80IntegralFunctions.
+the Spectrum 128's Arabic, the +2 and +3 (also Spanish and Arabic),
+KeypadUk, KeypadSpanish and zx80IntegralFunctions.
 
 Done so far: zx81kb (ZX81), zx81zxpandkb (ZX81 with a ZXpand), ts1000kb
 (Timex Sinclair 1000), ts1000zxpandkb (TS1000 with a ZXpand) and
@@ -94,7 +94,11 @@ spec128kb (Spectrum 128), a photo of the real computer
 tools/keyboards/spec128.py: the key block's edges fitted, the photo's
 slight keystone corrected at 1.3 times the size, cut to the box's
 proportions with a strip of the case around the keys, made darker by a
-tone curve (median grey 35, the white print kept) (1983x876).
+tone curve (median grey 35, the white print kept) (1983x876);
+spec128kbSpanish (Spanish Spectrum 128), the same from a photo of the
+real Spanish computer (scans/Spectrum128_Spanish.jpg, its own legends:
+BORRAR, MODO EXTENDIDO, CAMBIO, the arrow on ENTER ...), made the same
+size (spec128.py spec128kbSpanish).
 
 
 Adding a keyboard

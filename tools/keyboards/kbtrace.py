@@ -229,6 +229,8 @@ LAYOUTS = {
     # The Spectrum 128: a photo of the real computer (scans/Spectrum128.jpg)
     # straightened, cut and darkened by spec128.py.  Never traced.
     "spec128kb": dict(retouched=True),
+    # The Spanish Spectrum 128: the same, from scans/Spectrum128_Spanish.jpg.
+    "spec128kbSpanish": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),
