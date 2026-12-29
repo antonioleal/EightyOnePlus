@@ -2132,12 +2132,12 @@ int spec48_do_scanline(SCANLINE *CurScanLine)
                 Sy++;
                 if (Sy>=machine.scanlines)
                 {
-                        fts = 0;
+                        fts = borrow;   // the T-states already run into the new frame
+                        IntDue = 1;     // (kept, not dropped: every frame tperframe long)
                         CurScanLine->sync_len=414;
                         CurScanLine->sync_type = SYNCTYPEV;
                         emulator.scanlinesPerFrame = Sy;
                         Sy=0;
-                        loop=machine.tperscanline;
                 }
 
                 clean_exit=1;

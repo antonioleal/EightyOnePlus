@@ -381,10 +381,50 @@ the colours are the same as in normal mode with the same attributes.
 
 **Decision:** no change (2026-12-29).
 
+### #31 Inaccurate timing of audio
+
+<https://github.com/charlierobson/EightyOne/issues/31> (closed, 2018-02-17)
+
+**Labels:** bug, Spectrum, Spectrum 128K
+
+**The issue:** "The inaccuracy of the emulator's timing can result in
+distortion of audio output from the Spectrum."  No program or steps.
+Closed upstream: "This issue was resolved by Mike."
+
+**In EightyOne+:** the pitch is right, but a steady beeper tone jumped
+about once a second.  In the core tests a 48K program turned the speaker
+over every 3358 T-states (520 Hz), and an AY tone played on the 128K
+(439.8 Hz); I measured each period of the sound (44100 samples a second):
+
+| Tone | Expected | Mean | Periods |
+|---|---|---|---|
+| Beeper, before | 84.76 samples | 84.78 | 81.9 to 87.9 (8 of 2600 off by 3) |
+| Beeper, after | 84.76 samples | 84.78 | 84.2 to 85.0 |
+| AY | 100.27 samples | 100.27 | 99.9 to 101.1 |
+
+(The beeper's mean is a little long because OUT waits for the ULA.)  The
+odd periods all crossed from one frame into the next.  At the end of
+each Spectrum frame, `spec48_do_scanline` (`src/Spectrum/spec48.cpp`)
+dropped the T-states the last instruction had run past it, so the
+Spectrum's frames were a few T-states longer than 69888 and drifted
+against the emulator's 50 frames a second.  About every 37 frames one of
+those ran a scanline (224 T-states) short or long.  The sound takes 882
+samples a frame and places the beeper's changes by T-state, so that
+frame's sound was stretched or squeezed by 3 samples (68 µs), heard as a
+faint tick on a held note.  The AY keeps its own time and was not
+affected.  Upstream's code is unchanged.
+
+**Decision:** fixed (2026-12-29), in `src/Spectrum/spec48.cpp`: the new
+frame starts with the T-states already run into it, as on the real
+machine, where every frame is exactly 69888 T-states (the interrupt is
+flagged there, as `fts` is no longer 0).  It applies to every Spectrum
+model.  The pictures CI checks are unchanged.  The core tests
+(`audio-pitch`) check both tones' pitch and that every period is steady.
+
 ## Issues still to review
 
 Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
-#9, #10, #23, #27, #29, #31.
+#9, #10, #23, #27, #29.
 
 ## Faults found in EightyOne+
 

@@ -34,6 +34,7 @@
 #include <vector>
 #include <map>
 #include <set>
+#include <cmath>
 
 #include "windows.h"
 #include "emulator.h"
@@ -140,6 +141,7 @@ public:
         HostMessageKind lastKind = HostInfo;
         void AudioFrame(const int16_t* samples, int frames, int channels) override
         {
+                if (recording) for (int i = 0; i < frames; i++) recorded.push_back(samples[i * channels]);
                 for (int i = 0; i < frames * channels; i++)
                 {
                         if (samples[i] < audioLo) audioLo = samples[i];
@@ -158,6 +160,8 @@ public:
         void ResetAudioLevel() { audioLo = 32767; audioHi = -32768; }
         int AudioLevel() const { return audioHi > audioLo ? audioHi - audioLo : 0; }
         int audioLo = 32767, audioHi = -32768;
+        bool recording = false;                 // AudioFrame keeps the left channel
+        std::vector<int16_t> recorded;
 
         void FrameReady(const uint32_t* pixels, int w, int h, int stride) override
         {
@@ -1639,6 +1643,78 @@ static void testAYVolume(QuietHost& host)
         frames(50);
 }
 
+// The pitch of a steady tone (upstream issue 31): the beeper on the 48K
+// and the AY on the 128K.  Each period of the sound, in samples, measured
+// between rising crossings of the middle level over 'n' frames: their
+// mean, and the shortest and longest.
+static void tonePeriods(QuietHost& host, int n, double& mean, double& shortest, double& longest)
+{
+        host.recorded.clear();
+        host.recording = true;
+        frames(n);
+        host.recording = false;
+        const std::vector<int16_t>& r = host.recorded;
+        int lo = 32767, hi = -32768;
+        for (int16_t v : r) { lo = std::min(lo, (int)v); hi = std::max(hi, (int)v); }
+        double mid = (lo + hi) / 2.0;
+        std::vector<double> up;
+        for (size_t i = 1; i < r.size(); i++)
+                if (r[i - 1] < mid && r[i] >= mid)
+                        up.push_back((double)(i - 1) + (mid - r[i - 1]) / (double)(r[i] - r[i - 1]));
+        mean = shortest = longest = 0;
+        if (up.size() < 3) return;
+        mean = (up.back() - up.front()) / (double)(up.size() - 1);
+        shortest = 1e9;
+        for (size_t i = 1; i < up.size(); i++)
+        {
+                shortest = std::min(shortest, up[i] - up[i - 1]);
+                longest = std::max(longest, up[i] - up[i - 1]);
+        }
+}
+
+// The beeper: the T-states the last instruction of a Spectrum frame ran
+// over were dropped, so its frames drifted against the emulator's (50 a
+// second, 882 samples each); about once a second one ran a scanline short
+// or long, and a steady tone jumped by 3 samples.
+static void testAudioPitch(QuietHost& host)
+{
+        printf("audio-pitch\n");
+        CHECK(eo::SelectMachine(MACHINESPECTRUM, SPECCY48), "select Spectrum 48K");
+        frames(150);
+        // DI; LD A,0; loop: XOR 10h; OUT (FEh),A; LD B,0; DJNZ $; JP loop:
+        // the speaker turns over every 7+11+7+(255*13+8)+10 = 3358 T-states.
+        std::vector<int> code = { 0xF3, 0x3E,0x00, 0xEE,0x10, 0xD3,0xFE, 0x06,0x00, 0x10,0xFE, 0xC3,0x03,0x80 };
+        for (size_t i = 0; i < code.size(); i++) spec48_setbyte(0x8000 + i, code[i]);
+        z80.pc.w = 0x8000; z80.sp.w = 0x9000; z80.halted = 0;
+        frames(10);
+        double expect = 2 * 3358 * 882.0 / machine.tperframe;     // 84.76 samples (520 Hz)
+        double mean, shortest, longest;
+        tonePeriods(host, 250, mean, shortest, longest);
+        printf("  beeper: period %.3f samples (expected %.3f, OUT waits for the ULA), %.3f to %.3f\n",
+               mean, expect, shortest, longest);
+        CHECK(mean > expect && mean < expect * 1.001, "beeper: the tone's pitch");
+        CHECK(shortest > expect - 1.5 && longest < expect + 1.5, "beeper: every period steady (no jump at frame ends)");
+        eo::Reset();
+        frames(50);
+
+        CHECK(eo::SelectMachine(MACHINESPECTRUM, SPECCY128), "select Spectrum 128K");
+        frames(50);
+        Sound.AYWrite(7, 0x3E, 0);      // tone A only
+        Sound.AYWrite(0, 252, 0);       // period 252: 1773400 / (16 * 252) = 439.8 Hz
+        Sound.AYWrite(1, 0, 0);
+        Sound.AYWrite(8, 15, 0);
+        frames(5);
+        expect = 44100 * 16 * 252 / 1773400.0;                    // 100.27 samples
+        tonePeriods(host, 100, mean, shortest, longest);
+        printf("  AY: period %.3f samples (expected %.3f), %.3f to %.3f\n", mean, expect, shortest, longest);
+        CHECK(std::fabs(mean - expect) < 0.01, "AY: the tone's pitch");
+        CHECK(shortest > expect - 1.5 && longest < expect + 1.5, "AY: every period steady");
+        Sound.AYWrite(8, 0, 0);
+        Sound.AYWrite(7, 0x3F, 0);
+        eo::Reset();
+        frames(50);
+}
+
 // Inverse Video (upstream issue 41): the ZX80 and ZX81 turn bright white
 // paper and black ink into black paper and bright white ink; the
 // Spectrum's ink becomes its (not bright) white paper.
@@ -2157,6 +2233,7 @@ int main()
         testZ80StackWrap();
         testAYVolume(host);
         testInverseVideo(host);
+        testAudioPitch(host);
         testSnapshots(config);
         testDebugger();
         testMemoryViewer();
