@@ -27,9 +27,8 @@ pictures, see tools/pictures/README): enlarged four times with Scale2x, as the
 program used to do when showing them large: sharp edges, rounded letters.
 With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
-the
-Spectrum 128, +2 and +3 (also Spanish and Arabic),
-KeypadUk, KeypadSpanish and zx80IntegralFunctions.
+the Spectrum 128's Spanish and Arabic, the +2 and +3 (also Spanish and
+Arabic), KeypadUk, KeypadSpanish and zx80IntegralFunctions.
 
 Done so far: zx81kb (ZX81), zx81zxpandkb (ZX81 with a ZXpand), ts1000kb
 (Timex Sinclair 1000), ts1000zxpandkb (TS1000 with a ZXpand) and
@@ -90,6 +89,12 @@ made one smooth cream), dust and white specks removed, the keys' outlines
 evened, sharpened a little (the tabs' dark green words more) (1931x853),
 then retouched by hand (key rims, specks): running lambda8300.py again
 overwrites the retouch.  It shows the real keyboard, with RESET and the second SHIFT.
+spec128kb (Spectrum 128), a photo of the real computer
+(scans/Spectrum128.jpg, the clearer of two) made into the map by
+tools/keyboards/spec128.py: the key block's edges fitted, the photo's
+slight keystone corrected at 1.3 times the size, cut to the box's
+proportions with a strip of the case around the keys, made darker by a
+tone curve (median grey 35, the white print kept) (1983x876).
 
 
 Adding a keyboard

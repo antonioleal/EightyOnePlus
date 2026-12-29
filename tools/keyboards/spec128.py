@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""The Spectrum 128's keyboard map (2026-12-29), from a photo of the real
+computer (scans/Spectrum128.jpg, 2103x970, the clearer of two): the key
+block's four edges fitted (the photo was slightly keystoned: the top edge
+leaned 0.23 degrees and the block was 4 px narrower at the bottom),
+straightened by one perspective correction at 1.3 times the size, cut to
+the keyboard map's 2.265 ratio (the key block, a thin strip of the case at
+the sides, the panel above and below), then made darker by a tone curve
+(the median grey down to 35, the white print kept).
+
+    spec128.py [SRC [DST]]   (default: scans/Spectrum128.jpg -> png/spec128kb.png)
+
+Then copy it to port/resources/keyboards.  The key block's edges below were
+fitted on the photo (the black gap round the block, least squares)."""
+import math, os, sys
+import numpy as np
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'scans', 'Spectrum128.jpg')
+DST = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'png', 'spec128kb.png')
+SCALE = 1.3
+MARGIN_X = 10           # photo px of case beside the key block
+RATIO = 2.265           # the keyboard map's box (505x223)
+MEDIAN = 35             # the darker picture's median grey
+
+# The key block's edges (photo px): y = a + b x (top, bottom), x = a + b y (left, right).
+TOP, BOTTOM = (284.8, 0.00408), (850.3, 0.00010)
+LEFT, RIGHT = (124.2, 0.00225), (1633.9, -0.00513)
+
+
+def corner(h, v):
+    """Where y = h0 + h1 x meets x = v0 + v1 y."""
+    y = (h[0] + h[1] * v[0]) / (1 - h[1] * v[1])
+    return (v[0] + v[1] * y, y)
+
+
+def main():
+    src = Image.open(SRC).convert('RGB')
+    tl, tr = corner(TOP, LEFT), corner(TOP, RIGHT)
+    bl, br = corner(BOTTOM, LEFT), corner(BOTTOM, RIGHT)
+    w = ((tr[0] - tl[0]) + (br[0] - bl[0])) / 2
+    h = ((bl[1] - tl[1]) + (br[1] - tr[1])) / 2
+    ow = w + 2 * MARGIN_X
+    oh = ow / RATIO
+    my = (oh - h) / 2
+    # Output pixel -> photo pixel: the homography taking the block's place
+    # in the output to its corners in the photo.
+    dst = [(MARGIN_X, my), (MARGIN_X + w, my), (MARGIN_X, my + h), (MARGIN_X + w, my + h)]
+    a, b = [], []
+    for (u, v), (x, y) in zip(dst, [tl, tr, bl, br]):
+        u, v = u * SCALE, v * SCALE
+        a.append([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.append(x)
+        a.append([0, 0, 0, u, v, 1, -u * y, -v * y]); b.append(y)
+    c = np.linalg.solve(np.array(a), np.array(b))
+    img = src.transform((round(ow * SCALE), round(oh * SCALE)), Image.PERSPECTIVE,
+                        tuple(c), Image.BICUBIC)
+    lum = np.asarray(img.convert('L'))
+    g = math.log(MEDIAN / 255) / math.log(np.median(lum) / 255)
+    img = Image.fromarray(((np.asarray(img) / 255.0) ** g * 255 + 0.5).clip(0, 255).astype(np.uint8))
+    img.save(DST)
+    print('%s: %dx%d' % (DST, img.width, img.height))
+
+
+if __name__ == '__main__':
+    main()
