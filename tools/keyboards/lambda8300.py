@@ -14,7 +14,11 @@ sharpened a little, the tabs' dark green words more.
     lambda8300.py [SRC [DST]]   (default: scans/Lambda8300.png -> png/lambdakb.png)
 
 Then copy it to port/resources/keyboards.  The installed map was then
-retouched by hand (key rims, specks): running this again overwrites that.  The panel edges in straighten()
+retouched by hand (key rims, specks), and on 2026-12-29 again by hand, the
+tabs' light green paint and the key faces each made one even colour (their
+print, edges and fine grain kept), the LINE NO. tab's dots taken out and
+small light specks filled, then retouched by hand once more: running this
+again overwrites all that.  The panel edges in straighten()
 were fitted on the photo (sub-pixel cream/dark crossings, least squares)."""
 import os, sys
 import numpy as np
