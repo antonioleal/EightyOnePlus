@@ -16,7 +16,7 @@ Windows and the VCL that it uses.
 
 | System | Processors | Download or build |
 |---|---|---|
-| Linux: Debian 13, Ubuntu 26.04, Linux Mint 22, Arch, Slackware 15.0 | x86_64, ARM64 | a package for each distribution |
+| Linux: Debian 13, Ubuntu 26.04, Linux Mint 27, Arch, Slackware 15.0 | x86_64, ARM64 | a package for each distribution |
 | Raspberry Pi OS "trixie", 64-bit (Pi 4, Pi 400, Pi 5) | ARM64 | the Debian package |
 | macOS 11 (Big Sur) or later | Apple Silicon and Intel (one universal app) | a disk image |
 | Windows 10 or 11 | x86_64 | a portable zip |
@@ -90,10 +90,8 @@ full speed on about half of one core, with sound.
 
 **Ubuntu 26.04:** as Debian.
 
-**Linux Mint 22** (Ubuntu 24.04 base): as Debian, but there is no SDL3
-package. `packages/Mint/build-deb.sh` builds and installs one first
-(`libsdl3-0`, `libsdl3-dev`, from the SDL release kept in
-`packages/Mint/sdl3`).
+**Linux Mint 27 "Adrien"** (Ubuntu 26.04 base): as Debian.  Linux Mint 22
+has no SDL3 and is not supported.
 
 **Arch Linux:**
 
@@ -287,8 +285,8 @@ Packages are the preferred way to install:
   builds an `eightyoneplus` .deb (see `packages/Debian/README`).
   It also needs `sudo apt install devscripts equivs`, as does the Mint
   script.
-- **Linux Mint:** `packages/Mint/build-deb.sh` builds an `eightyoneplus`
-  .deb, and the SDL3 packages Mint 22 lacks (see `packages/Mint/README`).
+- **Linux Mint 27:** `packages/Mint/build-deb.sh` builds an `eightyoneplus`
+  .deb (see `packages/Mint/README`).
 - **Arch Linux:** `packages/Arch/build-pkg.sh` builds and installs an
   `eightyoneplus` package with makepkg (see `packages/Arch/README`).
 

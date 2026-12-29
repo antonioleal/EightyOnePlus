@@ -1,16 +1,14 @@
 #!/bin/sh
-# Build the EightyOne+ Debian package for Linux Mint 22 (Ubuntu 24.04
-# base).  Mint 22 has wxWidgets 3.2 but no SDL3: unless SDL3 is installed
-# or apt offers it, sdl3/build-sdl3-deb.sh first downloads SDL3, packages
-# it (libsdl3-0, libsdl3-dev) and installs it.
+# Build the EightyOne+ Debian package for Linux Mint 27 "Adrien" (Ubuntu
+# 26.04 "resolute" base) or later: wxWidgets 3.2 and SDL3 come from apt.
 #
-#   sudo apt install build-essential devscripts equivs curl
+#   sudo apt install build-essential devscripts equivs
 #   packages/Mint/build-deb.sh            # installs the build dependencies
 #                                         # (sudo), then builds the .deb
-#   sudo apt install /tmp/libsdl3-0_*.deb /tmp/eightyoneplus_1.41.000-1~mint22_amd64.deb
+#   sudo apt install /tmp/eightyoneplus_1.41.000-2~mint27_amd64.deb
 #
 # The source is the local source tree the script lives in (../..).
-# OUTPUT (default /tmp) receives the .debs; TMP (default /tmp/deb-eightyone)
+# OUTPUT (default /tmp) receives the .deb; TMP (default /tmp/deb-eightyone)
 # is the build directory.
 set -e
 cd "$(dirname "$0")"; CWD=$(pwd)
@@ -21,29 +19,16 @@ CHANGELOG=$(sed -n '1s/^[^(]*(\([^-]*\)-.*/\1/p' debian/changelog)
 [ "$CHANGELOG" = "$VERSION" ] || { echo "debian/changelog is at $CHANGELOG, CMakeLists.txt at $VERSION: add a changelog entry" >&2; exit 1; }
 TMP=${TMP:-/tmp/deb-eightyone}
 OUTPUT=${OUTPUT:-/tmp}
-export OUTPUT
 
-# SDL3: from apt (a later Mint), or built here (sdl3/): when it is not
-# installed and apt has none, or when an older build of ours is installed.
-SDL3_VERSION=$(dpkg-parsechangelog -l "$CWD/sdl3/debian/changelog" -S Version)
-SDL3_INSTALLED=
-if dpkg-query -W -f='${Status}' libsdl3-dev 2>/dev/null | grep -q "ok installed"; then
-  SDL3_INSTALLED=$(dpkg-query -W -f='${Version}' libsdl3-dev)
-fi
-BUILD_SDL3=
-case "$SDL3_INSTALLED" in
-  "")
-    [ -n "$(apt-cache policy libsdl3-dev 2>/dev/null | sed -n 's/^ *Candidate: *//p' | grep -v '(none)')" ] ||
-      BUILD_SDL3="SDL3 is not available from apt" ;;
-  *~mint*)
-    if dpkg --compare-versions "$SDL3_INSTALLED" lt "$SDL3_VERSION"; then
-      BUILD_SDL3="SDL3 $SDL3_INSTALLED is an older build of ours"
-    fi ;;
-esac
-if [ -n "$BUILD_SDL3" ]; then
-  echo "$BUILD_SDL3: building SDL3 $SDL3_VERSION (sdl3/build-sdl3-deb.sh)"
-  "$CWD/sdl3/build-sdl3-deb.sh"
-fi
+# SDL3 from an earlier EightyOne+ package for Mint 22 (version ...~mint1)
+# sorts above Mint 27's own and is kept on upgrade: say how to replace it.
+for p in libsdl3-dev libsdl3-0; do
+  v=$(dpkg-query -W -f='${Version}' $p 2>/dev/null || true)
+  case "$v" in
+    *~mint*) echo "Note: $p $v is EightyOne+'s old SDL3 package for Mint 22; Mint's own replaces it with:" >&2
+             echo "    sudo apt install --allow-downgrades libsdl3-0/resolute libsdl3-dev/resolute" >&2 ;;
+  esac
+done
 
 rm -rf "$TMP"
 mkdir -p "$TMP" "$OUTPUT"

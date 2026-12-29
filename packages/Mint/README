@@ -1,35 +1,30 @@
 EightyOne+ package for Linux Mint
 ======================================
 
-For Linux Mint 22 (Ubuntu 24.04 "noble" base).  Mint 22 has wxWidgets 3.2
-(3.2.4) but no SDL3, so the script builds an SDL3 package first.
+For Linux Mint 27 "Adrien" (Ubuntu 26.04 "resolute" base) or later.  Mint
+27 has wxWidgets 3.2 and SDL3 (3.4.2), both from apt.
 
 Build (from this source tree on the Mint machine):
 
-    sudo apt install build-essential devscripts equivs curl
+    sudo apt install build-essential devscripts equivs
     packages/Mint/build-deb.sh
 
-What the script does:
+The script copies the local source tree (../.., as it is on disk) to
+/tmp/deb-eightyone, adds the debian/ directory, installs the build
+dependencies (sudo, via mk-build-deps) and runs dpkg-buildpackage.
 
- 1. SDL3: if libsdl3-dev is neither installed nor offered by apt,
-    sdl3/build-sdl3-deb.sh downloads the SDL release named in
-    sdl3/debian/changelog from GitHub (into packages/Mint/sdl3, checked
-    against a SHA-256 kept in the script), builds the libsdl3-0 and
-    libsdl3-dev packages in /tmp/deb-sdl3 and installs them (sudo).  To
-    build offline, put SDL3-<version>.tar.gz in packages/Mint/sdl3.
- 2. EightyOne: copies the local source tree (../.., as it is on disk) to
-    /tmp/deb-eightyone, adds the debian/
-    directory, installs the build dependencies (sudo, via mk-build-deps) and
-    runs dpkg-buildpackage.
+The package lands in /tmp (OUTPUT=... to change).  To install:
 
-The packages land in /tmp (OUTPUT=... to change).  To install on another
-Mint 22 machine, take both:
-
-    sudo apt install /tmp/libsdl3-0_3.4.22-0~mint1_amd64.deb \
-                     /tmp/eightyoneplus_1.41.000-1~mint22_amd64.deb
+    sudo apt install /tmp/eightyoneplus_1.41.000-2~mint27_amd64.deb
     eightyone
 
-The SDL3 packages use the Debian/Ubuntu names (libsdl3-0, libsdl3-dev), so
-a later Mint release's own SDL3 replaces them.  Contents and removal of
-eightyoneplus are as in packages/Debian/README; remove SDL3 with
-"sudo apt remove libsdl3-dev libsdl3-0".
+Contents and removal are as in packages/Debian/README.
+
+Upgraded from Mint 22?  The EightyOne+ package for Mint 22 came with its
+own SDL3 packages (libsdl3-0 and libsdl3-dev, version 3.4.22-0~mint1).
+Their version sorts above Mint 27's own SDL3, so apt keeps them; the
+script says so when it finds them.  Mint's own replace them with:
+
+    sudo apt install --allow-downgrades libsdl3-0/resolute libsdl3-dev/resolute
+
+(libsdl3-dev only if it is installed.)

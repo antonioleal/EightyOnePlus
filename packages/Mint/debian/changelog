@@ -1,3 +1,10 @@
+eightyoneplus (1.41.000-2~mint27) resolute; urgency=medium
+
+  * For Linux Mint 27 "Adrien" (Ubuntu 26.04 base), which has SDL3:
+    EightyOne+'s own SDL3 packages for Mint 22 are gone.
+
+ -- Antonio Leal <antonioleal@yahoo.com>  Tue, 29 Dec 2026 12:00:00 +0000
+
 eightyoneplus (1.41.000-1~mint22) noble; urgency=medium
 
   * EightyOne+ 1.41.000: EightyOne+'s own version, EightyOne's (1.41) and

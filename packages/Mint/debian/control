@@ -30,5 +30,4 @@ Description: Sinclair ZX80/ZX81/ZX Spectrum emulator
  of EightyOne 1.41 by Michael D Wynne, Charlie Robson and Paul Farrow.
  The command is eightyone.
  .
- This build is for Linux Mint 22 (Ubuntu 24.04), with SDL3 from
- EightyOne+'s own libsdl3-0 package.
+ This build is for Linux Mint 27 "Adrien" (Ubuntu 26.04).

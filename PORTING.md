@@ -1,6 +1,6 @@
 # EightyOne+ – EightyOne 1.41 for Linux and macOS
 
-Linux: Slackware64 15.0, Debian 13, Linux Mint 22, Arch Linux.  macOS: 11
+Linux: Slackware64 15.0, Debian 13, Linux Mint 27, Arch Linux.  macOS: 11
 or later, Apple Silicon and Intel.
 
 Stack: **CMake + GCC or Clang, wxWidgets 3.2 (GUI; GTK 3 on Linux, Cocoa
@@ -30,7 +30,7 @@ menu item of the Windows version is available.
 | Tools: BASIC lister, sound output, WAV loader, screenshots, memory blocks | working |
 | Upstream forms in the GUI (`port/gui/formview.cpp`) | generic: any headless form is shown as a wx dialog built from its .dfm (scaled to the GTK or Cocoa font); input drives the upstream event handlers and the widgets follow the model; menus, grids, list views, tool bars, glyphs, canvases (GDI emulation), question boxes |
 | Help: documentation, examples, release history, About, splash screen | working |
-| Packages | Slackware (`packages/Slackware`, used; also built on -current), Debian 13 (`packages/Debian`), Linux Mint 22 (`packages/Mint`, with its own SDL3 packages) and Arch Linux (`packages/Arch`): I ran first tests on each |
+| Packages | Slackware (`packages/Slackware`, used; also built on -current), Debian 13 (`packages/Debian`), Linux Mint 27 (`packages/Mint`) and Arch Linux (`packages/Arch`): I ran first tests on each |
 | macOS app and disk image | `EightyOne.app` (universal), `packages/macOS/make-dmg.sh`; checked on an Intel iMac (macOS 14): ZX81 typing, menus, Hardware and debugger windows, Spectrum games, sound (Automania's music), a USB joystick; built and tested on Apple Silicon by GitHub Actions (`.github/workflows/build.yml`) |
 
 Continuous integration: `.github/workflows/build.yml` runs on every push
@@ -41,10 +41,10 @@ draw the ZX81 and Spectrum 48K test screens with `eightyone-headless` and
 compare them with the Mac's (same SHA-256), run the program for 15 seconds
 under Xvfb (no crash log allowed), make the form gallery (below), and
 build and install their own package (`eightyoneplus`, kept as a download
-with the screens).  Linux Mint 22, in Linux Mint's own image
-(`linuxmintd/mint22-amd64`): `packages/Mint/build-deb.sh` builds the SDL3
-packages and EightyOne+'s, both are installed, the tests run and the
-installed program starts.  macOS: the same on GitHub's Apple Silicon Macs (macOS
+with the screens).  Linux Mint 27, in Linux Mint's own image
+(`linuxmintd/mint27-amd64`): `packages/Mint/build-deb.sh` builds
+EightyOne+'s package, it is installed, the tests run and the installed
+program starts.  macOS: the same on GitHub's Apple Silicon Macs (macOS
 15 and 26), plus a check that the program is universal, and the disk
 image.
 
@@ -250,7 +250,7 @@ EightyOne release brought in starts it again at 000.  The one source is
 number), the macOS Info.plist, and the names of the dmg, the zips and the
 Debian, Mint and Arch packages follow it.  Raising it also takes a new
 entry in `packages/Debian/debian/changelog` and
-`packages/Mint/debian/changelog` (`1.41.001-1`, `1.41.001-1~mint22`),
+`packages/Mint/debian/changelog` (`1.41.001-1`, `1.41.001-1~mint27`),
 `pkgver` in `packages/Arch/PKGBUILD` (with `pkgrel=1`), and `VERSION` in
 Slackware's `EightyOnePlus.info` and `EightyOnePlus.SlackBuild`; the
 Debian, Mint and Arch scripts stop when theirs differs from CMakeLists.txt.
@@ -1061,21 +1061,17 @@ Slackware): I build and test it on Debian 13.
 
 ## Linux Mint package
 
-`packages/Mint/` is the Debian packaging for Linux Mint 22 (Ubuntu 24.04
-"noble" base): its `debian/` differs from Debian's only in the changelog
-(`1.41.000-1~mint22`, noble) and the description.  Mint 22 has wxWidgets 3.2
-but no SDL3, so `build-deb.sh` first runs `sdl3/build-sdl3-deb.sh` when
-`libsdl3-dev` is neither installed nor offered by apt (or an older build of
-ours is installed).  That script packages the SDL release named in
-`sdl3/debian/changelog` (3.4.22, tarball kept in `packages/Mint/sdl3`,
-downloaded from GitHub if missing, checked against a SHA-256) as
-`libsdl3-0` and `libsdl3-dev`, the Debian/Ubuntu names, so a later
-distribution SDL3 replaces them; the back ends (ALSA, PulseAudio, PipeWire,
-X11, Wayland ...) are loaded at run time.  Its shlibs entry is
-`libsdl3-0 (>= 3.4.22~)`: the `~` lets `3.4.22-0~mint1` satisfy what
-programs built against it require (without it, 3.4.18-0~mint1 did not).
-CI builds and installs both on every push (the `mint-22` job, in Linux
-Mint's `linuxmintd/mint22-amd64` image).
+`packages/Mint/` is the Debian packaging for Linux Mint 27 "Adrien"
+(Ubuntu 26.04 "resolute" base): its `debian/` differs from Debian's only in
+the changelog (`1.41.000-2~mint27`, resolute) and the description.  Mint 27
+has wxWidgets 3.2 and SDL3 (3.4.2) in apt, so `build-deb.sh` is Debian's
+with a note added: until 2026-12-29 the package was for Mint 22, which has
+no SDL3, and came with SDL3 packages of my own (`libsdl3-0`, `libsdl3-dev`,
+3.4.22-0~mint1, built from `packages/Mint/sdl3`, now gone).  Their version
+sorts above Mint 27's 3.4.2, so apt keeps them after an upgrade; the script
+says how to replace them with Mint's (`packages/Mint/README`).  CI builds
+and installs the package on every push (the `mint-27` job, in Linux Mint's
+`linuxmintd/mint27-amd64` image).
 
 ## Arch Linux package
 
