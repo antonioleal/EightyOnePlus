@@ -536,9 +536,33 @@ still opened at once, as reading it changes nothing.  The core tests
 (`if1-output-file`) check that start-up and OK leave the file as it was,
 and that the first bytes sent start it afresh.
 
+### #7 An exception can be thrown when closing the emulator while loading is in progress
+
+<https://github.com/charlierobson/EightyOne/issues/7> (open, 2018-02-17)
+
+**Labels:** bug
+
+**The issue:** closing the emulator while a program is loading can
+sometimes throw an exception.  No steps.  A comment in 2026: not seen
+since before version 1.40.
+
+**In EightyOne+:** not seen.  Closing the main window stops the
+emulation's timer first and then shuts the machine down
+(`port/gui/mainframe.cpp`, `OnClose`), all on the one thread that runs
+the emulation, so no frame can run half-way through the shutdown, and
+the sound is pushed to SDL from that thread (no callback reaches into
+the emulator).  In the core tests, I closed (the shutdown the window
+does) in the middle of real-time loads of a ZX81 .p, a Spectrum .tap
+and a ZX81 .wav, three times each at different points, and started
+again each time: no failure, and AddressSanitizer saw nothing in the
+shutdown.  (It did find a few small memory faults elsewhere, in the tape
+player and the ZX81's display, that have nothing to do with closing.)
+
+**Decision:** no change (2026-12-30).
+
 ## Issues still to review
 
-Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7.
+Issues labelled enhancement are not reviewed.  Left: #1, #2, #4.
 
 ## Faults found in EightyOne+
 
