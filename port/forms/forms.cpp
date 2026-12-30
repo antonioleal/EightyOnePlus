@@ -223,13 +223,19 @@ static void MakeRoomBelow(TAbout* about, TControl* above, int line)
 }
 
 // The About box's port additions: the ZX81 picture, EightyOne+'s version,
-// the port's copyright line and a link to EightyOne+ (see below).
+// the port's copyright line, a link to EightyOne+, who ported it, a
+// thank-you for the keyboard images and "Original" in the icon's credit
+// (see below).
 static void AddPortCredit(TAbout* about)
 {
         const int line = 16;
 
         // EightyOne+'s version (upstream's leaves out a part that is 0).
         about->Version->Caption = "Version " EO_VERSION;
+        // on the title's baseline ("EightyOne+" is larger and bold): upstream's
+        // sat a few pixels lower
+        about->Label8->Top = about->Label8->Top + 3;    // both a little lower, nearer the copyright lines
+        about->Version->Top = about->Label8->Top + 2;
 
         // The port's ZX81 picture (port/resources/zx81.png, also the
         // program's icon) instead of upstream's drawing, fitted to the
@@ -241,6 +247,9 @@ static void AddPortCredit(TAbout* about)
         picture->Top = picture->Top + (picture->Height - height) / 2;
         picture->Height = height;
         picture->Stretch = true;
+        picture->Hint = "Click to visit the EightyOne+ home page";       // as the link below
+        picture->ShowHint = true;
+        picture->OnClick = [](TObject*) { ShellExecute(NULL, NULL, EO_HOME_PAGE, NULL, NULL, SW_NORMAL); };
         about->Image2->Visible = false;
         TLabel* credit = new TLabel(about);
         credit->Name = "PortCopyright";
@@ -257,7 +266,7 @@ static void AddPortCredit(TAbout* about)
         credit->Height = about->Label21->Height;
         credit->Top = about->Label21->Top;      // out of the way while the rest moves
         MakeRoomBelow(about, about->Label21, line);
-        credit->Top = about->Label21->Top + 14;
+        credit->Top = about->Label21->Top + (about->Label21->Top - about->Label1->Top);   // as the two above
 
         // EightyOne+'s home under upstream's (Label15), a link like it.
         TLabel* home = about->Label15;
@@ -278,6 +287,44 @@ static void AddPortCredit(TAbout* about)
         link->Width = home->Width;
         link->Height = home->Height;
         link->OnClick = [](TObject*) { ShellExecute(NULL, NULL, EO_HOME_PAGE, NULL, NULL, SW_NORMAL); };
+
+        // Who ported it, at the end of the releases' paragraph (Label20, which
+        // wraps): "... Charlie Robson and Paul Farrow. Porting to ... done by
+        // Antonio Leal.", a line longer.
+        TLabel* releases = about->Label20;
+#ifdef __APPLE__
+        releases->Caption = releases->Caption + " Porting to macOS done by Antonio Leal.";
+#elif defined(_WIN32)
+        releases->Caption = releases->Caption + " Porting to Windows 64 bits done by Antonio Leal.";
+#else
+        releases->Caption = releases->Caption + " Porting to Linux done by Antonio Leal.";
+#endif
+        releases->Height = releases->Height + line;
+        MakeRoomBelow(about, releases, line);
+
+        // A thank-you just above the dk'tronics line (Label13), a paragraph
+        // of its own: everything from that line down moves down to make room.
+        TLabel* below = about->Label13;
+        const int paragraph = below->Top - about->Label16->Top;     // as between the paragraphs there
+        const int top = below->Top;
+        MakeRoomBelow(about, about->Label16, paragraph);
+        TLabel* thanks = new TLabel(about);
+        thanks->Name = "PortThanks";
+        thanks->Parent = about;
+        thanks->Caption = "Thanks to the LoadZX Museum for some of the keyboard images.";
+        thanks->Left = below->Left;
+        thanks->Top = top;
+        thanks->Width = about->Label2->Width;
+        thanks->Height = below->Height;
+
+        // Paul E Collins drew upstream's icon; the port has its own picture.
+        about->Label17->Caption = "Original Icon designed by Paul E Collins.";
+        about->Label17->Width = about->Label2->Width;
+
+        // The OK button a little lower, beside the dedication's text.
+        const int lower = 4;
+        about->ClientHeight = about->ClientHeight + lower;
+        about->Button1->Top = about->Button1->Top + lower;
 }
 
 #include <new>
