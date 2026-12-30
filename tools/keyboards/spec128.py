@@ -12,8 +12,9 @@ the sides, the panel above and below), then made darker by a tone curve
 (the median grey down to 35, the white print kept).
 
     spec128.py [NAME [SRC [DST]]]   (NAME spec128kb (default), spec128kbSpanish,
-                                     spec128kbArabic, specPlus2kb or
-                                     specPlus2kbSpanish: scans/<its photo>
+                                     spec128kbArabic, specPlus2kb,
+                                     specPlus2kbSpanish or specPlus3kb:
+                                     scans/<its photo>
                                      -> png/NAME.png; specPlus2kbArabic:
                                      png/specPlus2kb.png -> png/NAME.png)
 
@@ -27,6 +28,11 @@ Both were then evened out left to right (the photos' light fell off to the
 right): each pixel scaled by the left part's level over the light field
 (the dark parts, smoothed).  specPlus2kbArabic is the English +2 with the
 Arabic legends drawn on it (see PLUS2_ARABIC below).
+specPlus3kb is the Spectrum +3 (scans/SpectrumPlus3.jpg, 1648x698, taken
+from above: the block narrower at the bottom), with the +2's border; then
+its tint matched to the +2's grey (the rows below the keys one by one, the
+red background tinged them), its last rows (the case's edge) replaced by the
+case's own grain, and retouched by hand.
 
 spec128kbArabic is the English map with the Arabic letters drawn on it
 (see ARABIC below).
@@ -61,6 +67,11 @@ PHOTOS = {
                                left=(97.3, 0.01100), right=(1178.6, 0.00382),
                                margin=35,   # as the English +2's (a smaller photo)
                                lower=12),   # the case below the keys is shallow (see above)
+    'specPlus3kb': dict(scan='SpectrumPlus3.jpg',
+                        top=(272.3, -0.00564), bottom=(610.3, -0.00363),
+                        left=(200.2, 0.03343), right=(1146.1, -0.02117),
+                        margin=30.3,    # the +2's border: 60 px at the sides
+                        lower=-1.5),  # and 92 above the keys
 }
 # The Arabic 128: the English map with the red Arabic letters drawn on it.
 # The photos of Arabic 128s (scans/Spectrum128_Arabic.jpg, and

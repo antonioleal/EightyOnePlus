@@ -568,7 +568,9 @@ more of the case around the keys, then retouched by hand; the Spanish
 +2's (`specPlus2kbSpanish`) likewise, from a photo of the real Spanish
 computer, both evened out left to right; the Arabic +2's
 (`specPlus2kbArabic`) is the English +2 with the cream Arabic legends
-drawn on it in a font, where a photo of the real computer has them.
+drawn on it in a font, where a photo of the real computer has them.  The
+Spectrum +3's (`specPlus3kb`, the +2A's too) is likewise a photo of the
+real computer, with the +2's border and tint.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)
