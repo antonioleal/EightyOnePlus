@@ -209,11 +209,11 @@ jobs:
         run: |
           open build/EightyOnePlus.app
           sleep 15
-          pgrep -lx EightyOne
+          pgrep -lx EightyOnePlus
           screencapture -x screens/app.png || echo "no screenshot (screen recording not allowed)"
           crash="$HOME/Library/Application Support/EightyOnePlus/crash.log"
           if [ -f "$crash" ]; then cat "$crash"; exit 1; fi
-          pkill -x EightyOne
+          pkill -x EightyOnePlus
 
       # A picture of every form (gallery/index.html in the artifact), to
       # compare the forms on Cocoa and GTK.
