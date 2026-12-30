@@ -1076,8 +1076,10 @@ no SDL3, and came with SDL3 packages of my own (`libsdl3-0`, `libsdl3-dev`,
 3.4.22-0~mint1, built from `packages/Mint/sdl3`, now gone).  Their version
 sorts above Mint 27's 3.4.2, so apt keeps them after an upgrade; the script
 says how to replace them with Mint's (`packages/Mint/README`).  CI builds
-and installs the package on every push (the `mint-27` job, in Linux Mint's
-`linuxmintd/mint27-amd64` image).
+and installs the package on every push (`mint-27` in the Linux job's
+matrix, in Linux Mint's `linuxmintd/mint27-amd64` image, with the same
+build, tests, screens, program start and form gallery as the other
+distributions).
 
 ## Arch Linux package
 

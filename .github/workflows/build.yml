@@ -1,12 +1,10 @@
 # Builds and tests EightyOne+ on every push:
-#   linux  Debian 13, Ubuntu 26.04 LTS and Arch Linux (containers on
-#          GitHub's Ubuntu runner, whose Ubuntu 24.04 has no SDL3), and
-#          Debian 13 on 64-bit ARM
+#   linux  Debian 13, Ubuntu 26.04 LTS, Linux Mint 27 (Linux Mint's own
+#          image) and Arch Linux (containers on GitHub's Ubuntu runner,
+#          whose Ubuntu 24.04 has no SDL3), and Debian 13 on 64-bit ARM
 #          (as Raspberry Pi OS "trixie"): build, tests, the same screens as
 #          on the Mac, the program started under Xvfb, and each
 #          distribution's own package, built and installed.
-#   mint   Linux Mint 27 (Linux Mint's image): its package built and
-#          installed, tests, the program started.
 #   macos  GitHub's Apple Silicon Macs: build, tests natively (arm64), the
 #          same screens as on Intel, the app started, and the disk image.
 #   windows  Windows on x64 and on ARM64 (GitHub's Windows 11 ARM64
@@ -51,6 +49,10 @@ jobs:
             runner: ubuntu-24.04-arm
           - distro: ubuntu-26.04
             image: ubuntu:26.04
+            runner: ubuntu-latest
+          # Linux Mint 27 (Ubuntu 26.04 base), with packages/Mint's package.
+          - distro: mint-27
+            image: linuxmintd/mint27-amd64
             runner: ubuntu-latest
           - distro: arch
             image: archlinux:latest
@@ -124,8 +126,9 @@ jobs:
         run: |
           mkdir -p packages-out
           if [ -f /etc/debian_version ]; then
-            OUTPUT=$PWD/packages-out packages/Debian/build-deb.sh
-            apt-get install -y ./packages-out/eightyoneplus_*.deb
+            if [ "${{ matrix.distro }}" = mint-27 ]; then deb=Mint; else deb=Debian; fi
+            DEBIAN_FRONTEND=noninteractive OUTPUT=$PWD/packages-out packages/$deb/build-deb.sh
+            DEBIAN_FRONTEND=noninteractive apt-get install -y ./packages-out/eightyoneplus_*.deb
             dpkg -s eightyoneplus | head -3
           else
             # makepkg refuses root: build as a user of its own.
@@ -147,64 +150,6 @@ jobs:
           path: |
             screens/
             packages-out/
-          if-no-files-found: ignore
-
-  # Linux Mint 27 (Ubuntu 26.04 base), in Linux Mint's own image:
-  # packages/Mint/build-deb.sh builds EightyOne+'s package, it is
-  # installed, and the build's tests run.
-  mint:
-    name: mint-27
-    runs-on: ubuntu-latest
-    container: linuxmintd/mint27-amd64
-    steps:
-      - name: Build dependencies
-        run: |
-          apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential devscripts equivs git ca-certificates sudo \
-            xvfb xauth procps
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
-
-      - name: Machine
-        run: |
-          uname -m
-          cat /etc/os-release
-
-      - name: Package
-        env:
-          DEBIAN_FRONTEND: noninteractive
-        run: |
-          mkdir -p packages-out
-          OUTPUT=$PWD/packages-out packages/Mint/build-deb.sh
-          apt-get install -y ./packages-out/eightyoneplus_*.deb
-          dpkg -s eightyoneplus | head -3
-          test -x /usr/bin/eightyoneplus
-          test -d /usr/share/eightyoneplus/ROMs
-          test -f /usr/share/applications/eightyoneplus.desktop
-
-      # With the SDL3 and wxWidgets the packaging installed (Mint's own).
-      - name: Build and test
-        run: ./build.sh -t
-
-      # The installed program runs for 15 seconds on a virtual screen.
-      - name: Start the installed program
-        env:
-          SDL_AUDIO_DRIVER: dummy
-        run: |
-          xvfb-run -a -s '-screen 0 1280x1024x24' sh -c '
-            /usr/bin/eightyoneplus & pid=$!
-            sleep 15
-            kill -0 $pid
-            kill $pid'
-          crash="${XDG_CONFIG_HOME:-$HOME/.config}/EightyOnePlus/crash.log"
-          if [ -f "$crash" ]; then cat "$crash"; exit 1; fi
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
-        if: always()
-        with:
-          name: linux-mint-27
-          path: packages-out/
           if-no-files-found: ignore
 
   macos:
