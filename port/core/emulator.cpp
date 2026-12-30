@@ -365,7 +365,7 @@ void Reset()
 void PowerCycle()
 {
         PCAllKeysUp();
-        if (machine.initialise) machine.initialise();
+        Form1->HardReset1Click(NULL);   // as Control > Hard Reset: also the Z80, display and sound devices
 }
 
 /* ------------------------------------------------------------- snapshots */

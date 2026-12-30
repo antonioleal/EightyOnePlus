@@ -59,7 +59,9 @@ void CloseSplash();
 bool SelectMachine(int machineType, int spectrumModel = 0, const std::string& rom = "");
 
 // Reset button (TForm1::ResetZX811Click): Z80 and machine reset, memory
-// kept.  PowerCycle() re-initialises the machine as if switched on.
+// kept.  PowerCycle() is Control > Hard Reset (TForm1::HardReset1Click):
+// the machine re-initialised as if switched on, the sound devices (the
+// AY) silenced too.
 void Reset();
 void PowerCycle();
 

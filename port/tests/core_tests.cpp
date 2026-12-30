@@ -1670,6 +1670,13 @@ static void testAYVolume(QuietHost& host)
         CHECK(level[1] < level[2] && level[2] < level[3] && level[3] < level[4],
               "AY volumes 1 to 4 each louder than the one before");
         CHECK(full > 20 * level[4], "AY volume 15 much louder still (33 dB above 4)");
+
+        // Switching off and on (Hard Reset) silences the AY (upstream issue 2).
+        eo::PowerCycle();
+        frames(3);
+        host.ResetAudioLevel();
+        frames(20);
+        CHECK(host.AudioLevel() == 0, "AY silent after a power cycle");
         Sound.AYWrite(8, 0, 0);
         Sound.AYWrite(7, 0x3F, 0);
         eo::Reset();
