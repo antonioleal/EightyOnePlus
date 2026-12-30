@@ -98,8 +98,8 @@ void TEditGeneralForm::DecodeData(int BlockNo)
                         text1 += " ";
                 }
                 pulses++;
-                if (*pulses==0) eol=true;
                 j++;
+                if (j<TZXFile.Tape[BlockNo].Head.General.NPD && *pulses==0) eol=true;
             }
             text1 += "\n";
         }
@@ -124,8 +124,8 @@ void TEditGeneralForm::DecodeData(int BlockNo)
                         text1 += " ";
                 }
                 pulses++;
-                if (*pulses==0) eol=true;
                 j++;
+                if (j<TZXFile.Tape[BlockNo].Head.General.NPP && *pulses==0) eol=true;
             }
             text1 += "\n";
         }

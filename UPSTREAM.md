@@ -585,6 +585,34 @@ second and crashes; the write can overwrite other memory.
 (`z80-stack-wrap`) run the three instructions with SP at FFFFh on a 48K
 Spectrum: the low byte comes from FFFFh, the high one from 0000h.
 
+### Reads past the ends of tape buffers, and an overlapping copy
+
+Found 2026-12-30, by running the core tests under AddressSanitizer
+(while checking issue #7).  None had a visible effect here, but reading
+outside a buffer can crash, and a `memcpy` whose source and destination
+overlap may copy garbage, depending on the system:
+
+- `src/tzx/tzxEventGeneral.cpp` (the player for TZX "generalized data"
+  blocks, which .p files load through): in real time, the first byte
+  was read together with the byte before the block (`data` starts one
+  byte early; that byte's value was never used); each pulse list was
+  read one entry past its end before its count was checked; and the
+  byte after the block's last was read before the end was noticed.
+- `src/tzx/tzxEventTurbo.cpp` (standard, turbo and pure data blocks):
+  the byte after the block's last was read before the end was noticed.
+- `src/tzx/tzxEditGeneral.cpp` (Tape Manager > Edit Block, generalized
+  data): the pulse after each symbol's last was read.
+- `src/zx81/zx81.cpp`: when a VSync pulse ends before the line's HSync,
+  the line's pixels are moved along it with `memcpy`, and the two
+  ranges overlap.
+
+**Fixed** (2026-12-30): each read only where there is data (the count
+or the end checked first), and `memmove` for the overlapping copy.  The
+tapes load as before: the core tests pass, the pictures CI checks are
+unchanged, and under AddressSanitizer the whole core test suite now
+runs clean.  I sent the same fixes upstream as PR #139
+(https://github.com/charlierobson/EightyOne/pull/139).
+
 ## Pull requests considered
 
 ### #133 Relaxed IO port decoding of high-byte for 0xFD low-byte
