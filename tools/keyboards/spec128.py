@@ -12,8 +12,10 @@ the sides, the panel above and below), then made darker by a tone curve
 (the median grey down to 35, the white print kept).
 
     spec128.py [NAME [SRC [DST]]]   (NAME spec128kb (default), spec128kbSpanish,
-                                     spec128kbArabic or specPlus2kb:
-                                     scans/<its photo> -> png/NAME.png)
+                                     spec128kbArabic, specPlus2kb or
+                                     specPlus2kbSpanish: scans/<its photo>
+                                     -> png/NAME.png; specPlus2kbArabic:
+                                     png/specPlus2kb.png -> png/NAME.png)
 
 specPlus2kb is the Spectrum +2 (scans/SpectrumPlus2.jpg, 2201x911), with 40
 photo px of the case beside the key block, and retouched by hand since.
@@ -21,6 +23,10 @@ specPlus2kbSpanish is the Spanish +2 (scans/SpectrumPlus2_Spanish.jpg,
 1871x739): its case below the keys is shallow, so the cut was made with the
 keys lower ('lower'); after the hand retouch its top was trimmed and the
 bottom extended with the case's own grain, for the English +2's border.
+Both were then evened out left to right (the photos' light fell off to the
+right): each pixel scaled by the left part's level over the light field
+(the dark parts, smoothed).  specPlus2kbArabic is the English +2 with the
+Arabic legends drawn on it (see PLUS2_ARABIC below).
 
 spec128kbArabic is the English map with the Arabic letters drawn on it
 (see ARABIC below).
@@ -74,9 +80,45 @@ ARABIC = [('ظ', 412, 84), ('ط', 554, 84), ('ذ', 1002, 86), ('د', 1150, 88), 
           ('ا', 1257, 375), ('ت', 1386, 377), ('ن', 1540, 375), ('م', 1684, 375),
           ('ج', 594, 521), ('ئ', 736, 521), ('ك', 886, 521), ('ر', 1033, 523), ('ة', 1185, 522),
           ('و', 1326, 523), ('ز', 1470, 521)]
+# The Arabic +2: the English +2 map (png/specPlus2kb.png, retouched) with
+# the cream Arabic legends drawn on it in Noto Naskh Arabic Bold, each fitted
+# to the box (x0, y0, x1, y1 on the map) it has on the photo of a real Arabic
+# +2 (scans/SpectrumPlus2_Arabic.jpg: printed beside the English legends, too
+# small and soft to cut out).  The letters on 6, 0, I and P and the digits on
+# 6-0 are not readable there: the Arabic 128's letters, the digits as on 1-5.
+PLUS2_ARABIC_FONT = '/usr/share/fonts/TTF/NotoNaskhArabic-Bold.ttf'
+PLUS2_ARABIC_LATIN = '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf'   # the < and > on R and T
+PLUS2_ARABIC_INK = (232.0, 232.0, 196.0)
+PLUS2_ARABIC = [('ظ', 404.0, 120.7, 425.0, 143.5), ('١', 412.0, 165.3, 418.0, 183.1),
+                ('ط', 546.0, 118.7, 567.0, 140.5), ('٢', 554.0, 164.3, 565.0, 181.1),
+                ('٣', 693.0, 166.2, 710.0, 185.1), ('٤', 833.0, 160.3, 847.0, 182.1),
+                ('ذ', 975.0, 117.7, 987.0, 140.5), ('٥', 975.0, 166.2, 986.0, 183.1),
+                ('ض', 464.0, 303.9, 497.0, 327.6), ('ص', 606.0, 304.9, 638.0, 327.6),
+                ('ث', 754.0, 303.9, 779.0, 326.6), ('ق', 899.0, 297.9, 919.0, 326.6),
+                ('>', 892.0, 293.0, 903.0, 306.8), ('ف', 1032.0, 296.9, 1058.0, 324.6),
+                ('<', 1050.0, 262.3, 1060.0, 277.1), ('غ', 1176.0, 289.0, 1193.0, 325.6),
+                ('ع', 1315.0, 292.0, 1332.0, 322.7), ('خ', 1590.0, 294.0, 1608.0, 325.6),
+                ('ش', 499.0, 436.5, 528.0, 469.2), ('س', 641.0, 443.4, 668.0, 464.2),
+                ('ى', 787.0, 438.5, 808.0, 461.3), ('ب', 924.0, 444.4, 949.0, 466.2),
+                ('ل', 1068.0, 425.6, 1085.0, 457.3), ('ا', 1223.0, 434.5, 1229.0, 455.3),
+                ('ت', 1341.0, 435.5, 1366.0, 454.3), ('ن', 1486.0, 433.6, 1503.0, 457.3),
+                ('م', 1631.0, 430.6, 1644.0, 455.3), ('ج', 577.0, 576.1, 595.0, 601.9),
+                ('ئ', 716.0, 581.1, 738.0, 604.8), ('ء', 720.0, 534.5, 736.0, 551.4),
+                ('ك', 849.0, 577.1, 875.0, 602.8), ('؟', 861.0, 531.6, 873.0, 555.3),
+                ('ر', 1003.0, 580.1, 1016.0, 599.9), ('ة', 1144.0, 574.1, 1154.0, 596.9),
+                ('لا', 1141.0, 531.6, 1157.0, 556.3), ('و', 1281.0, 577.1, 1292.0, 600.9),
+                ('ز', 1424.0, 580.1, 1436.0, 597.9), ('.', 1565.0, 585.0, 1571.0, 593.9),
+                ('د', 1114.0, 124.7, 1127.0, 140.5), ('ؤ', 1669.0, 117.7, 1686.0, 145.5),
+                ('ه', 1451.0, 299.9, 1470.0, 320.7), ('ح', 1732.0, 300.9, 1753.0, 326.6),
+                ('٦', 1114.0, 165.3, 1127.0, 182.1), ('٧', 1254.0, 165.3, 1268.0, 182.1),
+                ('٨', 1394.0, 165.3, 1408.0, 182.1), ('٩', 1533.0, 165.3, 1545.0, 182.1),
+                ('٠', 1675.0, 171.2, 1681.0, 177.1), ('؛', 271.0, 718.7, 279.0, 735.5),
+                ('،', 1738.0, 731.5, 1744.0, 741.4)]
 NAME = sys.argv[1] if len(sys.argv) > 1 else 'spec128kb'
-P = PHOTOS['spec128kb' if NAME == 'spec128kbArabic' else NAME]
-SRC = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'scans', P['scan'])
+P = PHOTOS['spec128kb' if NAME in ('spec128kbArabic', 'specPlus2kbArabic') else NAME]
+SRC = sys.argv[2] if len(sys.argv) > 2 else (
+    os.path.join(HERE, 'png', 'specPlus2kb.png') if NAME == 'specPlus2kbArabic' else
+    os.path.join(HERE, 'scans', P['scan']))
 DST = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, 'png', NAME + '.png')
 TOP, BOTTOM, LEFT, RIGHT = P['top'], P['bottom'], P['left'], P['right']
 MARGIN_X = P.get('margin', MARGIN_X)
@@ -108,7 +150,39 @@ def arabic(img):
     return Image.fromarray((out + 0.5).clip(0, 255).astype(np.uint8))
 
 
+def plus2_arabic(img):
+    """Draw the cream Arabic legends on the English +2 map, each rendered
+    large (the letters with an outline, for the print's weight), fitted to
+    its box and scaled down."""
+    out = np.asarray(img.convert('RGB')).astype(float)
+    ink = np.array(PLUS2_ARABIC_INK)
+    for ch, x0, y0, x1, y1 in PLUS2_ARABIC:
+        size = 400
+        tmp = Image.new('L', (size * 3, size * 3), 0)
+        d = ImageDraw.Draw(tmp)
+        if ch == '.':
+            d.ellipse((size, size, size + 110, size + 110), fill=255)
+        elif ch in '<>':
+            d.text((size, size), ch, font=ImageFont.truetype(PLUS2_ARABIC_LATIN, size), fill=255)
+        else:
+            d.text((size, size), ch, font=ImageFont.truetype(PLUS2_ARABIC_FONT, size), fill=255,
+                   direction='rtl', language='ar', stroke_width=9, stroke_fill=255)
+        g = tmp.crop(tmp.getbbox())
+        bw, bh = x1 - x0, y1 - y0
+        s = min(bw / g.width, bh / g.height)
+        w, h = max(1, round(g.width * s)), max(1, round(g.height * s))
+        a = np.asarray(g.resize((w, h), Image.LANCZOS)).astype(float)[..., None] / 255
+        x, y = round(x0 + (bw - w) / 2), round(y0 + (bh - h) / 2)
+        out[y:y + h, x:x + w] = out[y:y + h, x:x + w] * (1 - a) + ink * a
+    return Image.fromarray((out + 0.5).clip(0, 255).astype(np.uint8))
+
+
 def main():
+    if NAME == 'specPlus2kbArabic':
+        img = plus2_arabic(Image.open(SRC))
+        img.save(DST)
+        print('%s: %dx%d' % (DST, img.width, img.height))
+        return
     src = Image.open(SRC).convert('RGB')
     tl, tr = corner(TOP, LEFT), corner(TOP, RIGHT)
     bl, br = corner(BOTTOM, LEFT), corner(BOTTOM, RIGHT)
