@@ -623,9 +623,30 @@ haven't been able to confirm, so I left it as upstream has it.
 
 **Decision:** no change.
 
+### #1 Load a ROM changes the keyboard
+
+<https://github.com/charlierobson/EightyOne/issues/1> (closed, 2018-02-17)
+
+**Labels:** bug
+
+**The issue:** a report from a discussion group: sometimes loading a
+ROM changes the keyboard, although the machine chosen is the ZX81.
+Upstream closed it in 2019 as intended: a ZX80 given the ZX81 ROM (the
+8K ROM upgrade) shows the ZX81 keyboard, as the keyboard should
+reflect the ROM.
+
+**In EightyOne+:** the same.  Help > Keyboard Map chooses the picture
+from the ROM's CRC first (`src/Keyboard_.cpp`), and the machine only
+for a ROM it doesn't know; the PC key mapping (`src/kb_.cpp`) follows
+the machine.  Checked in the core tests: a ZX80 with the ZX81 ROM shows
+the ZX81 keyboard without the ZX80's integral functions, and a ZX81
+with the edition 1, 2 or 3 ROM shows the ZX81 keyboard.
+
+**Decision:** no change.
+
 ## Issues still to review
 
-Issues labelled enhancement are not reviewed.  Left: #1.
+Issues labelled enhancement are not reviewed.  None left (2026-12-30).
 
 ## Faults found in EightyOne+
 
