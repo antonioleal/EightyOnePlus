@@ -198,6 +198,9 @@ bool EightyOneApp::OnInit()
                 frame->Destroy();
                 return false;
         }
+        // Centred on the screen, behind the splash screen (which centres
+        // itself), rather than wherever the window manager puts it.
+        frame->Centre(wxBOTH);
         frame->Show();
         frame_ = frame;
 
