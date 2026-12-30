@@ -246,6 +246,8 @@ LAYOUTS = {
     # The Spectrum +3 (also the +2A's): a photo of the real computer
     # (scans/SpectrumPlus3.jpg) cut by spec128.py, then retouched by hand.
     "specPlus3kb": dict(retouched=True),
+    # The Spanish Spectrum +3: the same, from scans/SpectrumPlus3_Spanish.jpg.
+    "specPlus3kbSpanish": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),

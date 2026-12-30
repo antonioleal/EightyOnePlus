@@ -13,7 +13,8 @@ the sides, the panel above and below), then made darker by a tone curve
 
     spec128.py [NAME [SRC [DST]]]   (NAME spec128kb (default), spec128kbSpanish,
                                      spec128kbArabic, specPlus2kb,
-                                     specPlus2kbSpanish or specPlus3kb:
+                                     specPlus2kbSpanish, specPlus3kb or
+                                     specPlus3kbSpanish:
                                      scans/<its photo>
                                      -> png/NAME.png; specPlus2kbArabic:
                                      png/specPlus2kb.png -> png/NAME.png)
@@ -33,6 +34,11 @@ from above: the block narrower at the bottom), with the +2's border; then
 its tint matched to the +2's grey (the rows below the keys one by one, the
 red background tinged them), its last rows (the case's edge) replaced by the
 case's own grain, and retouched by hand.
+specPlus3kbSpanish is the Spanish +3 (scans/SpectrumPlus3_Spanish.jpg,
+1896x792), the same way; then its tint matched to the +3's and its light
+evened (it fell off to the left) on the case and keys only, the print kept
+white; the dust specks removed, and the dark space between the key faces
+cleaned (no pixel there brighter than its neighbourhood's median).
 
 spec128kbArabic is the English map with the Arabic letters drawn on it
 (see ARABIC below).
@@ -72,6 +78,11 @@ PHOTOS = {
                         left=(200.2, 0.03343), right=(1146.1, -0.02117),
                         margin=30.3,    # the +2's border: 60 px at the sides
                         lower=-1.5),  # and 92 above the keys
+    'specPlus3kbSpanish': dict(scan='SpectrumPlus3_Spanish.jpg',
+                               top=(300.3, -0.00149), bottom=(704.6, -0.00353),
+                               left=(223.6, 0.0008), right=(1307.9, -0.02404),
+                               margin=34.8,   # the +2's border: 60 px at the sides
+                               lower=2.3),    # and 92 above the keys
 }
 # The Arabic 128: the English map with the red Arabic letters drawn on it.
 # The photos of Arabic 128s (scans/Spectrum128_Arabic.jpg, and
