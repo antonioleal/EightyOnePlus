@@ -571,7 +571,9 @@ computer, both evened out left to right; the Arabic +2's
 drawn on it in a font, where a photo of the real computer has them.  The
 Spectrum +3's (`specPlus3kb`, the +2A's too) is likewise a photo of the
 real computer, with the +2's border and tint, and the Spanish +3's
-(`specPlus3kbSpanish`) likewise.
+(`specPlus3kbSpanish`) likewise; the Arabic +3's (`specPlus3kbArabic`) is
+the English +3 with the Arabic legends drawn on it in yellow, as the real
+computer's stickers have them.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)

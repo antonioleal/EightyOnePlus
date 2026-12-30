@@ -248,6 +248,9 @@ LAYOUTS = {
     "specPlus3kb": dict(retouched=True),
     # The Spanish Spectrum +3: the same, from scans/SpectrumPlus3_Spanish.jpg.
     "specPlus3kbSpanish": dict(retouched=True),
+    # The Arabic Spectrum +3: the English +3 with the Arabic legends drawn on
+    # it in yellow (spec128.py specPlus3kbArabic).  Never traced.
+    "specPlus3kbArabic": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),

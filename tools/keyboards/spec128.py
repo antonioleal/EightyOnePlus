@@ -17,7 +17,9 @@ the sides, the panel above and below), then made darker by a tone curve
                                      specPlus3kbSpanish:
                                      scans/<its photo>
                                      -> png/NAME.png; specPlus2kbArabic:
-                                     png/specPlus2kb.png -> png/NAME.png)
+                                     png/specPlus2kb.png -> png/NAME.png;
+                                     specPlus3kbArabic: png/specPlus3kb.png
+                                     -> png/NAME.png)
 
 specPlus2kb is the Spectrum +2 (scans/SpectrumPlus2.jpg, 2201x911), with 40
 photo px of the case beside the key block, and retouched by hand since.
@@ -39,6 +41,8 @@ specPlus3kbSpanish is the Spanish +3 (scans/SpectrumPlus3_Spanish.jpg,
 evened (it fell off to the left) on the case and keys only, the print kept
 white; the dust specks removed, and the dark space between the key faces
 cleaned (no pixel there brighter than its neighbourhood's median).
+specPlus3kbArabic is the English +3 with the Arabic legends drawn on it in
+yellow (see PLUS3_ARABIC below).
 
 spec128kbArabic is the English map with the Arabic letters drawn on it
 (see ARABIC below).
@@ -136,10 +140,44 @@ PLUS2_ARABIC = [('ظ', 404.0, 120.7, 425.0, 143.5), ('١', 412.0, 165.3, 418.0, 
                 ('٨', 1394.0, 165.3, 1408.0, 182.1), ('٩', 1533.0, 165.3, 1545.0, 182.1),
                 ('٠', 1675.0, 171.2, 1681.0, 177.1), ('؛', 271.0, 718.7, 279.0, 735.5),
                 ('،', 1738.0, 731.5, 1744.0, 741.4)]
+# The Arabic +3: the English +3 map (png/specPlus3kb.png) with the same
+# legends, in yellow: the real Arabic +3 has them on clear stickers over the
+# keys, yellow print (a photo of one, with too much reflection to cut out,
+# shows the same legends, and also ) on 8 and ( on 9).  Each box is
+# PLUS2_ARABIC's moved with its key (the keys' print matched between the
+# two maps).
+PLUS3_ARABIC_INK = (212.0, 198.0, 98.0)
+PLUS3_ARABIC = [('ظ', 406.0, 131.7, 427.0, 154.5), ('١', 414.0, 176.3, 420.0, 194.1),
+                ('ط', 548.0, 129.7, 569.0, 151.5), ('٢', 556.0, 174.3, 567.0, 191.1),
+                ('٣', 696.0, 176.2, 713.0, 195.1), ('٤', 836.0, 170.3, 850.0, 192.1),
+                ('ذ', 977.0, 127.7, 989.0, 150.5), ('٥', 977.0, 176.2, 988.0, 193.1),
+                ('ض', 467.0, 313.9, 500.0, 337.6), ('ص', 609.0, 314.9, 641.0, 337.6),
+                ('ث', 757.0, 313.9, 782.0, 336.6), ('ق', 902.0, 306.9, 922.0, 335.6),
+                ('>', 895.0, 302.0, 906.0, 315.8), ('ف', 1035.0, 306.9, 1061.0, 334.6),
+                ('<', 1053.0, 272.3, 1063.0, 287.1), ('غ', 1179.0, 298.0, 1196.0, 334.6),
+                ('ع', 1319.0, 301.0, 1336.0, 331.7), ('خ', 1595.0, 304.0, 1613.0, 335.6),
+                ('ش', 502.0, 445.5, 531.0, 478.2), ('س', 644.0, 451.4, 671.0, 472.2),
+                ('ى', 790.0, 446.5, 811.0, 469.3), ('ب', 927.0, 452.4, 952.0, 474.2),
+                ('ل', 1072.0, 433.6, 1089.0, 465.3), ('ا', 1227.0, 442.5, 1233.0, 463.3),
+                ('ت', 1346.0, 442.5, 1371.0, 461.3), ('ن', 1490.0, 440.6, 1507.0, 464.3),
+                ('م', 1635.0, 438.6, 1648.0, 463.3), ('ج', 579.0, 583.1, 597.0, 608.9),
+                ('ئ', 720.0, 588.1, 742.0, 611.8), ('ء', 724.0, 541.5, 740.0, 558.4),
+                ('ك', 853.0, 584.1, 879.0, 609.8), ('؟', 865.0, 538.6, 877.0, 562.3),
+                ('ر', 1007.0, 586.1, 1020.0, 605.9), ('ة', 1148.0, 581.1, 1158.0, 603.9),
+                ('لا', 1145.0, 538.6, 1161.0, 563.3), ('و', 1284.0, 584.1, 1295.0, 607.9),
+                ('ز', 1428.0, 589.1, 1440.0, 606.9), ('.', 1569.0, 590.0, 1575.0, 598.9),
+                ('د', 1118.0, 135.7, 1131.0, 151.5), ('ؤ', 1674.0, 129.7, 1691.0, 157.5),
+                ('ه', 1455.0, 308.9, 1474.0, 329.7), ('ح', 1736.0, 310.9, 1757.0, 336.6),
+                ('٦', 1118.0, 175.3, 1131.0, 192.1), ('٧', 1257.0, 175.3, 1271.0, 192.1),
+                ('٨', 1398.0, 175.3, 1412.0, 192.1), ('٩', 1536.0, 175.3, 1548.0, 192.1),
+                ('٠', 1680.0, 183.2, 1686.0, 189.1), ('؛', 274.0, 722.7, 282.0, 739.5),
+                ('،', 1743.0, 734.5, 1749.0, 744.4), (')', 1396.0, 131.0, 1404.0, 151.0),
+                ('(', 1535.0, 131.0, 1543.0, 151.0)]
 NAME = sys.argv[1] if len(sys.argv) > 1 else 'spec128kb'
-P = PHOTOS['spec128kb' if NAME in ('spec128kbArabic', 'specPlus2kbArabic') else NAME]
+P = PHOTOS['spec128kb' if NAME in ('spec128kbArabic', 'specPlus2kbArabic', 'specPlus3kbArabic') else NAME]
 SRC = sys.argv[2] if len(sys.argv) > 2 else (
     os.path.join(HERE, 'png', 'specPlus2kb.png') if NAME == 'specPlus2kbArabic' else
+    os.path.join(HERE, 'png', 'specPlus3kb.png') if NAME == 'specPlus3kbArabic' else
     os.path.join(HERE, 'scans', P['scan']))
 DST = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, 'png', NAME + '.png')
 TOP, BOTTOM, LEFT, RIGHT = P['top'], P['bottom'], P['left'], P['right']
@@ -172,19 +210,19 @@ def arabic(img):
     return Image.fromarray((out + 0.5).clip(0, 255).astype(np.uint8))
 
 
-def plus2_arabic(img):
+def plus2_arabic(img, table=None, ink=PLUS2_ARABIC_INK):
     """Draw the cream Arabic legends on the English +2 map, each rendered
     large (the letters with an outline, for the print's weight), fitted to
     its box and scaled down."""
     out = np.asarray(img.convert('RGB')).astype(float)
-    ink = np.array(PLUS2_ARABIC_INK)
-    for ch, x0, y0, x1, y1 in PLUS2_ARABIC:
+    ink = np.array(ink)
+    for ch, x0, y0, x1, y1 in table or PLUS2_ARABIC:
         size = 400
         tmp = Image.new('L', (size * 3, size * 3), 0)
         d = ImageDraw.Draw(tmp)
         if ch == '.':
             d.ellipse((size, size, size + 110, size + 110), fill=255)
-        elif ch in '<>':
+        elif ch in '<>()':
             d.text((size, size), ch, font=ImageFont.truetype(PLUS2_ARABIC_LATIN, size), fill=255)
         else:
             d.text((size, size), ch, font=ImageFont.truetype(PLUS2_ARABIC_FONT, size), fill=255,
@@ -200,8 +238,9 @@ def plus2_arabic(img):
 
 
 def main():
-    if NAME == 'specPlus2kbArabic':
-        img = plus2_arabic(Image.open(SRC))
+    if NAME in ('specPlus2kbArabic', 'specPlus3kbArabic'):
+        img = (plus2_arabic(Image.open(SRC)) if NAME == 'specPlus2kbArabic' else
+               plus2_arabic(Image.open(SRC), PLUS3_ARABIC, PLUS3_ARABIC_INK))
         img.save(DST)
         print('%s: %dx%d' % (DST, img.width, img.height))
         return
