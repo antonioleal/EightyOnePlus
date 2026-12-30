@@ -27,7 +27,7 @@ pictures, see tools/pictures/README): enlarged four times with Scale2x, as the
 program used to do when showing them large: sharp edges, rounded letters.
 With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
-the Spectrum 128's Arabic, the +2 and +3 (also Spanish and Arabic),
+the +2 and +3 (also Spanish and Arabic),
 KeypadUk, KeypadSpanish and zx80IntegralFunctions.
 
 Done so far: zx81kb (ZX81), zx81zxpandkb (ZX81 with a ZXpand), ts1000kb
@@ -98,7 +98,14 @@ tone curve (median grey 35, the white print kept) (1983x876);
 spec128kbSpanish (Spanish Spectrum 128), the same from a photo of the
 real Spanish computer (scans/Spectrum128_Spanish.jpg, its own legends:
 BORRAR, MODO EXTENDIDO, CAMBIO, the arrow on ENTER ...), made the same
-size (spec128.py spec128kbSpanish).
+size (spec128.py spec128kbSpanish); spec128kbArabic (Arabic Spectrum
+128), the English map with the red Arabic letters drawn on it in Noto
+Naskh Arabic (spec128.py spec128kbArabic): the real computer has them on
+small bright stickers above the keys, too worn in the photos to cut out
+(scans/Spectrum128_Arabic.jpg, and scans/SpectrumPlus_Arabic.jpg, a
+Spectrum+ with the same stickers, clearer), so each letter is drawn where
+its sticker is, the letters checked on the clearer photo, a few moved by
+hand where they crowded the print.
 
 
 Adding a keyboard

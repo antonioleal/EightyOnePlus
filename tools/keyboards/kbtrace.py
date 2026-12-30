@@ -231,6 +231,9 @@ LAYOUTS = {
     "spec128kb": dict(retouched=True),
     # The Spanish Spectrum 128: the same, from scans/Spectrum128_Spanish.jpg.
     "spec128kbSpanish": dict(retouched=True),
+    # The Arabic Spectrum 128: the English map with the Arabic letters
+    # drawn on it by spec128.py.
+    "spec128kbArabic": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),

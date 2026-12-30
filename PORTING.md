@@ -558,7 +558,10 @@ computer made into the map by `tools/keyboards/lambda8300.py`: its slight
 turn and keystone corrected, cut with the cream case around the keyboard,
 the dust removed.  The Spectrum 128's (`spec128kb`) and the Spanish
 128's (`spec128kbSpanish`) are likewise photos of the real computers,
-straightened, cut and made darker by `tools/keyboards/spec128.py`.
+straightened, cut and made darker by `tools/keyboards/spec128.py`; the
+Arabic 128's (`spec128kbArabic`) is the English one with the red Arabic
+letters drawn on it in a font, where the real stickers have them (the
+stickers in the photos too worn to cut out).
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)
