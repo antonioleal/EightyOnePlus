@@ -562,7 +562,9 @@ the dust removed.  The Spectrum 128's (`spec128kb`) and the Spanish
 straightened, cut and made darker by `tools/keyboards/spec128.py`; the
 Arabic 128's (`spec128kbArabic`) is the English one with the red Arabic
 letters drawn on it in a font, where the real stickers have them (the
-stickers in the photos too worn to cut out).
+stickers in the photos too worn to cut out).  The Spectrum +2's
+(`specPlus2kb`) is a photo of the real computer cut the same way, with
+more of the case around the keys, then retouched by hand.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)

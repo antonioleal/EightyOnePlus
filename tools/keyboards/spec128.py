@@ -11,9 +11,12 @@ the keyboard map's 2.265 ratio (the key block, a thin strip of the case at
 the sides, the panel above and below), then made darker by a tone curve
 (the median grey down to 35, the white print kept).
 
-    spec128.py [NAME [SRC [DST]]]   (NAME spec128kb (default), spec128kbSpanish
-                                     or spec128kbArabic: scans/<its photo>
-                                     -> png/NAME.png)
+    spec128.py [NAME [SRC [DST]]]   (NAME spec128kb (default), spec128kbSpanish,
+                                     spec128kbArabic or specPlus2kb:
+                                     scans/<its photo> -> png/NAME.png)
+
+specPlus2kb is the Spectrum +2 (scans/SpectrumPlus2.jpg, 2201x911), with 40
+photo px of the case beside the key block, and retouched by hand since.
 
 spec128kbArabic is the English map with the Arabic letters drawn on it
 (see ARABIC below).
@@ -39,6 +42,10 @@ PHOTOS = {
     'spec128kbSpanish': dict(scan='Spectrum128_Spanish.jpg',
                              top=(280.3, -0.00004), bottom=(874.2, -0.00098),
                              left=(97.3, -0.00861), right=(1672.4, 0.00012)),
+    'specPlus2kb': dict(scan='SpectrumPlus2.jpg',
+                        top=(352.0, -0.00578), bottom=(815.7, -0.00800),
+                        left=(137.7, 0.00059), right=(1377.5, 0.00870),
+                        margin=40),     # more of the case round the key block
 }
 # The Arabic 128: the English map with the red Arabic letters drawn on it.
 # The photos of Arabic 128s (scans/Spectrum128_Arabic.jpg, and
@@ -63,6 +70,7 @@ P = PHOTOS['spec128kb' if NAME == 'spec128kbArabic' else NAME]
 SRC = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'scans', P['scan'])
 DST = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, 'png', NAME + '.png')
 TOP, BOTTOM, LEFT, RIGHT = P['top'], P['bottom'], P['left'], P['right']
+MARGIN_X = P.get('margin', MARGIN_X)
 
 
 def corner(h, v):

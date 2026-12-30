@@ -234,6 +234,10 @@ LAYOUTS = {
     # The Arabic Spectrum 128: the English map with the Arabic letters
     # drawn on it by spec128.py.
     "spec128kbArabic": dict(retouched=True),
+    # The Spectrum +2: a photo of the real computer (scans/SpectrumPlus2.jpg)
+    # cut by spec128.py with more of the case round the keys, then
+    # retouched by hand.  Never traced.
+    "specPlus2kb": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),
