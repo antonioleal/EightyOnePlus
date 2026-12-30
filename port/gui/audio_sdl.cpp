@@ -35,7 +35,7 @@ bool AudioOutput::Open(int sampleRate, int channels, int fps)
 
         if (!sdlInitialised_)
         {
-                SDL_SetHint(SDL_HINT_APP_NAME, "EightyOne");
+                SDL_SetHint(SDL_HINT_APP_NAME, "EightyOne+");
                 // SDL would turn SIGINT/SIGTERM into an SDL quit event that
                 // nobody reads here (wx owns the main loop), making the
                 // emulator ignore kill/logout.  Keep the default handlers.

@@ -1,7 +1,7 @@
 EightyOne+ for macOS - disk image
 =================================
 
-make-dmg.sh builds EightyOne.app from this source tree, as it is on disk,
+make-dmg.sh builds EightyOnePlus.app from this source tree, as it is on disk,
 and puts it on a disk image (EightyOnePlus-<version>.dmg) together with
 a link to /Applications.  The app is universal: it runs on Apple Silicon
 and Intel Macs, macOS 11 (Big Sur) or later.  It needs nothing installed:
@@ -28,7 +28,7 @@ could not verify..."):
   - macOS 11 to 14: right-click EightyOne in Applications, choose Open,
     and confirm (or Open Anyway in Privacy & Security, as above).
   - Or, in Terminal, remove the download mark once:
-        xattr -dr com.apple.quarantine /Applications/EightyOne.app
+        xattr -dr com.apple.quarantine /Applications/EightyOnePlus.app
 
 macOS asks only once.  With a Developer ID the script signs and notarises
 it instead (see the comments at the top of make-dmg.sh), and Gatekeeper
@@ -36,7 +36,7 @@ lets it open at once.
 
 Each user's settings, writable copies of the examples, the non-volatile
 memory images and the ZXpand SD card are kept in
-~/Library/Application Support/EightyOne.  To remove EightyOne, delete the
+~/Library/Application Support/EightyOnePlus.  To remove EightyOne, delete the
 app and that folder.
 
 Serial ports (Interface 1 or TS2050 RS232) are listed as the /dev/cu.*

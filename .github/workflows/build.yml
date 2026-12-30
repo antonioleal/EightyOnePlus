@@ -27,7 +27,7 @@ on:
   workflow_dispatch:      # the "Run workflow" button in the Actions tab
 
 env:
-  # Screens drawn by eightyone-headless on an Intel Mac (x86_64) and on
+  # Screens drawn by eightyoneplus-headless on an Intel Mac (x86_64) and on
   # Linux (x86_64).  The emulation is deterministic, so every system,
   # ARM included (Apple Silicon, arm64 Linux), must draw the same pixels.
   ZX81_SHA256: d872d21917a7ca123f8a0620f53e76b9cbb3944ccfd563b30fa69000356d1713
@@ -86,8 +86,8 @@ jobs:
       - name: Same screens as on the Mac
         run: |
           mkdir -p screens
-          build/eightyone-headless --machine zx81 --frames 300 --type 'p2+2|' --ppm screens/zx81.ppm
-          build/eightyone-headless --machine spec48 --frames 300 --ppm screens/spec48.ppm
+          build/eightyoneplus-headless --machine zx81 --frames 300 --type 'p2+2|' --ppm screens/zx81.ppm
+          build/eightyoneplus-headless --machine spec48 --frames 300 --ppm screens/spec48.ppm
           echo "$ZX81_SHA256  screens/zx81.ppm" | sha256sum -c -
           echo "$SPEC48_SHA256  screens/spec48.ppm" | sha256sum -c -
 
@@ -97,11 +97,11 @@ jobs:
           SDL_AUDIO_DRIVER: dummy
         run: |
           xvfb-run -a -s '-screen 0 1280x1024x24' sh -c '
-            build/eightyone & pid=$!
+            build/eightyoneplus & pid=$!
             sleep 15
             kill -0 $pid
             kill $pid'
-          crash="${XDG_CONFIG_HOME:-$HOME/.config}/EightyOne/crash.log"
+          crash="${XDG_CONFIG_HOME:-$HOME/.config}/EightyOnePlus/crash.log"
           if [ -f "$crash" ]; then cat "$crash"; exit 1; fi
 
       # A picture of every form (gallery/index.html in the artifact), to
@@ -110,8 +110,8 @@ jobs:
         env:
           SDL_AUDIO_DRIVER: dummy
         run: |
-          xvfb-run -a -s '-screen 0 1920x1080x24' build/eightyone --form-gallery "$PWD/gallery" ||
-            { cat gallery/EightyOne-gallery-settings/crash.log 2>/dev/null; exit 1; }
+          xvfb-run -a -s '-screen 0 1920x1080x24' build/eightyoneplus --form-gallery "$PWD/gallery" ||
+            { cat gallery/EightyOnePlus-gallery-settings/crash.log 2>/dev/null; exit 1; }
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         if: always()
@@ -136,9 +136,9 @@ jobs:
             pacman -U --noconfirm packages-out/eightyoneplus-*.pkg.tar.zst
             pacman -Qi eightyoneplus | head -3
           fi
-          test -x /usr/bin/eightyone
-          test -d /usr/share/eightyone/ROMs
-          test -f /usr/share/applications/eightyone.desktop
+          test -x /usr/bin/eightyoneplus
+          test -d /usr/share/eightyoneplus/ROMs
+          test -f /usr/share/applications/eightyoneplus.desktop
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         if: always()
@@ -179,9 +179,9 @@ jobs:
           OUTPUT=$PWD/packages-out packages/Mint/build-deb.sh
           apt-get install -y ./packages-out/eightyoneplus_*.deb
           dpkg -s eightyoneplus | head -3
-          test -x /usr/bin/eightyone
-          test -d /usr/share/eightyone/ROMs
-          test -f /usr/share/applications/eightyone.desktop
+          test -x /usr/bin/eightyoneplus
+          test -d /usr/share/eightyoneplus/ROMs
+          test -f /usr/share/applications/eightyoneplus.desktop
 
       # With the SDL3 and wxWidgets the packaging installed (Mint's own).
       - name: Build and test
@@ -193,11 +193,11 @@ jobs:
           SDL_AUDIO_DRIVER: dummy
         run: |
           xvfb-run -a -s '-screen 0 1280x1024x24' sh -c '
-            /usr/bin/eightyone & pid=$!
+            /usr/bin/eightyoneplus & pid=$!
             sleep 15
             kill -0 $pid
             kill $pid'
-          crash="${XDG_CONFIG_HOME:-$HOME/.config}/EightyOne/crash.log"
+          crash="${XDG_CONFIG_HOME:-$HOME/.config}/EightyOnePlus/crash.log"
           if [ -f "$crash" ]; then cat "$crash"; exit 1; fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
@@ -247,26 +247,26 @@ jobs:
 
       - name: Universal program
         run: |
-          lipo -info build/EightyOne.app/Contents/MacOS/EightyOne
-          lipo build/EightyOne.app/Contents/MacOS/EightyOne -verify_arch arm64 x86_64
-          otool -L build/EightyOne.app/Contents/MacOS/EightyOne
+          lipo -info build/EightyOnePlus.app/Contents/MacOS/EightyOnePlus
+          lipo build/EightyOnePlus.app/Contents/MacOS/EightyOnePlus -verify_arch arm64 x86_64
+          otool -L build/EightyOnePlus.app/Contents/MacOS/EightyOnePlus
 
       - name: Same screens as on Intel
         run: |
           mkdir -p screens
-          arch -arm64 build/eightyone-headless --machine zx81 --frames 300 --type 'p2+2|' --ppm screens/zx81.ppm
-          arch -arm64 build/eightyone-headless --machine spec48 --frames 300 --ppm screens/spec48.ppm
+          arch -arm64 build/eightyoneplus-headless --machine zx81 --frames 300 --type 'p2+2|' --ppm screens/zx81.ppm
+          arch -arm64 build/eightyoneplus-headless --machine spec48 --frames 300 --ppm screens/spec48.ppm
           for m in zx81 spec48; do sips -s format png screens/$m.ppm --out screens/$m.png >/dev/null; done
           echo "$ZX81_SHA256  screens/zx81.ppm" | shasum -a 256 -c -
           echo "$SPEC48_SHA256  screens/spec48.ppm" | shasum -a 256 -c -
 
       - name: Start the app
         run: |
-          open build/EightyOne.app
+          open build/EightyOnePlus.app
           sleep 15
           pgrep -lx EightyOne
           screencapture -x screens/app.png || echo "no screenshot (screen recording not allowed)"
-          crash="$HOME/Library/Application Support/EightyOne/crash.log"
+          crash="$HOME/Library/Application Support/EightyOnePlus/crash.log"
           if [ -f "$crash" ]; then cat "$crash"; exit 1; fi
           pkill -x EightyOne
 
@@ -274,8 +274,8 @@ jobs:
       # compare the forms on Cocoa and GTK.
       - name: Form gallery
         run: |
-          build/EightyOne.app/Contents/MacOS/EightyOne --form-gallery "$PWD/gallery" ||
-            { cat gallery/EightyOne-gallery-settings/crash.log 2>/dev/null; exit 1; }
+          build/EightyOnePlus.app/Contents/MacOS/EightyOnePlus --form-gallery "$PWD/gallery" ||
+            { cat gallery/EightyOnePlus-gallery-settings/crash.log 2>/dev/null; exit 1; }
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         if: always()
@@ -365,9 +365,9 @@ jobs:
       - name: Same screens as on Linux and the Mac
         run: |
           New-Item -ItemType Directory -Force screens | Out-Null
-          & "$env:BUILD\eightyone-headless.exe" --machine zx81 --frames 300 --type 'p2+2|' --ppm screens\zx81.ppm
+          & "$env:BUILD\eightyoneplus-headless.exe" --machine zx81 --frames 300 --type 'p2+2|' --ppm screens\zx81.ppm
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & "$env:BUILD\eightyone-headless.exe" --machine spec48 --frames 300 --ppm screens\spec48.ppm
+          & "$env:BUILD\eightyoneplus-headless.exe" --machine spec48 --frames 300 --ppm screens\spec48.ppm
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $bad = 0
           foreach ($m in @{ zx81 = $env:ZX81_SHA256; spec48 = $env:SPEC48_SHA256 }.GetEnumerator()) {
@@ -384,7 +384,7 @@ jobs:
           $zip = Get-Item EightyOnePlus-*-windows-${{ matrix.arch }}.zip
           $unpacked = Join-Path $env:RUNNER_TEMP unpacked
           tar -xf $zip.FullName -C (New-Item -ItemType Directory -Force $unpacked)
-          $exe = Get-Item "$unpacked\*\EightyOne.exe"
+          $exe = Get-Item "$unpacked\*\EightyOnePlus.exe"
           if (-not (Test-Path (Join-Path $exe.DirectoryName 'ROMs\zx81.edition3.rom'))) { throw 'no ROMs in the zip' }
           "PROGRAM=$($exe.FullName)" >> $env:GITHUB_ENV
           Get-ChildItem $exe.DirectoryName | Format-Table -AutoSize Mode, Length, Name
@@ -402,7 +402,7 @@ jobs:
             [Drawing.Graphics]::FromImage($bmp).CopyFromScreen($r.Location, [Drawing.Point]::Empty, $r.Size)
             $bmp.Save("$PWD\screens\app.png")
           } catch { "no screenshot: $_" }
-          $crash = "$env:APPDATA\EightyOne\crash.log"
+          $crash = "$env:APPDATA\EightyOnePlus\crash.log"
           if (Test-Path $crash) { Get-Content $crash; exit 1 }
           if ($p.HasExited) { throw "the program stopped (exit code $($p.ExitCode))" }
           Stop-Process -Id $p.Id
@@ -414,7 +414,7 @@ jobs:
         run: |
           $p = Start-Process $env:PROGRAM -ArgumentList '--form-gallery', "`"$PWD\gallery`"" -Wait -PassThru
           if ($p.ExitCode -ne 0) {
-            Get-Content gallery\EightyOne-gallery-settings\crash.log -ErrorAction SilentlyContinue
+            Get-Content gallery\EightyOnePlus-gallery-settings\crash.log -ErrorAction SilentlyContinue
             throw "the form gallery failed (exit code $($p.ExitCode))"
           }
           (Get-ChildItem gallery\*.png).Count.ToString() + ' pictures'

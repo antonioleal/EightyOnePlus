@@ -8,9 +8,9 @@ speech and hi-res graphics interfaces.
 
 EightyOne+ is the native Linux port of EightyOne 1.41 by Michael D
 Wynne, Charlie Robson and Paul Farrow (wxWidgets 3.2 window, SDL3 sound
-and game controllers).  The program is run as "eightyone"; its ROMs,
-documentation and examples are installed in /usr/share/eightyone.  Each
-user's settings are kept in ~/.config/EightyOne, where the first run also
+and game controllers).  The program is run as "eightyoneplus"; its ROMs,
+documentation and examples are installed in /usr/share/eightyoneplus.  Each
+user's settings are kept in ~/.config/EightyOnePlus, where the first run also
 puts writable copies of the examples, the non-volatile memory images and
 the ZXpand SD card.
 

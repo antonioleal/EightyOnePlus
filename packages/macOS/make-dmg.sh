@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# make-dmg.sh - build EightyOne.app (universal: Apple Silicon and Intel) and
+# make-dmg.sh - build EightyOnePlus.app (universal: Apple Silicon and Intel) and
 # put it on a disk image, EightyOnePlus-<version>.dmg.
 #
 # Usage: packages/macOS/make-dmg.sh [-o DIR]
@@ -39,7 +39,7 @@ done
 
 JOBS=$(sysctl -n hw.ncpu)
 VERSION=$(sed -n 's/^project(EightyOne VERSION \([0-9.]*\).*/\1/p' "$TOP/CMakeLists.txt")
-APP=$BUILD/EightyOne.app
+APP=$BUILD/EightyOnePlus.app
 DMG=$OUT/EightyOnePlus-$VERSION.dmg
 
 CMAKE=$("$TOP/tools/macos/get-cmake.sh")
@@ -54,8 +54,8 @@ rm -rf "$APP"
 echo "==> Testing"
 (cd "$BUILD" && "$(dirname "$CMAKE")/ctest" --output-on-failure)
 
-lipo "$APP/Contents/MacOS/EightyOne" -verify_arch arm64 x86_64 ||
-        { echo "EightyOne.app is not universal" >&2; exit 1; }
+lipo "$APP/Contents/MacOS/EightyOnePlus" -verify_arch arm64 x86_64 ||
+        { echo "EightyOnePlus.app is not universal" >&2; exit 1; }
 cp "$HERE/LICENSES.txt" "$APP/Contents/Resources/"
 cp "$TOP/src/gpl.txt" "$APP/Contents/Resources/GPL-2.txt"
 

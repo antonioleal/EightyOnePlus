@@ -10,7 +10,7 @@ class wxWindow;
 class FormView;
 class TForm;
 
-// "eightyone --form-gallery DIR" (app.cpp): pictures the main window, then
+// "eightyoneplus --form-gallery DIR" (app.cpp): pictures the main window, then
 // opens every form in turn as its menu would (the form's Show(): upstream's
 // OnShow runs), pictures it (each page of its tabs, if any) and hides it.
 // Writes DIR/<form>[-<page>].png and DIR/index.html, which shows them with

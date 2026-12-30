@@ -1,7 +1,7 @@
 EightyOne+ for Windows - portable zip
 ====================================
 
-make-zip.ps1 builds EightyOne.exe from this source tree, as it is on disk,
+make-zip.ps1 builds EightyOnePlus.exe from this source tree, as it is on disk,
 and puts it in a zip together with its ROMs, examples and documentation:
 
     EightyOnePlus-<version>-windows-x64.zip     Windows 10 or 11, x86_64
@@ -25,7 +25,7 @@ machine can run them.  The zip goes to the top of the source tree (-OutDir
 for another folder).
 
 Install: unpack the zip anywhere (for example into your Documents or
-C:\Program Files) and run EightyOne.exe in the unpacked folder.  Keep the
+C:\Program Files) and run EightyOnePlus.exe in the unpacked folder.  Keep the
 folder together: the program reads its ROMs from there.
 
 The program is not signed, so Windows warns about it when the zip was
@@ -43,7 +43,7 @@ downloaded:
     Control).
 
 Each user's settings, writable copies of the examples, the non-volatile
-memory images and the ZXpand SD card are kept in %APPDATA%\EightyOne.  To
+memory images and the ZXpand SD card are kept in %APPDATA%\EightyOnePlus.  To
 remove EightyOne+, delete the unpacked folder and that folder.  If the
 program crashes it writes crash.log (and crash.dmp) there.
 

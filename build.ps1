@@ -13,13 +13,13 @@ Usage: .\build.ps1 [options]
   -Release         Release build
   -Test            run the test suite after building (not when
                    cross-compiling: ARM64 programs do not run on x64)
-  -NoGui           only the emulator core, eightyone-headless and the tests
+  -NoGui           only the emulator core, eightyoneplus-headless and the tests
   -AllWarnings     every compiler warning (/W4, none left out), for an
                    audit, e.g. before a release
   -Jobs N          parallel jobs (default: number of CPUs)
 
-Output goes to .\build-ARCH: the emulator (EightyOne.exe),
-eightyone-headless.exe and eo-core-tests.exe.  The first build also builds
+Output goes to .\build-ARCH: the emulator (EightyOnePlus.exe),
+eightyoneplus-headless.exe and eo-core-tests.exe.  The first build also builds
 zlib, SDL3 and wxWidgets into .\deps (tools\windows\build-deps.ps1; once
 per architecture).  Needs Visual Studio 2022 or its Build Tools, with the
 C++ tools for the architecture and the C++ CMake tools, and Python 3:
@@ -96,7 +96,7 @@ try {
         }
     }
 
-    $Exe = Join-Path $BuildDir 'EightyOne.exe'
+    $Exe = Join-Path $BuildDir 'EightyOnePlus.exe'
     if (Test-Path $Exe) { Write-Host "==> Done: run $Exe" } else { Write-Host "==> Done: programs in $BuildDir" }
 } finally {
     Restore-Environment $SavedEnv

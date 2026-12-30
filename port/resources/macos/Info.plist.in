@@ -5,9 +5,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>EightyOne</string>
+	<string>EightyOnePlus</string>
 	<key>CFBundleIconFile</key>
-	<string>EightyOne</string>
+	<string>EightyOnePlus</string>
 	<key>CFBundleIdentifier</key>
 	<string>@EO_BUNDLE_ID@</string>
 	<key>CFBundleInfoDictionaryVersion</key>

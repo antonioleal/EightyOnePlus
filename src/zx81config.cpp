@@ -38,8 +38,8 @@ int lastMemoryReadValueHi, lastMemoryWriteValueHi;
 bool directMemoryAccess;
 
 #ifdef EO_LINUX_PORT
-const char* iniFolder                     = "EightyOne/";
-const char* temporaryFolder               = "EightyOne/";
+const char* iniFolder                     = "EightyOnePlus/";
+const char* temporaryFolder               = "EightyOnePlus/";
 
 const char* nvMemoryFolder                = "NV_Memory/";
 const char* documentationFolder           = "Documentation/";

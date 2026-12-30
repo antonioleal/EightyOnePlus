@@ -6,7 +6,7 @@ or later, Apple Silicon and Intel.
 Stack: **CMake + GCC or Clang, wxWidgets 3.2 (GUI; GTK 3 on Linux, Cocoa
 on macOS), SDL3 (sound and game controllers)**.  On macOS, wxWidgets and
 SDL3 are built by the project and linked statically into a universal
-(arm64 + x86_64) `EightyOne.app`; the section "macOS port" lists what
+(arm64 + x86_64) `EightyOnePlus.app`; the section "macOS port" lists what
 differs there, and the rest of this document holds for both.  The emulation core and almost all of the original's
 forms are compiled from the Borland C++ Builder / VCL code base against a
 headless VCL (`port/compat`), and shown by a wxWidgets front end.  Every
@@ -31,13 +31,13 @@ menu item of the Windows version is available.
 | Upstream forms in the GUI (`port/gui/formview.cpp`) | generic: any headless form is shown as a wx dialog built from its .dfm (scaled to the GTK or Cocoa font); input drives the upstream event handlers and the widgets follow the model; menus, grids, list views, tool bars, glyphs, canvases (GDI emulation), question boxes |
 | Help: documentation, examples, release history, About, splash screen | working |
 | Packages | Slackware (`packages/Slackware`, used; also built on -current), Debian 13 (`packages/Debian`), Linux Mint 27 (`packages/Mint`) and Arch Linux (`packages/Arch`): I ran first tests on each |
-| macOS app and disk image | `EightyOne.app` (universal), `packages/macOS/make-dmg.sh`; checked on an Intel iMac (macOS 14): ZX81 typing, menus, Hardware and debugger windows, Spectrum games, sound (Automania's music), a USB joystick; built and tested on Apple Silicon by GitHub Actions (`.github/workflows/build.yml`) |
+| macOS app and disk image | `EightyOnePlus.app` (universal), `packages/macOS/make-dmg.sh`; checked on an Intel iMac (macOS 14): ZX81 typing, menus, Hardware and debugger windows, Spectrum games, sound (Automania's music), a USB joystick; built and tested on Apple Silicon by GitHub Actions (`.github/workflows/build.yml`) |
 
 Continuous integration: `.github/workflows/build.yml` runs on every push
 (see the Actions tab on GitHub).  Linux: Debian 13 (x86-64 and 64-bit ARM,
 the latter standing for Raspberry Pi OS "trixie"), Ubuntu 26.04 LTS and
 Arch Linux containers (GitHub's Ubuntu 24.04 has no SDL3) build with `./build.sh -t`,
-draw the ZX81 and Spectrum 48K test screens with `eightyone-headless` and
+draw the ZX81 and Spectrum 48K test screens with `eightyoneplus-headless` and
 compare them with the Mac's (same SHA-256), run the program for 15 seconds
 under Xvfb (no crash log allowed), make the form gallery (below), and
 build and install their own package (`eightyoneplus`, kept as a download
@@ -101,13 +101,13 @@ case (`git ls-files | sort -f | uniq -di` lists none).
   (`app.cpp`), which read `/proc/self/exe` themselves before.
 - `ShellExecute` (documents, folders, web links) runs `/usr/bin/open`
   instead of `xdg-open`.
-- Settings: `~/Library/Application Support/EightyOne/` instead of
-  `~/.config/EightyOne/` (`$XDG_CONFIG_HOME` is still honoured when set).
-  The headless runner keeps `~/.config/eightyone-headless`.
+- Settings: `~/Library/Application Support/EightyOnePlus/` instead of
+  `~/.config/EightyOnePlus/` (`$XDG_CONFIG_HOME` is still honoured when set).
+  The headless runner keeps `~/.config/eightyoneplus-headless`.
 - Crash reports (`crashhandler.cpp`): there is no `/proc/self/maps`, so
   `crash.log` gives the program's load address instead; addresses turn
   into source lines with
-  `atos -o EightyOne.app/Contents/MacOS/EightyOne -l LOADADDRESS ADDRESS`.
+  `atos -o EightyOnePlus.app/Contents/MacOS/EightyOnePlus -l LOADADDRESS ADDRESS`.
 
 ### The front end on Cocoa
 
@@ -159,7 +159,7 @@ libraries and frameworks (`otool -L`).
 
 ### The app bundle
 
-On macOS the `eightyone` target is `EightyOne.app` (`MACOSX_BUNDLE`,
+On macOS the `eightyoneplus` target is `EightyOnePlus.app` (`MACOSX_BUNDLE`,
 `OUTPUT_NAME EightyOne`):
 
 - `Info.plist` from `port/resources/macos/Info.plist.in`: bundle id
@@ -177,12 +177,12 @@ On macOS the `eightyone` target is `EightyOne.app` (`MACOSX_BUNDLE`,
   and About box picture); the SVG says how to render it again.
 - The data (`ROMs/`, `ROM Cartridges/`, `Documentation/`, `Examples/`,
   `NV_Memory/`, `ZXpand_SD_Card/`, `Release history.txt`) is kept up to
-  date in `Contents/Resources` by the `eightyone-data` target at every
+  date in `Contents/Resources` by the `eightyoneplus-data` target at every
   build (`rsync --delete` per folder, without unpacked example disk
   images), and `EO_DEFAULT_DATADIR` is `../Resources/` (relative to
   `Contents/MacOS`).  The app is self-contained and can be moved anywhere.
 - `cmake --install` puts the app in `<prefix>/Applications`; the Linux
-  install rules (desktop entry, `/usr/share/eightyone`) are skipped.
+  install rules (desktop entry, `/usr/share/eightyoneplus`) are skipped.
 
 `-DCMAKE_OSX_ARCHITECTURES=arm64` (or `x86_64`) builds for one kind of Mac;
 `deps/` must then be built for it too (edit `ARCHS` in `build-deps.sh`).
@@ -204,7 +204,7 @@ and with `NOTARY_PROFILE` also notarises and staples the disk image.
 
 ```sh
 ./build.sh -t              # wxWidgets/SDL3 if needed, configure, compile, run the tests
-open build/EightyOne.app   # the emulator
+open build/EightyOnePlus.app   # the emulator
 open -a EightyOne FILE     # with a tape, program, listing or snapshot
 ```
 
@@ -226,7 +226,7 @@ macOS 12.3).
 
 At run time the app finds its ROMs in its own `Contents/Resources`, or in
 `$EIGHTYONE_DATADIR`, and keeps its settings and its copies of the user's
-folders in `~/Library/Application Support/EightyOne/` (`$XDG_CONFIG_HOME`
+folders in `~/Library/Application Support/EightyOnePlus/` (`$XDG_CONFIG_HOME`
 if set).  A debugger is run as `lldb` from `build/`.
 
 ## Names
@@ -256,25 +256,26 @@ Slackware's `EightyOnePlus.info` and `EightyOnePlus.SlackBuild`; the
 Debian, Mint and Arch scripts stop when theirs differs from CMakeLists.txt.
 dpkg and pacman see 1.41.000 as later than the earlier 1.41-2 packages.
 
-What upstream calls EightyOne keeps
-its name: the command `eightyone`,
-`EightyOne.app`, the settings folder (`~/.config/EightyOne`,
-`~/Library/Application Support/EightyOne`), `EightyOne.ini`, the data
-directory `/usr/share/eightyone`, and the `EO_LINUX_PORT` guards in
-`src/` (on macOS too).
+The programs carry the new name too: the command `eightyoneplus` (and
+`eightyoneplus-headless`), `EightyOnePlus.exe`, `EightyOnePlus.app`, the
+settings folder (`~/.config/EightyOnePlus`, `~/Library/Application
+Support/EightyOnePlus`, `%APPDATA%\EightyOnePlus`), the data directory
+`/usr/share/eightyoneplus` and the desktop entry `eightyoneplus.desktop`.
+What keeps upstream's name: `EightyOne.ini`, the settings file inside that
+folder, and the `EO_LINUX_PORT` guards in `src/` (on macOS too).
 
 ## Building
 
 ```sh
 ./build.sh -t            # configure, compile and run the tests (-c clean, -d debug, -h help)
-build/eightyone [FILE]   # the emulator; FILE = tape, program, listing or snapshot
+build/eightyoneplus [FILE]   # the emulator; FILE = tape, program, listing or snapshot
 
 # or by hand:
 cmake -S . -B build
 make -C build -j$(nproc)
 (cd build && ctest --output-on-failure)
-build/eightyone-headless --machine zx81 --frames 250 --type "p2+2|" --ppm out.ppm
-build/eightyone-headless --load game.p --frames 600 --ppm out.ppm   # auto-loads
+build/eightyoneplus-headless --machine zx81 --frames 250 --type "p2+2|" --ppm out.ppm
+build/eightyoneplus-headless --load game.p --frames 600 --ppm out.ppm   # auto-loads
 ```
 
 Requirements on Slackware 15.0: gcc, cmake, zlib, python3 (all stock; Python
@@ -284,11 +285,11 @@ sound only). `-DEO_BUILD_GUI=OFF` builds without the GUI (and without wx/SDL3).
 
 At run time the emulator finds its ROMs in `EO_DATADIR` or
 `$EIGHTYONE_DATADIR`, and keeps its settings in
-`~/.config/EightyOne/EightyOne.ini` (`$XDG_CONFIG_HOME`).
+`~/.config/EightyOnePlus/EightyOne.ini` (`$XDG_CONFIG_HOME`).
 `EO_DATADIR` (CMake cache variable) points to the directory containing `ROMs/`.
 It defaults to the tree's `src/`, compiled in *relative to the programs*
 (`build/` -> `../src/`, resolved at run time from `/proc/self/exe`); an
-install sets an absolute path, e.g. `-DEO_DATADIR=/usr/share/eightyone`.
+install sets an absolute path, e.g. `-DEO_DATADIR=/usr/share/eightyoneplus`.
 
 The tree is relocatable: it can be moved or copied anywhere, with or without
 `build/`.  Already-built programs keep working (their data directory is
@@ -305,10 +306,10 @@ directory, editor and Python caches, stray `.o`/`.ppm` files) and stops,
 leaving only what is needed to build from source; untracked files of your
 own (release archives, `test/`) are kept and listed.
 
-If the emulator crashes it writes `~/.config/EightyOne/crash.log` (signal,
+If the emulator crashes it writes `~/.config/EightyOnePlus/crash.log` (signal,
 faulting address, backtrace, code mappings; `port/gui/crashhandler.cpp`) and
 says so on stderr.  Addresses in the program itself turn into source lines
-with `addr2line -f -C -e eightyone ADDRESS` run in `build/`.
+with `addr2line -f -C -e eightyoneplus ADDRESS` run in `build/`.
 
 ## Layout
 
@@ -341,7 +342,7 @@ port/resources/macos/        Info.plist.in, the app icon (EightyOne.svg, EightyO
 packages/macOS/              make-dmg.sh (disk image), LICENSES.txt, README
 deps/                        wxWidgets and SDL3 on macOS (generated, not in git)
 build/forms/                 generated form code and build copies of HW_.cpp, kb_.cpp
-build/EightyOne.app          the emulator on macOS (build/eightyone on Linux)
+build/EightyOnePlus.app          the emulator on macOS (build/eightyoneplus on Linux)
 ```
 
 ## How the port works
@@ -759,13 +760,13 @@ those copies, and `.gitignore` lists them.)
 
 ## Installing and the Slackware package
 
-`make install` installs `eightyone`, a desktop entry
-(`port/resources/eightyone.desktop`) and its icon, and with
-`-DEO_DATADIR=<dir>` (the packages use `/usr/share/eightyone`) the data it
+`make install` installs `eightyoneplus`, a desktop entry
+(`port/resources/eightyoneplus.desktop`) and its icon, and with
+`-DEO_DATADIR=<dir>` (the packages use `/usr/share/eightyoneplus`) the data it
 reads there: `ROMs/`, `ROM Cartridges/`, `Documentation/`, `Examples/`,
 `NV_Memory/`, `ZXpand_SD_Card/` and `Release history.txt`.  The emulator
 writes to some of these, so on first run each user gets copies in
-`~/.config/EightyOne/` (`seedUserFolders`, port/core/emulator.cpp): the
+`~/.config/EightyOnePlus/` (`seedUserFolders`, port/core/emulator.cpp): the
 non-volatile memory images (divIDE, ZXCF, ZX1541, ZX97, ZXpand EEPROM:
 guarded `emulator.configpath` instead of `emulator.cwd` in HW_.cpp,
 zx97Config.cpp and zxpand/smbsd.cpp), the ZXpand's SD card
@@ -1052,14 +1053,14 @@ with upstream's).
 ## Debian package
 
 `packages/Debian/` holds a `debian/` directory (debhelper 13, CMake
-build system, `-DEO_DATADIR=/usr/share/eightyone`) and `build-deb.sh`,
+build system, `-DEO_DATADIR=/usr/share/eightyoneplus`) and `build-deb.sh`,
 which copies the local source tree (`../..`) to a build directory, adds `debian/`, installs the build dependencies with
 `mk-build-deps` and runs `dpkg-buildpackage -b`.  Build dependencies:
 cmake, pkgconf, python3, zlib1g-dev, libwxgtk3.2-dev, libgtk-3-dev,
 libsdl3-dev, so Debian 13 "trixie" or later, or Ubuntu 26.04 LTS (SDL3);
 the CI builds and installs it on both.  The Debian package
 name is lowercase, `eightyoneplus` (the Slackware one is
-`EightyOnePlus`); the command is `eightyone`.  The package's tests are
+`EightyOnePlus`); the command is `eightyoneplus`.  The package's tests are
 skipped (the core tests need the installed data directory); desktop and
 icon caches are updated by dpkg's triggers.  Not built here (no dpkg on
 Slackware): I build and test it on Debian 13.
@@ -1232,7 +1233,7 @@ dragging it to Applications, and it works.
 
 ## The form gallery
 
-`eightyone --form-gallery DIR` (`port/gui/gallery.cpp`) makes a picture of
+`eightyoneplus --form-gallery DIR` (`port/gui/gallery.cpp`) makes a picture of
 every form: the main window first, then each form opened in turn as its
 menu would (the form's `Show()`, so upstream's OnShow runs), one picture
 per tab sheet if it has page controls (the hardware dialog gives 8), then
@@ -1240,7 +1241,7 @@ hidden again without its OnClose (which may apply settings or report to
 the form that opened it: the profiler's entry dialog calls back the
 profiler).  DIR gets `<form>[-<tab sheet>].png` and `index.html`, which
 shows them all with their titles; 52 pictures in about 40 seconds.  The
-settings are the defaults, in `DIR/EightyOne-gallery-settings` (removed
+settings are the defaults, in `DIR/EightyOnePlus-gallery-settings` (removed
 afterwards; the gallery refuses to start if it is there).  The exit code
 is 1 if a picture failed.  The gallery waits 2 seconds first, until the
 start-up splash screen has gone (its timer would close the gallery's).
@@ -1355,10 +1356,10 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    `vcl_compat.cpp`, `port/core/emulator.cpp`); whatever MSVC refuses that
    GCC and Clang accept (Visual Studio's `clang-cl` as a fallback); a
    resource file (icon, version) and a manifest (per-monitor DPI, modern
-   controls, UTF-8); settings in `%APPDATA%\EightyOne`, ROMs beside the
+   controls, UTF-8); settings in `%APPDATA%\EightyOnePlus`, ROMs beside the
    program; the crash handler with structured exceptions; a Win32 capture
    for the form gallery.  x64 first, then ARM64.  *Done, the core:*
-   `eo_core`, `eightyone-headless` and the core tests build for x64 and
+   `eo_core`, `eightyoneplus-headless` and the core tests build for x64 and
    ARM64, and every core test passes on x64.  `port/compat/win` holds the
    few POSIX names the core uses (`unistd.h`, `strings.h`, `dirent.h`,
    `eo_posix.h`, which every core file includes first), with the Win32
@@ -1377,7 +1378,7 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    `EO_...` on Windows, as kernel32 has them too.  Serial ports and TCP
    sockets (`comms.cpp`) were stand-ins at this stage (done since: see
    "Serial ports and sockets" below), and a few Unix-only checks (sparse
-   files) are skipped.  *Done, the program:* `EightyOne.exe` builds for x64, the
+   files) are skipped.  *Done, the program:* `EightyOnePlus.exe` builds for x64, the
    core and game-controller tests pass, and it runs: the ZX81 starts at
    50 fps in a Win32 window, and the form gallery saves all 52 forms with
    Windows' own controls.  The three GUI files that show the VCL forms
@@ -1389,7 +1390,7 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    wxWidgets finds the system's `windows.h`, `dos.h` and `mmsystem.h`.
    Twenty more of our functions are `EO_...` on Windows, as user32, gdi32
    and winmm have them (`port/compat/eo_win_names.h`).  Settings in
-   `%APPDATA%\EightyOne`; crash reports (`crashhandler_win.cpp`) as
+   `%APPDATA%\EightyOnePlus`; crash reports (`crashhandler_win.cpp`) as
    `crash.log` with "module+offset" addresses and a `crash.dmp`
    minidump; `port/resources/windows`: the icon (the Mac's), version and a
    manifest (Common Controls 6, per-monitor DPI, UTF-8).  Programs started
@@ -1398,7 +1399,7 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    nothing (every capture black).  Next: ARM64, then sound, keyboard and
    game controllers by hand.
 3. **Tests.**  Over SSH: the core and game-controller tests and
-   `eightyone-headless`'s test screens.  The program and the form gallery
+   `eightyoneplus-headless`'s test screens.  The program and the form gallery
    started on the desktop (a scheduled task, as a program started over SSH
    is not shown), compared with the GTK and Cocoa galleries.  By hand:
    sound, keyboard, game controllers.  *Done so far:* the test screens'
@@ -1430,14 +1431,14 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    does Gatekeeper's on macOS.  `packages/Windows/make-zip.ps1` builds a
    Release program in `build-release-ARCH`, runs the tests when the
    machine can, and makes `EightyOnePlus-<version>-windows-ARCH.zip`: one
-   folder with `EightyOne.exe`, the ROMs, ROM cartridges, documentation,
+   folder with `EightyOnePlus.exe`, the ROMs, ROM cartridges, documentation,
    examples, NV memory and ZXpand card (as the Linux packages install
    them), `Release history.txt`, `GPL-2.txt`, `Licences.txt`
    (`packages/Windows/LICENSES.txt`) and `Read me.txt`
    (`packages/Windows/README`).  The zip holds the same program as a
-   development build: on Windows `EightyOne.exe` uses its own folder as
+   development build: on Windows `EightyOnePlus.exe` uses its own folder as
    the data directory when it holds `ROMs`, and the tree's `src` folder
-   otherwise.  Settings stay in `%APPDATA%\EightyOne`.  The CI makes
+   otherwise.  Settings stay in `%APPDATA%\EightyOnePlus`.  The CI makes
    both zips, unpacks each, starts that program and makes its form
    gallery, and uploads the zips.  Afterwards: the program's icon in
    Explorer was wxWidgets' (Windows takes the first icon in the
@@ -1507,6 +1508,6 @@ Deferred (I said "forget it for now"):
 
 - **External ROMs?** load the ROM files from
   outside the program's data directory instead of only `EO_DATADIR/ROMs`
-  (e.g. a user folder such as `~/.config/EightyOne/ROMs` searched first, or
+  (e.g. a user folder such as `~/.config/EightyOnePlus/ROMs` searched first, or
   a package that installs no ROMs), so ROM images can be added or replaced
   without touching the installation.

@@ -61,9 +61,9 @@ out pixel for pixel on every system.
   - Border sizes from none to the full frame.
   - Display annotations (colourised sync and interrupt timing) on the ZX80
     and ZX81.
-- **Settings:** kept per user in `~/.config/EightyOne` (macOS:
-  `~/Library/Application Support/EightyOne`; Windows:
-  `%APPDATA%\EightyOne`). Saved configurations can be loaded from the
+- **Settings:** kept per user in `~/.config/EightyOnePlus` (macOS:
+  `~/Library/Application Support/EightyOnePlus`; Windows:
+  `%APPDATA%\EightyOnePlus`). Saved configurations can be loaded from the
   Options menu.
 
 ## Requirements
@@ -208,7 +208,7 @@ Setting up a Windows PC to build EightyOne+, step by step:
 
    The first build also downloads and builds zlib, wxWidgets and SDL3
    (a few minutes, once per architecture). The emulator is then
-   `build-x64\EightyOne.exe` (on an ARM64 PC, `build-arm64\EightyOne.exe`).
+   `build-x64\EightyOnePlus.exe` (on an ARM64 PC, `build-arm64\EightyOnePlus.exe`).
 
 > **Note:** to install the tools by hand instead: in the Visual Studio
 > Installer, the workload *Desktop development with C++* (in the Build
@@ -225,8 +225,8 @@ Setting up a Windows PC to build EightyOne+, step by step:
 ```sh
 ./build.sh          # configure and compile into build/
 ./build.sh -t       # ... and run the test suite
-build/eightyone     # Linux: run the emulator from the source tree
-open build/EightyOne.app    # macOS
+build/eightyoneplus     # Linux: run the emulator from the source tree
+open build/EightyOnePlus.app    # macOS
 ```
 
 On macOS, `build.sh` first sets up CMake, wxWidgets and SDL3 if needed.
@@ -235,7 +235,7 @@ On Windows, in PowerShell:
 
 ```powershell
 .\build.ps1 -Test                # build into build-x64 (or build-arm64) and test
-.\build-x64\EightyOne.exe        # run the emulator from the source tree
+.\build-x64\EightyOnePlus.exe        # run the emulator from the source tree
 .\build.ps1 -Arch arm64          # ARM64, cross-compiled on an x64 PC
 ```
 
@@ -270,7 +270,7 @@ only.
 
 The build tree is relocatable. A program built in `build/` (or
 `build-x64\`) finds its ROMs and other data in the tree's `src/` folder,
-wherever the tree is moved to. `EightyOne.app` is self-contained: the ROMs, examples and documentation
+wherever the tree is moved to. `EightyOnePlus.app` is self-contained: the ROMs, examples and documentation
 are kept up to date in its `Contents/Resources` at each build.
 
 ## Installing
@@ -291,14 +291,14 @@ Packages are the preferred way to install:
   `eightyoneplus` package with makepkg (see `packages/Arch/README`).
 
 Each script builds the source tree it lives in, as it is on disk; no
-source tarball is needed. All of them install the program as `/usr/bin/eightyone`. Its ROMs, documentation
-and examples go to `/usr/share/eightyone`, and a desktop menu entry with an
+source tarball is needed. All of them install the program as `/usr/bin/eightyoneplus`. Its ROMs, documentation
+and examples go to `/usr/share/eightyoneplus`, and a desktop menu entry with an
 icon is added.
 
 To install without a package:
 
 ```sh
-cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DEO_DATADIR=/usr/share/eightyone
+cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DEO_DATADIR=/usr/share/eightyoneplus
 cmake --build build -j"$(nproc)"
 sudo cmake --install build
 ```
@@ -307,14 +307,14 @@ sudo cmake --install build
 
 `packages/macOS/make-dmg.sh` builds a release `EightyOnePlus-1.41.000.dmg`;
 open it and drag EightyOne to Applications (see `packages/macOS/README`,
-also for signing). Or copy `build/EightyOne.app` to `/Applications`.
+also for signing). Or copy `build/EightyOnePlus.app` to `/Applications`.
 
 ### Windows
 
 `packages\Windows\make-zip.ps1` builds a release
 `EightyOnePlus-1.41.000-windows-x64.zip` (`-Arch arm64`: `...-windows-arm64.zip`),
-a portable folder with `EightyOne.exe` and its ROMs, examples and
-documentation. Unpack it anywhere and run `EightyOne.exe`; there is no
+a portable folder with `EightyOnePlus.exe` and its ROMs, examples and
+documentation. Unpack it anywhere and run `EightyOnePlus.exe`; there is no
 installer. See `packages/Windows/README`.
 
 The program is not signed, so the first time a downloaded copy is run,
@@ -327,15 +327,15 @@ in Windows Security > App & browser control.
 ## Running
 
 ```sh
-eightyone [FILE ...]
+eightyoneplus [FILE ...]
 ```
 
 `FILE` can be a tape, program, BASIC listing, snapshot or .zip archive. You
 can also drop files on the window. The menus and keyboard shortcuts are
 those of the original EightyOne. Esc toggles full screen.
 
-On Windows, run `EightyOne.exe`, or drop files on its window; from a
-command prompt: `EightyOne.exe FILE ...`.
+On Windows, run `EightyOnePlus.exe`, or drop files on its window; from a
+command prompt: `EightyOnePlus.exe FILE ...`.
 
 On macOS, open EightyOne from Applications, or drop files on its window or
 Dock icon; from a terminal: `open -a EightyOne FILE ...`. The Mac
@@ -349,9 +349,9 @@ differences:
 
 Other details:
 
-- **Settings:** `~/.config/EightyOne/EightyOne.ini`, on macOS
-  `~/Library/Application Support/EightyOne/EightyOne.ini`, on Windows
-  `%APPDATA%\EightyOne\EightyOne.ini`
+- **Settings:** `~/.config/EightyOnePlus/EightyOne.ini`, on macOS
+  `~/Library/Application Support/EightyOnePlus/EightyOne.ini`, on Windows
+  `%APPDATA%\EightyOnePlus\EightyOne.ini`
   (`$XDG_CONFIG_HOME` is honoured when set). The first run also puts writable copies of the example programs
   there, along with the non-volatile memory images and the ZXpand SD card.
 - **Data directory:** set `$EIGHTYONE_DATADIR` to use ROMs from another
@@ -369,7 +369,7 @@ Other details:
 There is also a GUI-less runner, used for testing:
 
 ```sh
-build/eightyone-headless --machine zx81 --frames 250 --type "p2+2|" --ppm out.ppm
+build/eightyoneplus-headless --machine zx81 --frames 250 --type "p2+2|" --ppm out.ppm
 ```
 
 ## Source layout

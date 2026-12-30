@@ -7,7 +7,7 @@
 #   packages/Arch/build-pkg.sh --noinstall # only build it
 #
 # The source is the local source tree the script lives in (../..), copied
-# next to the PKGBUILD into TMP (default /tmp/pkg-eightyone), the build
+# next to the PKGBUILD into TMP (default /tmp/pkg-eightyoneplus), the build
 # directory.  OUTPUT (default /tmp) receives the package.  Run it as a normal user
 # (makepkg refuses root).
 set -e
@@ -16,7 +16,7 @@ NAME=eightyoneplus
 VERSION=$(sed -n 's/^project(EightyOne VERSION \([0-9.]*\).*/\1/p' ../../CMakeLists.txt)   # e.g. 1.41.000
 PKGVER=$(sed -n 's/^pkgver=//p' PKGBUILD)
 [ "$PKGVER" = "$VERSION" ] || { echo "PKGBUILD's pkgver is $PKGVER, CMakeLists.txt's version $VERSION: change pkgver (pkgrel=1)" >&2; exit 1; }
-TMP=${TMP:-/tmp/pkg-eightyone}
+TMP=${TMP:-/tmp/pkg-eightyoneplus}
 OUTPUT=${OUTPUT:-/tmp}
 INSTALL=yes
 [ "$1" = "--noinstall" ] && INSTALL=

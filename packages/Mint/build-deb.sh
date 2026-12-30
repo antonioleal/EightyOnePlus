@@ -8,7 +8,7 @@
 #   sudo apt install /tmp/eightyoneplus_1.41.000-2~mint27_amd64.deb
 #
 # The source is the local source tree the script lives in (../..).
-# OUTPUT (default /tmp) receives the .deb; TMP (default /tmp/deb-eightyone)
+# OUTPUT (default /tmp) receives the .deb; TMP (default /tmp/deb-eightyoneplus)
 # is the build directory.
 set -e
 cd "$(dirname "$0")"; CWD=$(pwd)
@@ -17,7 +17,7 @@ VERSION=$(sed -n 's/^project(EightyOne VERSION \([0-9.]*\).*/\1/p' ../../CMakeLi
 # The changelog's first entry is the package's version: it must be this one.
 CHANGELOG=$(sed -n '1s/^[^(]*(\([^-]*\)-.*/\1/p' debian/changelog)
 [ "$CHANGELOG" = "$VERSION" ] || { echo "debian/changelog is at $CHANGELOG, CMakeLists.txt at $VERSION: add a changelog entry" >&2; exit 1; }
-TMP=${TMP:-/tmp/deb-eightyone}
+TMP=${TMP:-/tmp/deb-eightyoneplus}
 OUTPUT=${OUTPUT:-/tmp}
 
 # SDL3 from an earlier EightyOne+ package for Mint 22 (version ...~mint1)

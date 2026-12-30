@@ -1,5 +1,5 @@
 #!/usr/bin/make -f
-# Debian build of EightyOne+: CMake, data in /usr/share/eightyone.
+# Debian build of EightyOne+: CMake, data in /usr/share/eightyoneplus.
 
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
@@ -7,7 +7,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 	dh $@ --buildsystem=cmake
 
 override_dh_auto_configure:
-	dh_auto_configure -- -DEO_DATADIR=/usr/share/eightyone
+	dh_auto_configure -- -DEO_DATADIR=/usr/share/eightyoneplus
 
 # The core tests read the ROMs from EO_DATADIR, which only exists once
 # the package is installed; run ./build.sh -t in the source tree instead.

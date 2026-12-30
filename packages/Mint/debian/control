@@ -28,6 +28,6 @@ Description: Sinclair ZX80/ZX81/ZX Spectrum emulator
  .
  This is EightyOne+, the native Linux and macOS port (wxWidgets/SDL3)
  of EightyOne 1.41 by Michael D Wynne, Charlie Robson and Paul Farrow.
- The command is eightyone.
+ The command is eightyoneplus.
  .
  This build is for Linux Mint 27 "Adrien" (Ubuntu 26.04).

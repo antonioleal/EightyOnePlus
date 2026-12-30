@@ -9,16 +9,16 @@ Build (from this source tree on the Debian machine):
     packages/Debian/build-deb.sh
 
 The script copies the local source tree (../.., as it is on disk) to
-/tmp/deb-eightyone, adds the debian/ directory,
+/tmp/deb-eightyoneplus, adds the debian/ directory,
 installs the build dependencies (asks for sudo, via mk-build-deps) and runs
 dpkg-buildpackage.  The package lands in /tmp (OUTPUT=... to change):
 
     sudo apt install /tmp/eightyoneplus_1.41.000-1_amd64.deb
-    eightyone
+    eightyoneplus
 
-Contents: /usr/bin/eightyone, data (ROMs, examples, documentation) in
-/usr/share/eightyone, a desktop entry and icon, PORTING.md and the release
+Contents: /usr/bin/eightyoneplus, data (ROMs, examples, documentation) in
+/usr/share/eightyoneplus, a desktop entry and icon, PORTING.md and the release
 history in /usr/share/doc/eightyoneplus.  The Debian package name is
 lowercase (eightyoneplus), as Debian requires.  Remove it with
 "sudo apt remove eightyoneplus"; the per-user data in
-~/.config/EightyOne is left alone.
+~/.config/EightyOnePlus is left alone.

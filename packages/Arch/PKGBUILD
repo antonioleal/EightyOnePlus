@@ -22,12 +22,12 @@ source=("ROMs-license.txt")
 sha256sums=('e26ccf0c56f001c2d8f7647f9dfd6e1706c85571632d99ddcd722fdc2c68ee33')
 
 build() {
-  # The data (ROMs, documentation, examples) goes to /usr/share/eightyone;
-  # each user gets writable copies in ~/.config/EightyOne on first run.
+  # The data (ROMs, documentation, examples) goes to /usr/share/eightyoneplus;
+  # each user gets writable copies in ~/.config/EightyOnePlus on first run.
   cmake -B build -S "$startdir/$pkgname-$pkgver" \
     -DCMAKE_BUILD_TYPE=None \
     -DCMAKE_INSTALL_PREFIX=/usr \
-    -DEO_DATADIR=/usr/share/eightyone \
+    -DEO_DATADIR=/usr/share/eightyoneplus \
     -Wno-dev
   cmake --build build
 }

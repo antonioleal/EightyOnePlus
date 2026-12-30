@@ -1,16 +1,16 @@
 /* EightyOne+ - wxWidgets application.
  *
- *   eightyone [FILE...]     tapes, programs, listings or snapshots to load
- *   eightyone --form-gallery DIR
+ *   eightyoneplus [FILE...]     tapes, programs, listings or snapshots to load
+ *   eightyoneplus --form-gallery DIR
  *                           a picture of every form in DIR, with an
  *                           index.html, then quit (gallery.h); its settings
- *                           are the defaults, in DIR/EightyOne-gallery-settings
+ *                           are the defaults, in DIR/EightyOnePlus-gallery-settings
  *                           (removed afterwards)
  *
  * Data (ROMs/ ...): $EIGHTYONE_DATADIR, else the directory chosen at build
  * time (EO_DATADIR; in the macOS app, its Resources folder).  Settings:
- * $XDG_CONFIG_HOME/EightyOne/EightyOne.ini (default ~/.config/EightyOne;
- * on macOS ~/Library/Application Support/EightyOne).
+ * $XDG_CONFIG_HOME/EightyOnePlus/EightyOne.ini (default ~/.config/EightyOnePlus;
+ * on macOS ~/Library/Application Support/EightyOnePlus).
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -36,7 +36,7 @@
 #include "crashhandler.h"
 #include "emulator.h"
 
-// The program: command line "eightyone [file ...]".
+// The program: command line "eightyoneplus [file ...]".
 class EightyOneApp : public wxApp
 {
 public:
@@ -123,14 +123,14 @@ static std::string DataDir()
         return eo::FromProgramDir(EO_DEFAULT_DATADIR);
 }
 
-// The user's settings directory: $XDG_CONFIG_HOME/EightyOne, or
-// ~/.config/EightyOne (macOS: ~/Library/Application Support/EightyOne;
-// Windows: %APPDATA%\EightyOne, with '/' as everywhere in the port).
+// The user's settings directory: $XDG_CONFIG_HOME/EightyOnePlus, or
+// ~/.config/EightyOnePlus (macOS: ~/Library/Application Support/EightyOnePlus;
+// Windows: %APPDATA%\EightyOnePlus, with '/' as everywhere in the port).
 static std::string ConfigDir()
 {
 #ifdef _WIN32
         const char* appData = getenv("APPDATA");
-        std::string dir = std::string(appData && *appData ? appData : ".") + "/EightyOne";
+        std::string dir = std::string(appData && *appData ? appData : ".") + "/EightyOnePlus";
         for (char& c : dir) if (c == '\\') c = '/';
         return dir;
 #endif
@@ -143,7 +143,7 @@ static std::string ConfigDir()
 #else
         else base = std::string(home ? home : ".") + "/.config";
 #endif
-        return base + "/EightyOne";
+        return base + "/EightyOnePlus";
 }
 
 void EightyOneApp::OnInitCmdLine(wxCmdLineParser& parser)
@@ -168,14 +168,14 @@ bool EightyOneApp::OnCmdLineParsed(wxCmdLineParser& parser)
 bool EightyOneApp::OnInit()
 {
         if (!wxApp::OnInit()) return false;
-        SetAppName("EightyOne");
+        SetAppName("EightyOnePlus");
         wxImage::AddHandler(new wxPNGHandler);  // the port's pictures (port/resources)
         // The gallery: default settings, not the user's, in a folder of its
         // own (removed at the end, so it must not be there already).
-        configDir_ = gallery_.empty() ? ConfigDir() : std::string((gallery_ + "/EightyOne-gallery-settings").utf8_str());
+        configDir_ = gallery_.empty() ? ConfigDir() : std::string((gallery_ + "/EightyOnePlus-gallery-settings").utf8_str());
         if (!gallery_.empty() && wxFileName::DirExists(wxString(configDir_)))
         {
-                fprintf(stderr, "eightyone: %s exists (left by a gallery that did not finish?): remove it first\n",
+                fprintf(stderr, "eightyoneplus: %s exists (left by a gallery that did not finish?): remove it first\n",
                         configDir_.c_str());
                 gallery_.clear();
                 return false;

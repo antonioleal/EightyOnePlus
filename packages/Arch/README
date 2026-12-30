@@ -9,18 +9,18 @@ Build and install (from this source tree, as a normal user):
     packages/Arch/build-pkg.sh
 
 The script copies the local source tree (../.., as it is on disk) to
-/tmp/pkg-eightyone with the PKGBUILD and runs
+/tmp/pkg-eightyoneplus with the PKGBUILD and runs
 makepkg, which installs the build dependencies and then the package with
 pacman (it asks for sudo).  The package lands in /tmp (OUTPUT=... to
 change).  To only build it:
 
     packages/Arch/build-pkg.sh --noinstall
     sudo pacman -U /tmp/eightyoneplus-1.41.000-1-x86_64.pkg.tar.zst
-    eightyone
+    eightyoneplus
 
-Contents: /usr/bin/eightyone, data (ROMs, examples, documentation) in
-/usr/share/eightyone, a desktop entry and icon, PORTING.md and the release
+Contents: /usr/bin/eightyoneplus, data (ROMs, examples, documentation) in
+/usr/share/eightyoneplus, a desktop entry and icon, PORTING.md and the release
 history in /usr/share/doc/eightyoneplus, the licences in
 /usr/share/licenses/eightyoneplus.  Remove it with
-"sudo pacman -R eightyoneplus"; the per-user data in ~/.config/EightyOne
+"sudo pacman -R eightyoneplus"; the per-user data in ~/.config/EightyOnePlus
 is left alone.

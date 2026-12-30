@@ -3,7 +3,7 @@
  * Boots a machine without any GUI, runs it for a number of frames and
  * writes the final screen to a PPM file.  Used to test the emulation core.
  *
- *   eightyone-headless [--data DIR] [--machine zx81|zx80|spec48|spec128|ace]
+ *   eightyoneplus-headless [--data DIR] [--machine zx81|zx80|spec48|spec128|ace]
  *                      [--frames N] [--ppm FILE] [--ascii] [--type TEXT]
  *                      [--load TAPE] [--no-flash]
  *
@@ -99,7 +99,7 @@ public:
 // Prints the options and exits with status 2.
 static void usage()
 {
-        fprintf(stderr, "usage: eightyone-headless [--data DIR] [--machine zx81|zx80|spec48|spec128|ace]\n"
+        fprintf(stderr, "usage: eightyoneplus-headless [--data DIR] [--machine zx81|zx80|spec48|spec128|ace]\n"
                         "                          [--frames N] [--ppm FILE] [--ascii] [--type TEXT]\n"
                         "                          [--load TAPE] [--no-flash]\n");
         exit(2);
@@ -145,11 +145,11 @@ int main(int argc, char** argv)
 
 #ifdef _WIN32
         const char* appData = getenv("APPDATA");
-        std::string config = std::string(appData && *appData ? appData : ".") + "/eightyone-headless";
+        std::string config = std::string(appData && *appData ? appData : ".") + "/eightyoneplus-headless";
         for (char& c : config) if (c == '\\') c = '/';
 #else
         const char* home = getenv("HOME");
-        std::string config = std::string(home ? home : "/tmp") + "/.config/eightyone-headless";
+        std::string config = std::string(home ? home : "/tmp") + "/.config/eightyoneplus-headless";
 #endif
 
         if (!eo::Initialise(data, config)) return 1;

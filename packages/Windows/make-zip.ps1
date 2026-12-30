@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-make-zip.ps1 - build EightyOne.exe and put it, with its ROMs, examples and
+make-zip.ps1 - build EightyOnePlus.exe and put it, with its ROMs, examples and
 documentation, in a portable zip: EightyOnePlus-<version>-windows-<arch>.zip.
 
 .DESCRIPTION
@@ -58,10 +58,10 @@ try {
     }
 
     # The PE header's machine field: the program is the architecture's own code.
-    $Exe = Join-Path $Build 'EightyOne.exe'
+    $Exe = Join-Path $Build 'EightyOnePlus.exe'
     $bytes = [IO.File]::ReadAllBytes($Exe)
     $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
-    if ($machine -ne @{ x64 = 0x8664; arm64 = 0xAA64 }[$Arch]) { throw "EightyOne.exe is not $Arch code" }
+    if ($machine -ne @{ x64 = 0x8664; arm64 = 0xAA64 }[$Arch]) { throw "EightyOnePlus.exe is not $Arch code" }
 
     Write-Host "==> Making $Name.zip"
     $Stage = Join-Path $Build 'zip'

@@ -24,8 +24,8 @@ BEGIN
       VALUE "FileVersion",      "@PROJECT_VERSION@"
       VALUE "ProductName",      "EightyOne+"
       VALUE "ProductVersion",   "@PROJECT_VERSION@"
-      VALUE "InternalName",     "EightyOne"
-      VALUE "OriginalFilename", "EightyOne.exe"
+      VALUE "InternalName",     "EightyOnePlus"
+      VALUE "OriginalFilename", "EightyOnePlus.exe"
       VALUE "LegalCopyright",   "GNU General Public License, version 2 or later"
     END
   END

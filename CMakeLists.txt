@@ -471,12 +471,12 @@ else()
   file(RELATIVE_PATH EO_DATADIR_DEFINE ${CMAKE_CURRENT_BINARY_DIR} ${SRC})
 endif()
 
-add_executable(eightyone-headless ${PORT}/headless/main.cpp ${EO_WIN_MANIFEST})
-target_link_libraries(eightyone-headless PRIVATE eo_core)
-target_include_directories(eightyone-headless PRIVATE ${EO_INCLUDE_DIRS})
-target_compile_options(eightyone-headless PRIVATE ${EO_POSIX_FIRST})
-target_compile_definitions(eightyone-headless PRIVATE EO_LINUX_PORT)
-target_compile_definitions(eightyone-headless PRIVATE EO_DEFAULT_DATADIR="${EO_DATADIR_DEFINE}/")
+add_executable(eightyoneplus-headless ${PORT}/headless/main.cpp ${EO_WIN_MANIFEST})
+target_link_libraries(eightyoneplus-headless PRIVATE eo_core)
+target_include_directories(eightyoneplus-headless PRIVATE ${EO_INCLUDE_DIRS})
+target_compile_options(eightyoneplus-headless PRIVATE ${EO_POSIX_FIRST})
+target_compile_definitions(eightyoneplus-headless PRIVATE EO_LINUX_PORT)
+target_compile_definitions(eightyoneplus-headless PRIVATE EO_DEFAULT_DATADIR="${EO_DATADIR_DEFINE}/")
 
 # ------------------------------------------------------------------ tests ---
 enable_testing()
@@ -536,7 +536,7 @@ if(EO_BUILD_GUI)
   endif()
   find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3)
 
-  add_executable(eightyone WIN32 MACOSX_BUNDLE
+  add_executable(eightyoneplus WIN32 MACOSX_BUNDLE
     ${PORT}/gui/app.cpp
     ${PORT}/gui/mainframe.cpp
     ${PORT}/gui/displaypanel.cpp
@@ -550,26 +550,26 @@ if(EO_BUILD_GUI)
   if(APPLE)
     # Objective-C++: Cocoa details wxWidgets leaves out.
     enable_language(OBJCXX)
-    target_sources(eightyone PRIVATE ${PORT}/gui/macchoice.mm ${PORT}/gui/capture_mac.mm)
-    target_sources(eightyone PRIVATE ${PORT}/gui/crashhandler.cpp)
+    target_sources(eightyoneplus PRIVATE ${PORT}/gui/macchoice.mm ${PORT}/gui/capture_mac.mm)
+    target_sources(eightyoneplus PRIVATE ${PORT}/gui/crashhandler.cpp)
   elseif(WIN32)
-    target_sources(eightyone PRIVATE ${PORT}/gui/capture_win.cpp ${PORT}/gui/crashhandler_win.cpp)
-    target_link_libraries(eightyone PRIVATE dbghelp)   # the crash report's minidump
+    target_sources(eightyoneplus PRIVATE ${PORT}/gui/capture_win.cpp ${PORT}/gui/crashhandler_win.cpp)
+    target_link_libraries(eightyoneplus PRIVATE dbghelp)   # the crash report's minidump
     # Icon, version, wxWidgets' resources; the manifest (port/resources/windows).
     set(EO_WIN_RESOURCES ${PORT}/resources/windows)
     configure_file(${EO_WIN_RESOURCES}/EightyOne.rc.in ${CMAKE_CURRENT_BINARY_DIR}/EightyOne.rc @ONLY)
-    target_sources(eightyone PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/EightyOne.rc
+    target_sources(eightyoneplus PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/EightyOne.rc
                                      ${EO_WIN_RESOURCES}/EightyOne.manifest)
     set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/EightyOne.rc PROPERTIES
       OBJECT_DEPENDS ${EO_WIN_RESOURCES}/EightyOne.ico)
-    set_target_properties(eightyone PROPERTIES OUTPUT_NAME EightyOne)
+    set_target_properties(eightyoneplus PROPERTIES OUTPUT_NAME EightyOnePlus)
   else()
-    target_sources(eightyone PRIVATE ${PORT}/gui/capture.cpp ${PORT}/gui/crashhandler.cpp)
+    target_sources(eightyoneplus PRIVATE ${PORT}/gui/capture.cpp ${PORT}/gui/crashhandler.cpp)
   endif()
-  set_target_properties(eightyone PROPERTIES EO_UTF8 ON)   # (Windows: see above)
+  set_target_properties(eightyoneplus PROPERTIES EO_UTF8 ON)   # (Windows: see above)
   if(NOT WIN32)
     # Function names in crash reports (crashhandler.cpp).
-    set_target_properties(eightyone PROPERTIES ENABLE_EXPORTS ON)
+    set_target_properties(eightyoneplus PROPERTIES ENABLE_EXPORTS ON)
   endif()
   # The form view (and the form gallery) work directly on the headless VCL
   # controls: they alone see the compatibility headers (included after the
@@ -595,20 +595,20 @@ if(EO_BUILD_GUI)
   # The GUI sees only the emulator API, not the Win32/VCL compatibility
   # headers (their macros and type names would clash with wx).
   # (${SRC} for zx81config.h's machine constants only.)
-  target_include_directories(eightyone PRIVATE ${PORT}/gui ${SRC})
-  target_link_libraries(eightyone PRIVATE eo_core ${wxWidgets_LIBRARIES} SDL3::SDL3)
+  target_include_directories(eightyoneplus PRIVATE ${PORT}/gui ${SRC})
+  target_link_libraries(eightyoneplus PRIVATE eo_core ${wxWidgets_LIBRARIES} SDL3::SDL3)
   # wxGTK: the form view makes GTK's text boxes as compact as the Windows
   # ones the forms were laid out for (formview.cpp, CompactStyle).
   find_package(PkgConfig)
   if(PkgConfig_FOUND AND NOT APPLE)
     pkg_check_modules(GTK3 IMPORTED_TARGET gtk+-3.0)
     if(GTK3_FOUND)
-      target_link_libraries(eightyone PRIVATE PkgConfig::GTK3)
-      target_compile_definitions(eightyone PRIVATE EO_HAVE_GTK3)
+      target_link_libraries(eightyoneplus PRIVATE PkgConfig::GTK3)
+      target_compile_definitions(eightyoneplus PRIVATE EO_HAVE_GTK3)
     endif()
   endif()
   if(APPLE)
-    # EightyOne.app: the program in Contents/MacOS, its icon and data (ROMs,
+    # EightyOnePlus.app: the program in Contents/MacOS, its icon and data (ROMs,
     # examples, documentation) in Contents/Resources, so the app can be
     # moved anywhere, e.g. to /Applications.
     set(EO_BUNDLE_ID "io.github.antonioleal.EightyOnePlus" CACHE STRING "The macOS app's bundle identifier")
@@ -618,8 +618,8 @@ if(EO_BUILD_GUI)
     # The icon, in every size from the 1024-pixel rendering of
     # port/resources/macos/EightyOne.svg (sips and iconutil come with macOS).
     set(EO_ICON_PNG ${PORT}/resources/macos/EightyOne-1024.png)
-    set(EO_ICONSET ${CMAKE_CURRENT_BINARY_DIR}/EightyOne.iconset)
-    set(EO_ICNS ${CMAKE_CURRENT_BINARY_DIR}/EightyOne.icns)
+    set(EO_ICONSET ${CMAKE_CURRENT_BINARY_DIR}/EightyOnePlus.iconset)
+    set(EO_ICNS ${CMAKE_CURRENT_BINARY_DIR}/EightyOnePlus.icns)
     set(EO_ICON_COMMANDS)
     foreach(size_name 16:icon_16x16 32:icon_16x16@2x 32:icon_32x32 64:icon_32x32@2x
                       128:icon_128x128 256:icon_128x128@2x 256:icon_256x256 512:icon_256x256@2x
@@ -636,10 +636,10 @@ if(EO_BUILD_GUI)
       COMMAND iconutil -c icns -o ${EO_ICNS} ${EO_ICONSET}
       DEPENDS ${EO_ICON_PNG}
       COMMENT "Making the app icon")
-    target_sources(eightyone PRIVATE ${EO_ICNS})
+    target_sources(eightyoneplus PRIVATE ${EO_ICNS})
     set_source_files_properties(${EO_ICNS} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-    set_target_properties(eightyone PROPERTIES
-      OUTPUT_NAME EightyOne
+    set_target_properties(eightyoneplus PROPERTIES
+      OUTPUT_NAME EightyOnePlus
       MACOSX_BUNDLE_INFO_PLIST ${EO_PLIST})
 
     # The data (about 8 MB), brought up to date in the app at every build:
@@ -647,24 +647,24 @@ if(EO_BUILD_GUI)
     # deleted.  Unpacked copies of the large example disk images are left
     # out (each user's copy of Examples gets them from the .tar.xz on first
     # run).
-    set(EO_RESOURCES $<TARGET_BUNDLE_CONTENT_DIR:eightyone>/Resources)
+    set(EO_RESOURCES $<TARGET_BUNDLE_CONTENT_DIR:eightyoneplus>/Resources)
     set(EO_DATA_COMMANDS)
     foreach(dir ROMs "ROM Cartridges" Documentation NV_Memory ZXpand_SD_Card Examples)
       list(APPEND EO_DATA_COMMANDS COMMAND rsync -a --delete
            --exclude divIDETest.hdf --exclude ZXCFTest.hdf --exclude FatTest.vhd
            "${SRC}/${dir}/" "${EO_RESOURCES}/${dir}/")
     endforeach()
-    add_custom_target(eightyone-data ALL
+    add_custom_target(eightyoneplus-data ALL
       ${EO_DATA_COMMANDS}
       COMMAND rsync -a "${SRC}/Release history.txt" "${EO_RESOURCES}/"
-      COMMENT "Updating the data in EightyOne.app"
+      COMMENT "Updating the data in EightyOnePlus.app"
       VERBATIM)
-    add_dependencies(eightyone-data eightyone)
-    target_compile_definitions(eightyone PRIVATE EO_DEFAULT_DATADIR="../Resources/")
+    add_dependencies(eightyoneplus-data eightyoneplus)
+    target_compile_definitions(eightyoneplus PRIVATE EO_DEFAULT_DATADIR="../Resources/")
   else()
-    target_compile_definitions(eightyone PRIVATE EO_DEFAULT_DATADIR="${EO_DATADIR_DEFINE}/")
+    target_compile_definitions(eightyoneplus PRIVATE EO_DEFAULT_DATADIR="${EO_DATADIR_DEFINE}/")
   endif()
-  target_compile_options(eightyone PRIVATE ${EO_WARNINGS})
+  target_compile_options(eightyoneplus PRIVATE ${EO_WARNINGS})
 
   # The SDL3 game controller source, tested with SDL's virtual gamepad.
   add_executable(eo-gamepad-tests ${PORT}/tests/gamepad_tests.cpp ${PORT}/gui/gamepads.cpp)
@@ -677,9 +677,9 @@ endif()
 
 # ------------------------------------------------------------- install ---
 # make install: the program, a desktop entry and its icon; with
-# -DEO_DATADIR=<dir> (e.g. /usr/share/eightyone, as the Linux packages
+# -DEO_DATADIR=<dir> (e.g. /usr/share/eightyoneplus, as the Linux packages
 # use) also the data it reads there.  Folders the emulator writes
-# to (and the examples) are copied to each user's ~/.config/EightyOne on
+# to (and the examples) are copied to each user's ~/.config/EightyOnePlus on
 # first run (seedUserFolders in port/core/emulator.cpp).
 include(GNUInstallDirs)
 if(WIN32)
@@ -690,16 +690,16 @@ if(APPLE)
   # macOS: the app is self-contained; "cmake --install" puts it in
   # <prefix>/Applications (packages/macOS makes a disk image instead).
   if(EO_BUILD_GUI)
-    install(TARGETS eightyone BUNDLE DESTINATION Applications)
+    install(TARGETS eightyoneplus BUNDLE DESTINATION Applications)
   endif()
   return()
 endif()
 if(EO_BUILD_GUI)
-  install(TARGETS eightyone RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+  install(TARGETS eightyoneplus RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
-install(FILES ${PORT}/resources/eightyone.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES ${PORT}/resources/eightyoneplus.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES ${PORT}/resources/zx81.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/128x128/apps
-        RENAME eightyone.png)
+        RENAME eightyoneplus.png)
 if(EO_DATADIR AND NOT EO_DATADIR STREQUAL SRC)
   install(DIRECTORY ${SRC}/ROMs "${SRC}/ROM Cartridges" ${SRC}/Documentation
                     ${SRC}/NV_Memory ${SRC}/ZXpand_SD_Card

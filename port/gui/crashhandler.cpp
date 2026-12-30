@@ -2,9 +2,9 @@
  *
  * A crash writes <config>/crash.log: the signal and faulting address, a
  * backtrace (function names thanks to -rdynamic; turn addresses into source
- * lines with "addr2line -f -C -e build/eightyone ADDRESS", run in build/)
+ * lines with "addr2line -f -C -e build/eightyoneplus ADDRESS", run in build/)
  * and /proc/self/maps for addresses in shared libraries (macOS: the
- * program's load address, for "atos -o EightyOne.app/Contents/MacOS/EightyOne
+ * program's load address, for "atos -o EightyOnePlus.app/Contents/MacOS/EightyOnePlus
  * -l LOADADDRESS ADDRESS").  The handler only
  * uses async-signal-safe calls (backtrace() is primed at installation so it
  * does not load libgcc inside the handler), runs on its own stack so a

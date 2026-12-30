@@ -94,16 +94,16 @@ find -L . \
  \( -perm 666 -o -perm 664 -o -perm 640 -o -perm 600 -o -perm 444 \
   -o -perm 440 -o -perm 400 \) -exec chmod 644 {} \+
 
-# The data (ROMs, documentation, examples) goes to /usr/share/eightyone;
+# The data (ROMs, documentation, examples) goes to /usr/share/eightyoneplus;
 # each user gets writable copies of the examples, the non-volatile memory
-# images and the ZXpand SD card in ~/.config/EightyOne on first run.
+# images and the ZXpand SD card in ~/.config/EightyOnePlus on first run.
 mkdir -p build
 cd build
   cmake \
     -DCMAKE_C_FLAGS:STRING="$SLKCFLAGS" \
     -DCMAKE_CXX_FLAGS:STRING="$SLKCFLAGS" \
     -DCMAKE_INSTALL_PREFIX=/usr \
-    -DEO_DATADIR=/usr/share/eightyone \
+    -DEO_DATADIR=/usr/share/eightyoneplus \
     -DCMAKE_BUILD_TYPE=Release ..
   make
   make install/strip DESTDIR=$PKG

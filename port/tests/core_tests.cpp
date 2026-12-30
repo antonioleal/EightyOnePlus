@@ -2196,7 +2196,7 @@ static void testQuestions(QuietHost& host)
         P3Drive->HD0FSBtnClick(P3Drive);
         CHECK(host.fileDialogs == dialogs + 1 && P3Drive->HD0Text->Text == before,
               "hard disk picker cancelled: no image attached");
-        host.chooseFile = "/nonexistent-eightyone-test/disk";
+        host.chooseFile = "/nonexistent-eightyoneplus-test/disk";
         host.answer = HostCancel;
         host.lastQuestion.clear();
         P3Drive->HD0FSBtnClick(P3Drive);
@@ -2216,11 +2216,11 @@ int main()
 
 #ifdef _WIN32
         const char* tmp = getenv("TEMP");
-        std::string config = std::string(tmp && *tmp ? tmp : "C:\\Windows\\Temp") + "\\eightyone-tests";
+        std::string config = std::string(tmp && *tmp ? tmp : "C:\\Windows\\Temp") + "\\eightyoneplus-tests";
         for (char& c : config) if (c == '\\') c = '/';
 #else
         const char* tmp = getenv("TMPDIR");
-        std::string config = std::string(tmp && *tmp ? tmp : "/tmp") + "/eightyone-tests";
+        std::string config = std::string(tmp && *tmp ? tmp : "/tmp") + "/eightyoneplus-tests";
 #endif
         // Start from upstream defaults, not a previous run's settings.
         remove((config + "/EightyOne.ini").c_str());

@@ -17,8 +17,8 @@
 #   -j N            parallel jobs (default: number of CPUs)
 #   -h, --help      show this help
 #
-# Output goes to ./build: the emulator (eightyone on Linux, EightyOne.app on
-# macOS), eightyone-headless and eo-core-tests.  On macOS the first build
+# Output goes to ./build: the emulator (eightyoneplus on Linux, EightyOnePlus.app on
+# macOS), eightyoneplus-headless and eo-core-tests.  On macOS the first build
 # also builds wxWidgets and SDL3 into ./deps (tools/macos/build-deps.sh;
 # once, ~15 minutes); on Linux they come from the distribution.
 
@@ -146,10 +146,10 @@ if [ "$TEST" = 1 ]; then
         (cd "$BUILD_DIR" && "$CTEST" --output-on-failure)
 fi
 
-if [ -d "$BUILD_DIR/EightyOne.app" ]; then
-        echo "==> Done: open $BUILD_DIR/EightyOne.app"
-elif [ -x "$BUILD_DIR/eightyone" ]; then
-        echo "==> Done: run $BUILD_DIR/eightyone"
+if [ -d "$BUILD_DIR/EightyOnePlus.app" ]; then
+        echo "==> Done: open $BUILD_DIR/EightyOnePlus.app"
+elif [ -x "$BUILD_DIR/eightyoneplus" ]; then
+        echo "==> Done: run $BUILD_DIR/eightyoneplus"
 else
-        echo "==> Done: $BUILD_DIR/eightyone-headless (GUI not built)"
+        echo "==> Done: $BUILD_DIR/eightyoneplus-headless (GUI not built)"
 fi

@@ -10,13 +10,13 @@ Build (from this source tree on the Mint machine):
     packages/Mint/build-deb.sh
 
 The script copies the local source tree (../.., as it is on disk) to
-/tmp/deb-eightyone, adds the debian/ directory, installs the build
+/tmp/deb-eightyoneplus, adds the debian/ directory, installs the build
 dependencies (sudo, via mk-build-deps) and runs dpkg-buildpackage.
 
 The package lands in /tmp (OUTPUT=... to change).  To install:
 
     sudo apt install /tmp/eightyoneplus_1.41.000-2~mint27_amd64.deb
-    eightyone
+    eightyoneplus
 
 Contents and removal are as in packages/Debian/README.
 

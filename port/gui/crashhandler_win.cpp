@@ -2,7 +2,7 @@
  *
  * A crash writes <config>/crash.log: the exception and its address, and a
  * backtrace (innermost first), each address as "module+offset" (turn those
- * of EightyOne.exe into source lines with the program's .pdb, e.g. in
+ * of EightyOnePlus.exe into source lines with the program's .pdb, e.g. in
  * Visual Studio or WinDbg: "ln EightyOne+0x1234"); and <config>/crash.dmp,
  * a minidump to open in Visual Studio or WinDbg.  Aborts (abort(), a
  * failed assertion) are reported too, and room is kept on the stack so a
@@ -35,7 +35,7 @@ void put(HANDLE file, const char* s)
         if (file != INVALID_HANDLE_VALUE && s) WriteFile(file, s, (DWORD)strlen(s), &written, NULL);
 }
 
-// "EightyOne.exe+0x1234" for a code address ("0x..." outside any module).
+// "EightyOnePlus.exe+0x1234" for a code address ("0x..." outside any module).
 void putAddress(HANDLE file, DWORD64 address)
 {
         char line[MAX_PATH + 64];
