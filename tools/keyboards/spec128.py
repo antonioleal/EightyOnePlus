@@ -17,6 +17,10 @@ the sides, the panel above and below), then made darker by a tone curve
 
 specPlus2kb is the Spectrum +2 (scans/SpectrumPlus2.jpg, 2201x911), with 40
 photo px of the case beside the key block, and retouched by hand since.
+specPlus2kbSpanish is the Spanish +2 (scans/SpectrumPlus2_Spanish.jpg,
+1871x739): its case below the keys is shallow, so the cut was made with the
+keys lower ('lower'); after the hand retouch its top was trimmed and the
+bottom extended with the case's own grain, for the English +2's border.
 
 spec128kbArabic is the English map with the Arabic letters drawn on it
 (see ARABIC below).
@@ -46,6 +50,11 @@ PHOTOS = {
                         top=(352.0, -0.00578), bottom=(815.7, -0.00800),
                         left=(137.7, 0.00059), right=(1377.5, 0.00870),
                         margin=40),     # more of the case round the key block
+    'specPlus2kbSpanish': dict(scan='SpectrumPlus2_Spanish.jpg',
+                               top=(274.7, 0.00440), bottom=(674.0, 0.00057),
+                               left=(97.3, 0.01100), right=(1178.6, 0.00382),
+                               margin=35,   # as the English +2's (a smaller photo)
+                               lower=12),   # the case below the keys is shallow (see above)
 }
 # The Arabic 128: the English map with the red Arabic letters drawn on it.
 # The photos of Arabic 128s (scans/Spectrum128_Arabic.jpg, and
@@ -111,7 +120,7 @@ def main():
     if SCALE is None:                   # the others made the English map's size
         SCALE = WIDTH / ow
         oh = HEIGHT / SCALE
-    my = (oh - h) / 2
+    my = (oh - h) / 2 + P.get('lower', 0)    # 'lower': the keys lower in the map (more case above)
     # Output pixel -> photo pixel: the homography taking the block's place
     # in the output to its corners in the photo.
     dst = [(MARGIN_X, my), (MARGIN_X + w, my), (MARGIN_X, my + h), (MARGIN_X + w, my + h)]

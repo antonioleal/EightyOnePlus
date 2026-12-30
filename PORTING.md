@@ -564,7 +564,9 @@ Arabic 128's (`spec128kbArabic`) is the English one with the red Arabic
 letters drawn on it in a font, where the real stickers have them (the
 stickers in the photos too worn to cut out).  The Spectrum +2's
 (`specPlus2kb`) is a photo of the real computer cut the same way, with
-more of the case around the keys, then retouched by hand.
+more of the case around the keys, then retouched by hand; the Spanish
++2's (`specPlus2kbSpanish`) likewise, from a photo of the real Spanish
+computer.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)

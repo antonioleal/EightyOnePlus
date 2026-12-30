@@ -27,7 +27,7 @@ pictures, see tools/pictures/README): enlarged four times with Scale2x, as the
 program used to do when showing them large: sharp edges, rounded letters.
 With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
-the +2's Spanish and Arabic, the +3 (also Spanish and Arabic),
+the +2's Arabic, the +3 (also Spanish and Arabic),
 KeypadUk, KeypadSpanish and zx80IntegralFunctions.
 
 Done so far: zx81kb (ZX81), zx81zxpandkb (ZX81 with a ZXpand), ts1000kb
@@ -108,7 +108,11 @@ its sticker is, the letters checked on the clearer photo, a few moved by
 hand where they crowded the print; specPlus2kb (Spectrum +2), a photo of
 the real computer (scans/SpectrumPlus2.jpg) cut the same way, with more of
 the case around the keys and darkened to the same median grey (spec128.py
-specPlus2kb), then retouched by hand.
+specPlus2kb), then retouched by hand; specPlus2kbSpanish (Spanish Spectrum
++2), the same from a photo of the real Spanish computer
+(scans/SpectrumPlus2_Spanish.jpg, its own legends: BORRAR, EXTRA, INTRO,
+MAYUSCULAS, SIMB ...), its border made the English +2's (the case below
+the keys extended).
 
 
 Adding a keyboard
