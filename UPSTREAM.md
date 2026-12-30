@@ -482,10 +482,34 @@ searched the whole tree).  Upstream's current tree has none left either.
 
 **Decision:** no change (2026-12-30).
 
+### #10 Reset does not occur after change hardware settings if another tab switched to
+
+<https://github.com/charlierobson/EightyOne/issues/10> (closed, 2018-02-17)
+
+**Labels:** bug
+
+**The issue:** after changing the machine in the Hardware window, then
+switching to another tab and changing something there, the new machine
+was not reset.  Closed upstream: could not be reproduced, "no defect
+found".
+
+**In EightyOne+:** works.  Switching tabs has no handler of its own in
+the Hardware window (`src/HW_.cpp`), and the flag that asks for the
+reset only ever gets set by later changes (`UpdateApplyButton`), never
+cleared, until OK or Apply has done it (or the window is opened again,
+or Restore is pressed).  In the core tests, starting on a ZX81, I
+opened the window, chose the Spectrum 48K on the Sinclair tab, switched
+to the Timex tab, then changed Protect ROM on the Advanced Settings tab
+and pressed OK; and the same with the Protect ROM change made first.
+Both times the machine became a Spectrum and started its ROM, and the
+Protect ROM change was kept.
+
+**Decision:** no change (2026-12-30).
+
 ## Issues still to review
 
 Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
-#9, #10.
+#9.
 
 ## Faults found in EightyOne+
 
