@@ -601,9 +601,31 @@ to what Continuous says.  The core tests (`debugger`) step 3000 times
 with both boxes ticked: no step stops in the display file, each ends
 within 3 frames, and Run works at the first click during a step.
 
+### #2 Performing a reset does not always turn off AY sound
+
+<https://github.com/charlierobson/EightyOne/issues/2> (closed, 2018-02-17)
+
+**Labels:** bug
+
+**The issue:** a reset doesn't always stop the AY if it was playing.
+Upstream closed it in 2018: the sound now stops on a hard reset.
+
+**In EightyOne+:** checked in the core tests (a tone on the AY, then
+the Control menu's own reset handlers) for the Spectrum 128, TS2068,
+Spectrum 48 with ZonX and Fuller, ZX81 with Quicksilva and ZonX, and
+the Ace's user AY.  Hard Reset (`HardReset1Click`, through
+`Sound.InitDevices()`) silences every one.  Soft Reset silences only
+the Spectrum 128's own AY, as upstream's code means it to (`if
+(machine.aytype==AY_TYPE_SINCLAIR) Sound.AYReset();`): it is the RESET
+line, and the ZX81's edge connector has no reset line for its add-ons.
+Whether the TS2068's own AY should also go quiet on its RESET line, I
+haven't been able to confirm, so I left it as upstream has it.
+
+**Decision:** no change.
+
 ## Issues still to review
 
-Issues labelled enhancement are not reviewed.  Left: #1, #2.
+Issues labelled enhancement are not reviewed.  Left: #1.
 
 ## Faults found in EightyOne+
 
