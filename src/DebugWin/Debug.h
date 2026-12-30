@@ -360,6 +360,7 @@ private:	// User declarations
 public:		// User declarations
         __fastcall TDbg(TComponent* Owner);
         int NMIRetAddr, INTRetAddr;
+        int NMIRetSP, INTRetSP;         // where the return address was pushed
         void UpdateVals(void);
         bool DoNext;
 

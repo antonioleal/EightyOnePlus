@@ -1859,6 +1859,47 @@ static void testDebugger()
 
         Dbg->DelBreakPoint(0);
 
+        // Skip NMI and Skip INT (upstream issue #4): in SLOW mode the ZX81's
+        // display is drawn by NMIs and INTs that nest or return elsewhere.
+        // Stepping must still come back to the program (not to the display
+        // file, at 8000h and up), each step soon, and Run must work at once
+        // while a step is still skipping.
+        Dbg->SkipNMIBtn->Checked = true;
+        Dbg->SkipINTBtn->Checked = true;
+        int longest = 0, inDisplay = 0, pending = -1;
+        for (int st = 0; st < 3000; st++)
+        {
+                int n = 0;
+                Dbg->SingleStepClick(NULL);
+                while (n < 5000 && !(emulation_stop && !Dbg->DoNext)) { frames(1); n++; }
+                if (n > longest) longest = n;
+                if (z80.pc.w >= 0x8000) inDisplay++;
+                if (n > 1 && pending < 0) pending = st;
+        }
+        printf("  (3000 steps skipping: longest %d frames, %d in the display file)\n", longest, inDisplay);
+        CHECK(pending >= 0, "skipping: some steps run through the display");
+        CHECK(inDisplay == 0, "skipping: no step stops in the display file");
+        CHECK(longest <= 3, "skipping: every step ends within 3 frames");
+
+        bool caught = false;
+        for (int st = 0; st < 3000 && !caught; st++)
+        {
+                Dbg->SingleStepClick(NULL);
+                frames(1);
+                if (emulation_stop && !Dbg->DoNext) continue;   // a step that ended
+                caught = true;
+                Dbg->RunStopClick(NULL);                        // the button still says Run
+                CHECK(emulation_stop && !Dbg->DoNext, "Run during a skipping step: stopped, the step dropped");
+                Dbg->RunStopClick(NULL);
+                frames(20);
+                CHECK(!emulation_stop && emulator.single_step == 0, "Run during a skipping step: runs on the next click");
+                Dbg->RunStopClick(NULL);                        // stop again
+        }
+        CHECK(caught, "a step still skipping was caught");
+        Dbg->SkipNMIBtn->Checked = false;
+        Dbg->SkipINTBtn->Checked = false;
+        CHECK(emulation_stop, "stopped again");
+
         // The register menu's "Break On Write": a write breakpoint (the
         // breakpoint type is the menu item's Tag, from the .dfm).
         Dbg->MemDumpPopup->Tag = 0x4100;

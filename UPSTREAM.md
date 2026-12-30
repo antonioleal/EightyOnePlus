@@ -560,9 +560,50 @@ player and the ZX81's display, that have nothing to do with closing.)
 
 **Decision:** no change (2026-12-30).
 
+### #4 Emulator sometimes locks up while debugging
+
+<https://github.com/charlierobson/EightyOne/issues/4> (open, 2018-02-17)
+
+**Labels:** bug
+
+**The issue:** after a lot of stepping, mostly with Skip NMI and Skip
+INT both ticked, the emulator stops responding to the debugger's Run
+button and only recovers when the Debug window is closed.
+
+**In EightyOne+:** the same, and reproduced in the core tests on a
+ZX81 in SLOW mode with both boxes ticked: of 3000 steps, about two
+thirds stopped in the display file (8000h and up) rather than in the
+program, a step could take 2750 frames (nearly a minute) with nothing
+shown, and Run seemed to do nothing.  The causes, in
+`src/DebugWin/Debug.cpp`:
+
+- A skip ends when the PC gets back to the return address saved at
+  0066h or 0038h.  The ZX81's display NMI waits at a HALT that the next
+  NMI interrupts, and that NMI replaced the saved return address, so
+  the skip ended inside the NMI routine.
+- The ZX81's last display INT of a frame drops its return address
+  (`POP HL`) and returns elsewhere (`RET Z`).  The saved address was
+  never reached, so everything until the next frame's display ran
+  unseen, and the step ended in the display file.
+- A step skipping an interrupt ran at single-step pace, one instruction
+  a frame, so skipping one display took minutes.
+- During such a step the window still showed Run.  Clicking it stopped
+  the emulation but left the step pending, so the next click ran one
+  instruction and stopped again.  Closing the window clears the single
+  step, which is why that recovered.
+
+**Decision:** fixed (2026-12-30), in `src/DebugWin/Debug.cpp` and
+`src/DebugWin/Debug.h`: an NMI or INT during a skip keeps the first
+one's return address; a skip also ends once the stack has gone past
+that address (the SP is saved with it); a step that is skipping runs at
+full speed; and Run drops a pending step and sets the single step back
+to what Continuous says.  The core tests (`debugger`) step 3000 times
+with both boxes ticked: no step stops in the display file, each ends
+within 3 frames, and Run works at the first click during a step.
+
 ## Issues still to review
 
-Issues labelled enhancement are not reviewed.  Left: #1, #2, #4.
+Issues labelled enhancement are not reviewed.  Left: #1, #2.
 
 ## Faults found in EightyOne+
 

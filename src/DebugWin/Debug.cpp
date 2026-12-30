@@ -89,25 +89,37 @@ int RetExecuted;
 int StackChange;
 }
 
+// A skipped interrupt is over when it gets back to its return address, or
+// when the stack has gone past that address (the routine dropped it and
+// returned elsewhere, as the ZX81's last display INT of a frame does).
+static bool SkipEnded(int retAddr, int retSP)
+{
+        int popped = (WORD)(z80.sp.w - retSP);
+        return z80.pc.w == retAddr || (popped > 2 && popped < 0x8000);
+}
+
 void DebugUpdate(void)
 {
         static int lastpc;
         int i;
 
-        if (z80.pc.w==0x66 && Dbg->SkipNMIBtn->Checked)
+        // (an NMI during the skip, as in the ZX81's display, keeps the first one's return)
+        if (z80.pc.w==0x66 && Dbg->SkipNMIBtn->Checked && Dbg->NMIRetAddr==-1)
         {
-                Dbg->NMIRetAddr = getbyte(z80.sp.w) + 256*getbyte(z80.sp.w + 1);
+                Dbg->NMIRetAddr = getbyte(z80.sp.w) + 256*getbyte((WORD)(z80.sp.w + 1));
+                Dbg->NMIRetSP = z80.sp.w;
         }
-        if (z80.pc.w == Dbg->NMIRetAddr || !Dbg->SkipNMIBtn->Checked)
+        else if (Dbg->NMIRetAddr != -1 && (!Dbg->SkipNMIBtn->Checked || SkipEnded(Dbg->NMIRetAddr, Dbg->NMIRetSP)))
         {
                 Dbg->NMIRetAddr=-1;
         }
 
-        if (z80.pc.w==0x38 && Dbg->SkipINTBtn->Checked)
+        if (z80.pc.w==0x38 && Dbg->SkipINTBtn->Checked && Dbg->INTRetAddr==-1)
         {
-                Dbg->INTRetAddr = getbyte(z80.sp.w) + 256*getbyte(z80.sp.w + 1);
+                Dbg->INTRetAddr = getbyte(z80.sp.w) + 256*getbyte((WORD)(z80.sp.w + 1));
+                Dbg->INTRetSP = z80.sp.w;
         }
-        if (z80.pc.w == Dbg->INTRetAddr || !Dbg->SkipINTBtn->Checked)
+        else if (Dbg->INTRetAddr != -1 && (!Dbg->SkipINTBtn->Checked || SkipEnded(Dbg->INTRetAddr, Dbg->INTRetSP)))
         {
                 Dbg->INTRetAddr=-1;
         }
@@ -163,7 +175,13 @@ void DebugUpdate(void)
                 Dbg->RunStopClick(NULL);
         }
 
-        if (Dbg->NMIRetAddr!=-1 || Dbg->INTRetAddr!=-1) return;
+        if (Dbg->NMIRetAddr!=-1 || Dbg->INTRetAddr!=-1)
+        {
+                // a step skipping an interrupt runs it at full speed, not an
+                // instruction a frame (the ZX81's display would take minutes)
+                if (Dbg->DoNext) emulator.single_step = 0;
+                return;
+        }
 
         if (Dbg->DoNext)
         {
@@ -1318,6 +1336,7 @@ __fastcall TDbg::TDbg(TComponent* Owner)
         DoNext=false;
         Breakpoints=0;
         NMIRetAddr=INTRetAddr=-1;
+        NMIRetSP=INTRetSP=0;
 
         ini = new TIniFile(emulator.inipath);
         LoadSettings(ini);
@@ -1337,6 +1356,8 @@ __fastcall TDbg::TDbg(TComponent* Owner)
 void __fastcall TDbg::RunStopClick(TObject *Sender)
 {
         StepOutRequested = 0;
+        DoNext = false;         // a step still running (skipping an interrupt) ends here
+        emulator.single_step = (CFGBYTE)(Continuous->Checked ? 1 : 0);
 
         emulation_stop = !emulation_stop;
         if(!emulation_stop)
