@@ -282,6 +282,14 @@ void TIF1::SendSerialData(unsigned char Data, int rate)
         switch(RS232Port)
         {
         case PORTFILE:
+                // Created (or emptied) only when the machine first sends
+                // something, not each time the settings are applied: at
+                // start-up those are applied for every machine
+                if (!OutFile && OutFileName != "")
+                {
+                        OutFile=fopen(OutFileName.c_str(), "wb");
+                        OutFileName = "";
+                }
                 if (OutFile) fputc(Data,OutFile);
                 break;
 
@@ -652,6 +660,7 @@ void __fastcall TIF1::OKClick(TObject *Sender)
 {
         if (InFile) { fclose(InFile); InFile=NULL; }
         if (OutFile) { fclose(OutFile); OutFile=NULL; }
+        OutFileName = "";
         if (ComPort->Connected) ComPort->Close();
 
         switch(ComPortList->ItemIndex)
@@ -662,7 +671,7 @@ void __fastcall TIF1::OKClick(TObject *Sender)
         case 1:
                 RS232Port=PORTFILE;
                 InFile=fopen((InputFileEdit->Text).c_str(), "rb");
-                OutFile=fopen((OutputFileEdit->Text).c_str(), "wb");
+                OutFileName = OutputFileEdit->Text;
                 break;
         case 2:
                 RS232Port=PORTTCPIP;
@@ -680,7 +689,7 @@ void __fastcall TIF1::OKClick(TObject *Sender)
                 {
                         RS232Port=PORTFILE;
                         InFile=NULL;
-                        OutFile=fopen(Port.c_str(), "wb");
+                        OutFileName = Port;
                 }
                 else
                 {

@@ -506,10 +506,39 @@ Protect ROM change was kept.
 
 **Decision:** no change (2026-12-30).
 
+### #9 Prevent creation of a RS232 output file for non-Spectrum configurations
+
+<https://github.com/charlierobson/EightyOne/issues/9> (open, 2018-02-17)
+
+**Labels:** bug
+
+**The issue:** with the Interface 1's RS232 set to write to a file,
+EightyOne writes that file each time it starts, even when the machine
+is no longer a Spectrum.  Upstream noted that fixing it would take some
+restructuring: the Interface 1 settings are loaded before the machine
+type, and setting up the Interface 1 creates the file.
+
+**In EightyOne+:** the same fault, and worse than it sounds: the file
+is opened with "wb", so each start emptied it, and a previous session's
+RS232 output was lost just by starting the program, on any machine.
+In the core tests, on a ZX81 with the RS232 set to a file holding 10
+bytes, the file was empty after a restart.  The cause is in
+`src/Interface1.cpp`: at start-up `LoadSettings` applies the settings
+through `OKClick`, which opened the output file straight away.
+
+**Decision:** fixed (2026-12-30), in `src/Interface1.cpp` and
+`src/Interface1.h`, without the restructuring: applying the settings
+only remembers the output file's name, and the file is created (afresh,
+as before) when the Interface 1 sends its first byte.  So a ZX81, or a
+Spectrum that never uses the RS232, leaves the file alone.  The same
+for the LPT ports, which use the same file code.  The input file is
+still opened at once, as reading it changes nothing.  The core tests
+(`if1-output-file`) check that start-up and OK leave the file as it was,
+and that the first bytes sent start it afresh.
+
 ## Issues still to review
 
-Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
-#9.
+Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7.
 
 ## Faults found in EightyOne+
 

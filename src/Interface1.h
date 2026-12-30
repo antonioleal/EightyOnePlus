@@ -98,6 +98,7 @@ __published:	// IDE-managed Components
 private:	// User declarations
         int RS232Port;
         FILE *InFile, *OutFile;
+        AnsiString OutFileName;    // opened at the first byte sent, not before
         int Baud;
         int RxBufSize, TxBufSize;
         int MDVDriveMap, MDVCurDrive;

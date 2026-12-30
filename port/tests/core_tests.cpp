@@ -351,6 +351,7 @@ static void testZX81Tape(const std::string& dir)
         eo::SetTapeOptions(o);
 }
 
+
 // A .b81 BASIC listing tokenised, auto-loaded and RUN.
 static void testZX81Listing(const std::string& dir)
 {
@@ -821,6 +822,38 @@ static void testScreenshotAndMemoryBlock(const std::string& dir)
         bool same = true;
         for (int i = 0; i < 16; i++) same = same && memory[0x7000 + i] == (BYTE)(0xA0 + i);
         CHECK(same, "memory block loaded back");
+}
+
+// Interface 1 RS232 to a file (upstream issue 9): applying the settings,
+// as start-up does for every machine, leaves the output file alone; the
+// first byte the Interface 1 sends creates it afresh.
+static void testIF1OutputFile(const std::string& config)
+{
+        printf("if1-output-file\n");
+        std::string out = config + "/rs232-out.bin";
+        CHECK(eo::SelectMachine(MACHINEZX81), "select ZX81");
+        IF1->ComPortList->ItemIndex = 1;            // FILE...
+        IF1->OutputFileEdit->Text = out.c_str();
+        IF1->ComPortListChange(NULL);
+        IF1->OKClick(NULL);
+        eo::Shutdown();                             // writes EightyOne.ini
+        if (FILE* f = fopen(out.c_str(), "wb")) { fputs("old output", f); fclose(f); }
+        CHECK(eo::Initialise(eo::FromProgramDir(EO_DEFAULT_DATADIR), config), "restart (ZX81, RS232 to a file)");
+        CHECK(emulator.machine == MACHINEZX81 && IF1->ComPortList->ItemIndex == 1, "... settings restored");
+        CHECK(fileBytes(out).size() == 10, "start-up leaves the RS232 output file alone");
+        IF1->OKClick(NULL);
+        CHECK(fileBytes(out).size() == 10, "so does OK");
+
+        IF1->SendSerialData('A', 9600);
+        IF1->SendSerialData('B', 9600);
+        IF1->OKClick(NULL);                         // closes the file
+        std::vector<unsigned char> b = fileBytes(out);
+        CHECK(b.size() == 2 && b[0] == 'A' && b[1] == 'B', "the first byte sent starts the file afresh");
+
+        IF1->ComPortList->ItemIndex = 0;            // Nothing, for the tests after
+        IF1->ComPortListChange(NULL);
+        IF1->OKClick(NULL);
+        remove(out.c_str());
 }
 
 // The ZX97 options and the TZX block editors (Tape Manager > Edit Block).
@@ -2212,6 +2245,7 @@ int main()
         testSpectrumTape(config);
         testSound(host);
         testHardwareSettings(config);
+        testIF1OutputFile(config);
         testTvAndSpeed(host);
         testHelpMenus();
         testKeyboardMap();
