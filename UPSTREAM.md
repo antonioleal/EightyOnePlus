@@ -464,10 +464,28 @@ typed `MEM .` and read the screen: both print `14976 OK`.
 
 **Decision:** no change (2026-12-30).
 
+### #23 QL emulation is incomplete and non-operational
+
+<https://github.com/charlierobson/EightyOne/issues/23> (closed, 2018-02-17)
+
+**Labels:** bug, question, QL
+
+**The issue:** the Sinclair QL emulation did not work (the author of
+ZEsarUX tried to reuse it and gave up), and the QL should perhaps be
+hidden in the Hardware window until it did.  Closed upstream after the
+QL option was removed, "although the faulty emulation code still
+remains".
+
+**In EightyOne+:** nothing to do.  There is no QL here: no QL machine
+in the Hardware window, and no QL or 68000 code in the sources (I
+searched the whole tree).  Upstream's current tree has none left either.
+
+**Decision:** no change (2026-12-30).
+
 ## Issues still to review
 
 Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
-#9, #10, #23.
+#9, #10.
 
 ## Faults found in EightyOne+
 
