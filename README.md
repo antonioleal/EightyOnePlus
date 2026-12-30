@@ -417,4 +417,4 @@ and `packages/Windows/LICENSES.txt`.
   AY code from Z81 by Russell Marks.
 - The ROM images are those distributed with EightyOne. Their copyright stays
   with their owners.
-- The port to Linux, macOS and Windows: © 2026 Antonio Leal.
+- The port to Linux, macOS and Windows: © 2026-2027 Antonio Leal.

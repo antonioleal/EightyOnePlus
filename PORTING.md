@@ -236,7 +236,7 @@ name shows in
 the window title ("EightyOne+ - ZX81"), the desktop entry, the macOS app's
 menu (`CFBundleName`), the About box (its title, "EightyOne+", set in
 `About_.cpp`: this port is the original program plus improvements of its
-own; and "© 2026 Antonio Leal (EightyOne+ for Linux)", or "for macOS")
+own; and "© 2026-2027 Antonio Leal (EightyOne+ for Linux)", or "for macOS")
 and the disk image.  Where a `+` is not
 allowed or awkward it is written `EightyOnePlus` / `eightyoneplus`
 (packages, bundle id, file names).
@@ -681,7 +681,7 @@ The About box is upstream's `About_.cpp` (compiled with `GetVersionNumber`
 from forms.cpp instead of Win32 version resources), with its pictures
 (`TImage` `Picture.Data`), bold/underlined/coloured labels and the clickable
 link, plus the port's additions (`AddPortCredit` in forms.cpp): one line
-under the last copyright line, "© 2026 Antonio Leal (EightyOne+ for
+under the last copyright line, "© 2026-2027 Antonio Leal (EightyOne+ for
 Linux)" (or "for macOS", "for Windows"); EightyOne+'s version; and a
 second link, to EightyOne+ on GitHub, under upstream's to SourceForge and
 drawn like it.

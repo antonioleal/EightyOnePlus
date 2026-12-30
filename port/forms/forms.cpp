@@ -246,11 +246,11 @@ static void AddPortCredit(TAbout* about)
         credit->Name = "PortCopyright";
         credit->Parent = about;
 #ifdef __APPLE__
-        credit->Caption = "\xA9 2026 Antonio Leal (EightyOne+ for macOS)";        // Latin-1, like the .dfm captions
+        credit->Caption = "\xA9 2026-2027 Antonio Leal (EightyOne+ for macOS)";        // Latin-1, like the .dfm captions
 #elif defined(_WIN32)
-        credit->Caption = "\xA9 2026 Antonio Leal (EightyOne+ for Windows)";
+        credit->Caption = "\xA9 2026-2027 Antonio Leal (EightyOne+ for Windows)";
 #else
-        credit->Caption = "\xA9 2026 Antonio Leal (EightyOne+ for Linux)";
+        credit->Caption = "\xA9 2026-2027 Antonio Leal (EightyOne+ for Linux)";
 #endif
         credit->Left = about->Label21->Left;
         credit->Width = about->Label21->Width;
