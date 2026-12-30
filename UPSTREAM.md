@@ -421,10 +421,32 @@ flagged there, as `fts` is no longer 0).  It applies to every Spectrum
 model.  The pictures CI checks are unchanged.  The core tests
 (`audio-pitch`) check both tones' pitch and that every period is steady.
 
+### #29 Cannot save to or load from Tape Manager from ZX80 running the ZX81 ROM
+
+<https://github.com/charlierobson/EightyOne/issues/29> (closed, 2018-02-17)
+
+**Labels:** bug, ZX80
+
+**The issue:** a ZX80 could be upgraded with the ZX81 ROM, but with that
+ROM fitted, SAVE and LOAD did not use the Tape Manager.  Closed upstream:
+"Fixed some revisions ago".
+
+**In EightyOne+:** works.  The tape traps (`InitPatches`,
+`src/zx81/rompatch.cpp`) give a ZX80 fitted with any of the three ZX81
+ROM editions the ZX81's traps, and they are set up after the machine
+has started and the ROM's CRC is known (`src/HW_.cpp`).  In the core
+tests, on a ZX80 with `zx81.edition3.rom`, I typed `10 PRINT 42` and
+`SAVE "T"`: the program was recorded in the Tape Manager's deck and
+written out as a .p file.  After a power cycle, the .p file loaded back
+(auto-load) both with flash load and in real time, and RUN printed 42
+with report 0/10.
+
+**Decision:** no change (2026-12-30).
+
 ## Issues still to review
 
 Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
-#9, #10, #23, #27, #29.
+#9, #10, #23, #27.
 
 ## Faults found in EightyOne+
 
