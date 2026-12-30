@@ -443,10 +443,31 @@ with report 0/10.
 
 **Decision:** no change (2026-12-30).
 
+### #27 Shadowing of RAM/ROM not implemented correctly
+
+<https://github.com/charlierobson/EightyOne/issues/27> (closed, 2018-02-17)
+
+**Labels:** bug, ZX80, ZX81
+
+**The issue:** reported on the Sinclair ZX World forum: with the
+H4th/Tree-Forth ROM, `MEM .` reported 31344 bytes free where it should
+be 14976, perhaps because the RAM's mirrors in the unused parts of the
+memory map were wrong.  Closed upstream: "Fixed some revisions ago".
+
+**In EightyOne+:** works.  With the 16K RAM pack, `src/zx81/zx81.cpp`
+mirrors the RAM at 48-64K and the ROM at 32-48K, as on the real ZX81,
+so the free RAM the Forth finds ends at 32K.  In the core tests, on a
+ZX81 with the default 16K RAM pack, I started both Forth ROMs in
+`src/ROMs/Replacement Operating Systems` (`zx81-forth.rom`, ZX81-Forth
+by David Husband, and `tree-forth.rom`, Tree-Forth by Tree Systems),
+typed `MEM .` and read the screen: both print `14976 OK`.
+
+**Decision:** no change (2026-12-30).
+
 ## Issues still to review
 
 Issues labelled enhancement are not reviewed.  Left: #1, #2, #4, #7,
-#9, #10, #23, #27.
+#9, #10, #23.
 
 ## Faults found in EightyOne+
 
