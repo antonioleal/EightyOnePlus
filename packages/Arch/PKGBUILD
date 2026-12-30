@@ -19,7 +19,7 @@ replaces=('eightyone-linux')
 makedepends=('cmake' 'python' 'pkgconf')
 options=('!debug')
 source=("ROMs-license.txt")
-sha256sums=('e26ccf0c56f001c2d8f7647f9dfd6e1706c85571632d99ddcd722fdc2c68ee33')
+sha256sums=('a16fa10fb2630b2c122bdedd6b3ebb789d98f41ca7a87306e9407e02a2615634')
 
 build() {
   # The data (ROMs, documentation, examples) goes to /usr/share/eightyoneplus;
