@@ -12,8 +12,9 @@ second photo, scans/KeypadSpanish_2.jpg, is more slanted and not used).
    grid (the rows leaned up to 1.5 px in 100).
 3. Cut to 600x892 (the key block as wide as upstream's).
 
-    keypad.py [DST]            (default: png/KeypadSpanish.png)
-    keypad.py KeypadUk [DST]   png/KeypadSpanish.png -> png/KeypadUk.png
+    keypad.py [DST]                          the cut (default: png/KeypadSpanish.png)
+    keypad.py KeypadUk SRC [DST]             the UK words (default DST: png/KeypadUk.png)
+    keypad.py finish NAME SRC [DST]          NAME KeypadSpanish or KeypadUk (DST: png/NAME.png)
 
 Then, by hand and with throwaway scripts, not here: the plastic evened (the
 reflections on the key tops and in the scoops toned down, the dust taken
@@ -35,7 +36,26 @@ without arms, H two of the I's stems joined by the E's middle arm, G the C
 with an upright and a bar from them.  DEL where BORR. is (on /, ( and
 1, 2, 4, 5), TOGGLE where INSERTAR is, SHIFT where CAMBIO is, ENTER
 stacked down the ENTER key (in place of the arrow), 2 px between letters
-as in INSERTAR.  It was then retouched by hand.
+as in INSERTAR.  It was then retouched by hand.  SRC is the Spanish
+picture as it was before `finish` (the words' places are those of the cut),
+for example `git show 990acf4:tools/keyboards/png/KeypadSpanish.png`.
+
+`finish` gives either keypad its 128's look in the window, where it stands
+beside the 128's keyboard map (both were then retouched by hand again):
+1. The plastic smoothed like the map's: an edge-keeping (bilateral) blur,
+   the print and the orange left out of it, the light above the flat tops'
+   level (the scoops' glow, the lit edges) halved, a little grain, grey.
+2. The keys squashed to 148/176.6 of their height: upstream's drawing has
+   its rows 176.6 px apart and its columns 148, the real keypad both the
+   same, so its keys came out a fifth too tall beside the 128's.  The
+   photo's case put above them (112 px, the panel above the keys, at the
+   map's case grey) and below them (32 px, the lit lip and the dark front),
+   cut from the photo with the same corrections, so it is still 600x892.
+3. The grey given the map's tint, level by level (KeypadSpanish
+   spec128kbSpanish's, KeypadUk twice spec128kb's slight cool one).
+4. Each row and column of keys made straight: each dark line between and
+   around them fitted, and the picture warped smoothly between those lines
+   so that each is level or upright (the squash made their unevenness show).
 
 Then copy it to port/resources/keyboards."""
 import os, sys
@@ -236,15 +256,13 @@ def uk(src, dst):
     Image.frombytes('RGB', (a.shape[1], a.shape[0]), a.clip(0, 255).round().astype(np.uint8).tobytes()).save(dst)
     print(dst)
 
-def main():
-    if sys.argv[1:2] == ['KeypadUk']:
-        return uk(os.path.join(HERE, 'png', 'KeypadSpanish.png'),
-                  sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'png', 'KeypadUk.png'))
-    dst = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'png', 'KeypadSpanish.png')
-    shift = np.array([[1, 0, -M], [0, 1, -M], [0, 0, 1.0]])
+def cut(top=M):
+    """The photo straightened and levelled on a canvas with top px above the
+    picture (M below and at the sides), and where the picture starts on it."""
+    shift = np.array([[1, 0, -M], [0, 1, -top], [0, 0, 1.0]])
     big = warp(Image.open(SCAN).convert('RGB'), homography(DRAWING, PHOTO) @ shift,
-               (W + 2 * M, H + 2 * M))
-    cx, cy = CUT
+               (W + 2 * M, H + M + top))
+    cx, cy = CUT[0], CUT[1] - M + top
     L = np.asarray(big.crop((cx, cy, cx + W, cy + H)).convert('L')).astype(float)
     # the gaps: the darkest column (row) near each, in steps of 20 px
     cols = [line([(y + 10, gx - 15 + np.argmin(L[y:y + 20, gx - 15:gx + 15].mean(0)))
@@ -261,7 +279,132 @@ def main():
                 continue                   # ENTER spans that crossing
             y = (r[0] * c[1] + r[1]) / (1 - r[0] * c[0]); x = c[0] * y + c[1]
             src.append((x + cx, y + cy)); dst_pts.append((gx[i] + cx, gy[j] + cy))
-    level = warp(big, homography(dst_pts, src), big.size)
+    return warp(big, homography(dst_pts, src), big.size), cx, cy
+
+# The 128's look (finish) -----------------------------------------------------
+
+F = 148 / 176.6         # the rows brought as close as the columns
+CASE = 45.0             # the 128 map's case grey above its keys
+BOTD = 38               # drawing rows of the photo below the keys: the lip and the front
+BOT = round(BOTD * F)   # 32 px below the keys ...
+TOPH = H - round(H * F) - BOT   # ... and 112 above
+TINT = {'KeypadSpanish': ('spec128kbSpanish.png', 1.0), 'KeypadUk': ('spec128kb.png', 2.0)}
+
+def grey(L):
+    return Image.fromarray(np.repeat(L.clip(0, 255)[..., None], 3, 2).round().astype(np.uint8))
+
+def smooth(a, sr=10.0, keep=0.5):
+    """The plastic smoothed (bilateral 13x13), its light above the flat tops'
+    level kept by keep, a little grain, grey; the print left as it is."""
+    Hh, Ww = a.shape[:2]; L = a.mean(2)
+    med = np.asarray(Image.fromarray(L.astype(np.uint8)).filter(ImageFilter.MedianFilter(31))).astype(float)
+    # the print: compact bright parts (not the keys' lit edges; ENTER's all), and the orange
+    keepm = np.zeros((Hh, Ww), bool)
+    for pts in components((L > 150) & (L - med > 50)):
+        p = np.array(pts); h = np.ptp(p[:, 0]) + 1; w = np.ptp(p[:, 1]) + 1
+        if len(p) >= 4 and (len(p) / max(h, w) >= 2.0 or max(h, w) < 12
+                            or (p[:, 1].min() > 460 and p[:, 0].min() > 560)):
+            keepm[p[:, 0], p[:, 1]] = True
+    pr = keepm | ((a[..., 0] - a[..., 2]) > 40)
+    pr = np.asarray(Image.fromarray((pr * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+    R, ss = 6, 4.0
+    P = np.pad(np.where(pr, np.nan, L), R, mode='edge')
+    num = np.zeros((Hh, Ww)); den = np.zeros((Hh, Ww))
+    for dy in range(-R, R + 1):
+        for dx in range(-R, R + 1):
+            n = P[R + dy:R + dy + Hh, R + dx:R + dx + Ww]
+            wgt = np.exp(-(dx * dx + dy * dy) / (2 * ss * ss)) * np.exp(-((n - L) ** 2) / (2 * sr * sr))
+            wgt = np.where(np.isnan(n), 0, wgt); num += wgt * np.nan_to_num(n); den += wgt
+    sm = num / np.maximum(den, 1e-6)
+    TOP = 41.0
+    newL = np.where(sm > TOP, TOP + (sm - TOP) * keep, sm)
+    newL += np.random.default_rng(2).normal(0, 0.8, (Hh, Ww))
+    ratio = np.where(pr, 1.0, newL / np.maximum(L, 1))
+    soft = np.asarray(Image.fromarray((pr * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float) / 255
+    ratio = ratio * (1 - soft) + soft
+    out = a * ratio[..., None]
+    g = out.mean(2, keepdims=True)
+    return out * soft[..., None] + g * (1 - soft[..., None])
+
+def square(a):
+    """The keys squashed, the photo's case above and below them."""
+    level, cx, cy = cut(260)
+    s = level.crop((cx, cy - round(TOPH / F), cx + W, cy)).convert('L').filter(ImageFilter.GaussianBlur(1.6))
+    sL = np.asarray(s).astype(float)
+    dev = np.clip(sL - np.median(sL[20:]), -75, None)          # the groove stays dark
+    strip = grey(CASE + dev * (4.0 / np.percentile(np.abs(dev[20:]), 80))).resize((W, TOPH), Image.LANCZOS)
+    b = level.crop((cx, cy + H, cx + W, cy + H + BOTD)).convert('L').filter(ImageFilter.GaussianBlur(1.0))
+    bottom = grey(4 + np.asarray(b).astype(float)).resize((W, BOT), Image.LANCZOS)
+    keys = Image.fromarray(a.clip(0, 255).round().astype(np.uint8)).resize((W, H - TOPH - BOT), Image.LANCZOS)
+    out = np.zeros((H, W, 3))
+    out[:TOPH] = np.asarray(strip); out[TOPH:H - BOT] = np.asarray(keys); out[H - BOT:] = np.asarray(bottom)
+    # the seam: the case strip's last rows eased to the keys' own top rows
+    k0 = np.asarray(keys).astype(float)[:6].mean((0, 1)); s0 = np.asarray(strip).astype(float)[-12:].mean((0, 1))
+    for i in range(12):
+        t = (i + 1) / 13
+        out[TOPH - 12 + i] = out[TOPH - 12 + i] * (1 - t) + (out[TOPH - 12 + i] - s0 + k0) * t
+    return out.clip(0, 255).round()
+
+def tint(a, ref, k):
+    """The grey given ref's tint, k times, level by level (print and orange untouched)."""
+    r = np.asarray(Image.open(ref).convert('RGB')).astype(float); rL = r.mean(2)
+    cen, off = [], []
+    for lo in range(0, 120, 5):
+        m = (rL >= lo) & (rL < lo + 5) & (np.abs(r[..., 0] - r[..., 2]) < 15)
+        if m.sum() > 500:
+            c = r[m].mean(0); cen.append(lo + 2.5); off.append(c - c.mean())
+    cen = np.array(cen); off = np.array(off); L = a.mean(2)
+    w = np.clip((130 - L) / 20, 0, 1) * ((np.abs(a[..., 0] - a[..., 2]) < 15) & (L < 120))
+    o = np.stack([np.interp(L, cen, off[:, c]) for c in range(3)], -1)
+    return (a + k * o * w[..., None]).clip(0, 255).round()
+
+def straighten(a):
+    """Each row and column of keys made straight (a warp between the gap lines)."""
+    Hh, Ww = a.shape[:2]; L = a.mean(2)
+    def fit(pts):
+        p = np.array(pts, float); k, b = np.polyfit(p[:, 0], p[:, 1], 1)
+        for _ in range(2):
+            ok = abs(p[:, 1] - (k * p[:, 0] + b)) < 2.0; k, b = np.polyfit(p[ok, 0], p[ok, 1], 1)
+        return k, b
+    rows = [fit([(x + 8, gy - 10 + np.argmin(L[gy - 10:gy + 10, x:x + 16].mean(1))) for x in range(10, x1, 16)])
+            for gy, x1 in ((119, 590), (267, 590), (410, 590), (563, 590), (711, 440), (858, 590))]
+    cols = [fit([(y + 8, gx - 10 + np.argmin(L[y:y + 16, gx - 10:gx + 10].mean(0))) for y in range(130, 850, 16)])
+            for gx in (150, 302, 450)]
+    TY = np.array([b + 300 * k for k, b in rows]); TX = np.array([b + 490 * k for k, b in cols])
+    yy, xx = np.mgrid[0:Hh, 0:Ww].astype(float)
+    def source(t, T, lines, other):        # where coordinate t (across the lines) comes from
+        S = np.stack([k * other + b for k, b in lines])
+        i = np.clip(np.searchsorted(T, t) - 1, 0, len(T) - 2)
+        s0 = np.take_along_axis(S, i[None], 0)[0]; s1 = np.take_along_axis(S, (i + 1)[None], 0)[0]
+        f = (t - T[i]) / (T[i + 1] - T[i])
+        return np.where((t >= T[0]) & (t <= T[-1]), s0 + f * (s1 - s0),
+                        np.where(t < T[0], S[0] + (t - T[0]), S[-1] + (t - T[-1])))
+    sy = source(yy, TY, rows, xx); sx = source(xx, TX, cols, yy)
+    top = np.clip(yy / max(TY[0], 1), 0, 1); bot = np.clip((Hh - 1 - yy) / max(Hh - 1 - TY[-1], 1), 0, 1)
+    sx = xx + (sx - xx) * np.minimum(top, bot)          # nothing moved at the top and bottom edges
+    sy = yy + (sy - yy) * np.where(yy < TY[0], top, np.where(yy > TY[-1], bot, 1))
+    x0 = np.clip(np.floor(sx).astype(int), 0, Ww - 2); y0 = np.clip(np.floor(sy).astype(int), 0, Hh - 2)
+    fx = np.clip(sx - x0, 0, 1)[..., None]; fy = np.clip(sy - y0, 0, 1)[..., None]
+    return (a[y0, x0] * (1 - fx) * (1 - fy) + a[y0, x0 + 1] * fx * (1 - fy)
+            + a[y0 + 1, x0] * (1 - fx) * fy + a[y0 + 1, x0 + 1] * fx * fy)
+
+def finish(name, src, dst):
+    ref, k = TINT[name]
+    a = smooth(np.asarray(Image.open(src).convert('RGB')).astype(float))
+    a = straighten(tint(square(a), os.path.join(HERE, 'png', ref), k))
+    Image.frombytes('RGB', (W, H), a.clip(0, 255).round().astype(np.uint8).tobytes()).save(dst)
+    print(dst)
+
+def main():
+    arg = sys.argv[1:]
+    if arg[:1] == ['KeypadUk'] and len(arg) >= 2:
+        return uk(arg[1], arg[2] if len(arg) > 2 else os.path.join(HERE, 'png', 'KeypadUk.png'))
+    if arg[:1] == ['finish'] and len(arg) >= 3 and arg[1] in TINT:
+        return finish(arg[1], arg[2], arg[3] if len(arg) > 3 else os.path.join(HERE, 'png', arg[1] + '.png'))
+    if arg[:1] in (['KeypadUk'], ['finish']):
+        sys.exit('usage: keypad.py [DST] | KeypadUk SRC [DST] | finish KeypadSpanish|KeypadUk SRC [DST]')
+    dst = arg[0] if arg else os.path.join(HERE, 'png', 'KeypadSpanish.png')
+    level, cx, cy = cut()
     out = level.crop((cx, cy, cx + W, cy + H))
     Image.frombytes('RGB', out.size, out.tobytes()).save(dst)
     print(dst)

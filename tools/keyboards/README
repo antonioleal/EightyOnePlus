@@ -138,8 +138,9 @@ off, the flat tops of the top three rows made one even grey like the 0
 key's, retouched, made as dark as spec128kb, and the four orange cursor
 arrows replaced by copies of the white arrows under BORR., turned to
 point each way and painted in the keypad's orange; then given the same
-key shape, finish and case as KeypadUk below (its tint spec128kbSpanish's,
-once) and retouched by hand again.  Running keypad.py again overwrites
+key shape, finish and case as KeypadUk below (keypad.py finish
+KeypadSpanish; its tint spec128kbSpanish's, once) and retouched by hand
+again.  Running keypad.py again overwrites
 all of that.  KeypadUk (the UK 128's keypad), the
 Spanish one with the UK words (keypad.py KeypadUk; no photo of a real
 one): the Spanish words cleared and the UK ones made of the keypad's own
@@ -148,13 +149,15 @@ and C from CAMBIO; L and F the E without arms, H two of the I's stems
 joined by the E's middle arm, G the C with an upright and a bar): DEL
 where BORR. is, TOGGLE where INSERTAR is, SHIFT where CAMBIO is, ENTER
 down the ENTER key in place of its arrow; then retouched by hand.
-Then, so its keys are the 128's size and shape in the window: the plastic
+Then (keypad.py finish KeypadUk), so its keys are the 128's size and
+shape in the window: the plastic
 smoothed (an edge-keeping blur) and its glow halved, the keys squashed
 to 0.838 of their height (rows as far apart as columns, as on the real
 keypad), the photo's case put above them (112 px) and below them
 (32 px), the grey given twice spec128kb's slight cool tint, each row and
-column of keys made straight, and retouched by hand again (the scripts
-for these steps are not in keypad.py).
+column of keys made straight, and retouched by hand again.  keypad.py
+KeypadUk and finish take the pictures as they were before finish, in
+990acf4 (git show 990acf4:tools/keyboards/png/KeypadSpanish.png).
 
 
 Adding a keyboard
