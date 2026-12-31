@@ -1538,6 +1538,20 @@ read the modem lines and wrote four bytes.
   uses about half a core.  A USB joystick works too (see "Game
   controllers").
 
+- **Windows MSI package**: as well as the portable zips, the option of
+  building an MSI installer (x64 and ARM64), e.g. beside
+  `packages/Windows/make-zip.ps1`: Start menu entry, uninstall from
+  Settings.  To do.
+
+- **A complete revision of the code**: go through the port's code
+  (`port/`, `tools/`, `packages/`, `CMakeLists.txt`) and the port's changes to
+  upstream's, for faults, dead code and what can be simpler.  To do.
+
+- **The documentation brought up to date**: recheck README.md, PORTING.md,
+  UPSTREAM.md, the packages' READMEs, `Release history.txt` and the other
+  text files for anything the latest work (keypads, About box, icons, the
+  AppImage ...) left out of date.  To do.
+
 - **Upstream's reported issues**: look through the issues reported for
   EightyOne (github.com/charlierobson/EightyOne/issues) and see which
   apply to EightyOne+ (in upstream's code, which the port shares, or in
