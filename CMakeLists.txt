@@ -469,11 +469,22 @@ endif()
 # Where the ROMs/ directory lives at run time.  By default the source
 # tree's src/, compiled in relative to the programs' directory (build/ ->
 # ../src), so the tree can be moved; an install sets an absolute path.
-set(EO_DATADIR "" CACHE PATH "Directory containing ROMs/ and Examples/ (empty: the source tree, relative to the programs)")
-if(EO_DATADIR AND NOT EO_DATADIR STREQUAL SRC)
+# A relative EO_DATADIR (e.g. share/eightyoneplus, as the AppImage uses) is
+# taken from the install prefix and compiled in relative to the installed
+# program (../share/eightyoneplus), so the install can be moved; the tests
+# then still use the source tree.
+set(EO_DATADIR "" CACHE STRING "Directory containing ROMs/ and Examples/: absolute, relative to the install prefix, or empty for the source tree")
+include(GNUInstallDirs)
+file(RELATIVE_PATH EO_SOURCE_DATADIR ${CMAKE_CURRENT_BINARY_DIR} ${SRC})
+if(EO_DATADIR AND NOT EO_DATADIR STREQUAL SRC AND NOT IS_ABSOLUTE "${EO_DATADIR}")
+  file(RELATIVE_PATH EO_DATADIR_DEFINE /prefix/${CMAKE_INSTALL_BINDIR} /prefix/${EO_DATADIR})
+  set(EO_TEST_DATADIR_DEFINE ${EO_SOURCE_DATADIR})
+elseif(EO_DATADIR AND NOT EO_DATADIR STREQUAL SRC)
   set(EO_DATADIR_DEFINE "${EO_DATADIR}")
+  set(EO_TEST_DATADIR_DEFINE "${EO_DATADIR}")
 else()
-  file(RELATIVE_PATH EO_DATADIR_DEFINE ${CMAKE_CURRENT_BINARY_DIR} ${SRC})
+  set(EO_DATADIR_DEFINE ${EO_SOURCE_DATADIR})
+  set(EO_TEST_DATADIR_DEFINE ${EO_SOURCE_DATADIR})
 endif()
 
 add_executable(eightyoneplus-headless ${PORT}/headless/main.cpp ${EO_WIN_MANIFEST})
@@ -495,7 +506,7 @@ endif()
 target_include_directories(eo-core-tests PRIVATE ${EO_INCLUDE_DIRS})
 target_compile_options(eo-core-tests PRIVATE ${EO_POSIX_FIRST})
 target_compile_definitions(eo-core-tests PRIVATE EO_LINUX_PORT)
-target_compile_definitions(eo-core-tests PRIVATE EO_DEFAULT_DATADIR="${EO_DATADIR_DEFINE}/")
+target_compile_definitions(eo-core-tests PRIVATE EO_DEFAULT_DATADIR="${EO_TEST_DATADIR_DEFINE}/")
 add_test(NAME core COMMAND eo-core-tests)
 
 # -------------------------------------------------------------- GUI ---
@@ -516,6 +527,23 @@ if(EO_BUILD_GUI AND APPLE)
   endif()
   list(PREPEND CMAKE_PREFIX_PATH ${EO_MACOS_DEPS})
   set(wxWidgets_CONFIG_EXECUTABLE ${EO_MACOS_DEPS}/bin/wx-config)
+  set(wxWidgets_CONFIG_OPTIONS --static=yes)
+endif()
+# Linux: -DEO_STATIC_DEPS=ON links wxWidgets and SDL3 statically, built by
+# tools/linux/build-deps.sh like the macOS ones, and the C++ runtime too,
+# so the program needs only GTK 3 and the C library (the AppImage,
+# packages/AppImage).  The Linux packages use the system's libraries.
+option(EO_STATIC_DEPS "Linux: link wxWidgets, SDL3 and the C++ runtime statically (tools/linux/build-deps.sh)" OFF)
+if(EO_BUILD_GUI AND EO_STATIC_DEPS AND NOT APPLE AND NOT WIN32)
+  set(EO_LINUX_DEPS ${CMAKE_CURRENT_SOURCE_DIR}/deps/linux-${CMAKE_SYSTEM_PROCESSOR})
+  execute_process(COMMAND ${CMAKE_COMMAND} -E env CMAKE=${CMAKE_COMMAND}
+                          ${CMAKE_CURRENT_SOURCE_DIR}/tools/linux/build-deps.sh
+                  RESULT_VARIABLE EO_DEPS_RESULT)
+  if(NOT EO_DEPS_RESULT EQUAL 0)
+    message(FATAL_ERROR "Building wxWidgets and SDL3 failed (tools/linux/build-deps.sh)")
+  endif()
+  list(PREPEND CMAKE_PREFIX_PATH ${EO_LINUX_DEPS})
+  set(wxWidgets_CONFIG_EXECUTABLE ${EO_LINUX_DEPS}/bin/wx-config)
   set(wxWidgets_CONFIG_OPTIONS --static=yes)
 endif()
 if(EO_BUILD_GUI)
@@ -602,6 +630,11 @@ if(EO_BUILD_GUI)
   # (${SRC} for zx81config.h's machine constants only.)
   target_include_directories(eightyoneplus PRIVATE ${PORT}/gui ${SRC})
   target_link_libraries(eightyoneplus PRIVATE eo_core ${wxWidgets_LIBRARIES} SDL3::SDL3)
+  if(EO_STATIC_DEPS AND NOT APPLE AND NOT WIN32)
+    # --as-needed: only the system libraries the program uses (wxWidgets'
+    # link line names libSM and libICE too, which it does not use).
+    target_link_options(eightyoneplus PRIVATE -static-libstdc++ -static-libgcc -Wl,--as-needed)
+  endif()
   # wxGTK: the form view makes GTK's text boxes as compact as the Windows
   # ones the forms were laid out for (formview.cpp, CompactStyle).
   find_package(PkgConfig)
@@ -687,7 +720,6 @@ endif()
 # use) also the data it reads there.  Folders the emulator writes
 # to (and the examples) are copied to each user's ~/.config/EightyOnePlus on
 # first run (seedUserFolders in port/core/emulator.cpp).
-include(GNUInstallDirs)
 if(WIN32)
   # Windows: packaging comes later (PORTING.md, "Windows port (plan)").
   return()

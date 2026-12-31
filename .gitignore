@@ -5,9 +5,12 @@
 /build-release-x64/
 /build-release-arm64/
 /*.dmg
+/build-appimage/
+/*.AppImage
 
-# wxWidgets and SDL3 for macOS and Windows (tools/macos/build-deps.sh,
-# tools/windows/build-deps.ps1)
+# wxWidgets and SDL3 for macOS, Windows and the AppImage
+# (tools/macos/build-deps.sh, tools/windows/build-deps.ps1,
+# tools/linux/build-deps.sh)
 /deps/
 /test/
 

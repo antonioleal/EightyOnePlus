@@ -17,6 +17,7 @@ Windows and the VCL that it uses.
 | System | Processors | Download or build |
 |---|---|---|
 | Linux: Debian 13, Ubuntu 26.04, Linux Mint 27, Arch, Slackware 15.0 | x86_64, ARM64 | a package for each distribution |
+| Linux: most distributions from 2021 on (Slackware 15.0, Ubuntu 22.04, Debian 12, Fedora 34 ...) | x86_64 | an AppImage |
 | Raspberry Pi OS "trixie", 64-bit (Pi 4, Pi 400, Pi 5) | ARM64 | the Debian package |
 | macOS 11 (Big Sur) or later | Apple Silicon and Intel (one universal app) | a disk image |
 | Windows 10 or 11 | x86_64 | a portable zip |
@@ -295,6 +296,11 @@ source tarball is needed. All of them install the program as `/usr/bin/eightyone
 and examples go to `/usr/share/eightyoneplus`, and a desktop menu entry with an
 icon is added.
 
+Or, without installing anything, `packages/AppImage/make-appimage.sh`
+builds `EightyOnePlus-1.41.000-x86_64.AppImage`, one file with wxWidgets
+and SDL3 linked in, that runs on most distributions (see
+`packages/AppImage/README`).
+
 To install without a package:
 
 ```sh
@@ -386,7 +392,7 @@ build/eightyoneplus-headless --machine zx81 --frames 250 --type "p2+2|" --ppm ou
 | `tools/` | Build-time generators. `dfm2cpp.py` turns the forms' .dfm files into C++. `keyboards/` holds the scans and photos of real keyboards and the scripts that made the keyboard map's pictures (`port/resources/keyboards/`, PNG). |
 | `tools/macos/` | `build-deps.sh` builds wxWidgets and SDL3 into `deps/`; `get-cmake.sh` finds or downloads CMake |
 | `tools/windows/` | `get-toolchain.ps1` installs Visual Studio's C++ tools, Python and Git; `build-deps.ps1` builds zlib, wxWidgets and SDL3 into `deps\`; `vsenv.ps1` sets up Visual Studio's compiler |
-| `packages/` | Slackware, Debian (and Ubuntu, Raspberry Pi OS), Linux Mint and Arch Linux packaging; the macOS disk image (`packages/macOS/make-dmg.sh`); the Windows zips (`packages/Windows/make-zip.ps1`); licences |
+| `packages/` | Slackware, Debian (and Ubuntu, Raspberry Pi OS), Linux Mint and Arch Linux packaging; the AppImage (`packages/AppImage/make-appimage.sh`); the macOS disk image (`packages/macOS/make-dmg.sh`); the Windows zips (`packages/Windows/make-zip.ps1`); licences |
 | `.github/workflows/` | The CI: every push built and tested on Linux (x86_64, ARM64), macOS and Windows (x64, ARM64) |
 
 [PORTING.md](PORTING.md) describes the port in detail, feature by feature,

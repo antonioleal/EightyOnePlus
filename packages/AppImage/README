@@ -1,0 +1,37 @@
+EightyOne+ for Linux - AppImage
+===============================
+
+make-appimage.sh builds EightyOne+ from this source tree, as it is on disk,
+as one file, EightyOnePlus-<version>-<arch>.AppImage, that runs on most
+Linux distributions without installing anything: wxWidgets, SDL3 and the
+C++ runtime are linked into the program, and the ROMs, examples and
+documentation are inside the file.  It needs only GTK 3 and the C library
+of the system it runs on, which every desktop has.
+
+The distributions' own packages (packages/Debian, Mint, Arch, Slackware)
+remain the way to install EightyOne+ properly: they use the system's
+wxWidgets and SDL3, which the distribution keeps up to date.
+
+Build:
+
+    packages/AppImage/make-appimage.sh
+
+The first run downloads and builds wxWidgets 3.2.12 and SDL3 3.4.22 into
+deps/ (tools/linux/build-deps.sh, a few minutes, done once), and downloads
+appimagetool and the AppImage runtime into deps/downloads.  Needed: a
+compiler, CMake, curl and GTK 3's development files.
+
+The AppImage runs on systems whose C library and GTK 3 are no older than
+those of the system it was built on.  I build it on Slackware 15.0
+(glibc 2.33), as GitHub Actions does (in the container image
+aclemons/slackware:15.0-full), so it runs on Slackware 15.0, Ubuntu 22.04,
+Debian 12, Fedora 34, Linux Mint 21, Arch and later.
+
+Run:
+
+    chmod +x EightyOnePlus-1.41.000-x86_64.AppImage
+    ./EightyOnePlus-1.41.000-x86_64.AppImage
+
+Where FUSE is missing (some minimal systems, containers), add
+--appimage-extract-and-run.  The settings and the folders the emulator
+writes to are in ~/.config/EightyOnePlus, as with the packages.

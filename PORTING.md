@@ -334,11 +334,13 @@ tools/fix-includes.py        include rewriter (case + '\' → '/')
 tools/dfm2cpp.py             .dfm (text or binary) → C++ that creates a form's controls
 tools/keyboards/             keyboard scans and photos, kbtrace.py and the other scripts → port/resources/keyboards/*.png
 tools/macos/build-deps.sh    downloads and builds wxWidgets and SDL3 into deps/ (macOS)
+tools/linux/build-deps.sh    the same, static for GTK 3, for the AppImage (deps/linux-ARCH)
 tools/macos/get-cmake.sh     the installed cmake, or downloads CMake into deps/ (macOS)
 port/compat/case-aliases/    Windows.h: the other spelling, Linux only
 port/resources/macos/        Info.plist.in
 packages/macOS/              make-dmg.sh (disk image), LICENSES.txt, README
-deps/                        wxWidgets and SDL3 on macOS (generated, not in git)
+packages/AppImage/           make-appimage.sh (AppImage), README
+deps/                        wxWidgets and SDL3 on macOS and for the AppImage (generated, not in git)
 build/forms/                 generated form code and build copies of HW_.cpp, kb_.cpp
 build/EightyOnePlus.app          the emulator on macOS (build/eightyoneplus on Linux)
 ```
@@ -1107,6 +1109,26 @@ the licence file (its SHA-256 is in the PKGBUILD: update it when the file
 changes).  The licences go to `/usr/share/licenses/eightyoneplus`,
 the rest of the layout is as in the other packages.  Tests skipped as in
 Debian.
+
+## AppImage
+
+`packages/AppImage/make-appimage.sh` builds one `EightyOnePlus-<version>-<arch>.AppImage`
+for every distribution: CMake with `-DEO_STATIC_DEPS=ON` links wxWidgets
+and SDL3 statically, built by `tools/linux/build-deps.sh` into
+`deps/linux-<arch>` (the macOS script's versions, GTK 3, every optional
+library wxWidgets would find on the build machine turned off; SDL3 loads
+its sound and display back ends at run time), and libstdc++ and libgcc
+too, with `--as-needed`.  The program then needs only GTK 3, X11,
+xkbcommon, zlib and the C library.  `-DEO_DATADIR=share/eightyoneplus`, a
+path relative to the install prefix, is compiled in relative to the
+program (`../share/eightyoneplus`), so the installed tree can be moved;
+`EO_DATADIR` is a string, not a path, so that CMake keeps it relative.
+The script installs into an AppDir and makes the AppImage with
+appimagetool and the type 2 runtime, both pinned and checked by SHA-256.
+I build it on Slackware 15.0 (glibc 2.33, so it runs on Ubuntu 22.04
+and later too); the CI builds it in `aclemons/slackware:15.0-full` and
+starts it on bare Ubuntu 22.04, Debian 13 and Fedora with only GTK 3
+added.
 
 ## Fixes from the first builds on other distributions
 
