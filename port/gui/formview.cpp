@@ -130,6 +130,21 @@ static bool WrapsLabel(TControl* c)
         return label && label->WordWrap && label->Height > 19;
 }
 
+// A check box's or radio button's new caption (the hardware dialog's
+// "ZXpand" becomes "ZXpand+" for the ZX81), only when it changes: the box
+// was made as wide as its first caption and grows to fit the new one (a
+// longer caption in the old width made GTK complain, "gtk_box_gadget_
+// distribute: assertion 'size >= 0' failed in GtkCheckButton", at every
+// Sync).
+static void Relabel(wxControl* w, const wxString& caption)
+{
+        if (w->GetLabel() == caption) return;
+        w->SetLabel(caption);
+        w->InvalidateBestSize();
+        wxSize best = w->GetBestSize();
+        if (best.x > w->GetSize().x) w->SetSize(wxSize(best.x, w->GetSize().y));
+}
+
 // A one-line label whose caption is right-justified or centred in it.
 static bool AlignsLabel(TControl* c)
 {
@@ -1580,12 +1595,12 @@ void FormView::Sync()
                         b->SetLabel(W(c->Caption));
                 else if (wxRadioButton* rbw = wxDynamicCast(w, wxRadioButton))
                 {
-                        rbw->SetLabel(W(c->Caption));
+                        Relabel(rbw, W(c->Caption));
                         rbw->SetValue(As<TCheckBox>(c)->Checked);
                 }
                 else if (wxCheckBox* cbw = wxDynamicCast(w, wxCheckBox))
                 {
-                        cbw->SetLabel(W(c->Caption));
+                        Relabel(cbw, W(c->Caption));
                         cbw->SetValue(As<TCheckBox>(c)->Checked);
                 }
                 else if (wxListBox* lbw = wxDynamicCast(w, wxListBox))
