@@ -1647,6 +1647,15 @@ read the modem lines and wrote four bytes.
   a release (e.g. a tag starting a workflow that builds them and attaches
   them to a GitHub Release).  To do: the plan first.
 
+- **Linux data folder**: the installed Slackware package
+  (EightyOnePlus-1.41.000P_20261231_d972872) put its data in
+  /usr/share/eightyone, not /usr/share/eightyoneplus: its build's CMake
+  cache had `EO_DATADIR=/usr/share/eightyone`, while
+  `packages/Slackware/EightyOnePlus.SlackBuild` passes
+  /usr/share/eightyoneplus (and CMakeLists.txt does not change it), so
+  it was perhaps built by another copy of the SlackBuild.  To check;
+  the old eightyone-1.41 package is installed here too.  To do.
+
 - **Compiler warnings**: check the builds' warnings on every system (the
   CI's logs too) and make an audit with all warnings on (`./build.sh -w`,
   `.\build.ps1 -AllWarnings`).  Done (2026-12-31): see "Compiler
