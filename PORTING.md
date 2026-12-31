@@ -1214,15 +1214,16 @@ read on Linux only), and MSVC's names hiding others (`display.cpp`,
 In upstream's code, the warnings that can hide a fault were read one by
 one: missing initialisers, unused variables, misleading indentation, a
 `|` without parentheses, MSVC's "potentially uninitialised" (all false
-alarms) are harmless; of the switch cases that fall through, two are
-faults, left as they are (upstream's code): reading an Interface port
-that is not fitted goes on to the next case.  On the Jupiter Ace
-(`ace.cpp`, `ace_readport`), reading port 73h or 77h without a TS2050,
-DDh without the ACE User AY or FBh without a ZX Printer returns, if
+alarms) are harmless; of the switch cases that fall through, two were
+faults, now fixed (a `break` after each case; see UPSTREAM.md, "Faults
+found in EightyOne+"; test "ace-port-reads"): reading an Interface port
+that is not fitted went on to the next case.  On the Jupiter Ace
+(`ace.cpp`, `ReadInputPort`, called by `ace_readport`), reading port 73h or 77h without a TS2050,
+DDh without the ACE User AY or FBh without a ZX Printer returned, if
 fitted, a later port's device (the AY's register, the ZX Printer's
 state) instead of the idle bus; on the ZX81 family (`zx81.cpp`,
 `zx81_readport`), reading 73h, 77h without a TS2050 or BFh without a
-ZX1541 toggles the Lambda's beeper (port F5h).
+ZX1541 toggled the Lambda's beeper (port F5h).
 
 Upstream's file loaders ignored what `fread`, `read`, `write` and `fgets`
 return in 42 places, which GCC reports when glibc's `_FORTIFY_SOURCE` is

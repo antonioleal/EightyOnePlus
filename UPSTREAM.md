@@ -705,6 +705,35 @@ unchanged, and under AddressSanitizer the whole core test suite now
 runs clean.  I sent the same fixes upstream as PR #139
 (https://github.com/charlierobson/EightyOne/pull/139).
 
+### Port reads fall through to the next port's device (Jupiter Ace, ZX81)
+
+Found 2026-12-31, while auditing the compiler's warnings (GCC's
+`-Wimplicit-fallthrough`).  In the switches on the port's low byte, the
+cases for an Interface that may not be fitted end in `if (fitted)
+return ...;` with no `break`, so reading the port without the Interface
+runs the next case:
+
+- `src/Ace/ace.cpp`, `ReadInputPort` (upstream
+  `Source/Ace/ace.cpp`, lines 327-340): 73h and 77h (TS2050), DDh (ACE
+  User AY) and FBh (ZX Printer).  Port 73h without a TS2050 returns the
+  AY's register when the ACE User AY or the Boldfield AY is fitted, or
+  the ZX Printer's state, instead of the idle bus.
+- `src/zx81/zx81.cpp`, `zx81_readport` (upstream `Source/zx81/zx81.cpp`,
+  lines 1448-1466): 73h and 77h (TS2050) and BFh (ZX1541) fall into F5h,
+  which toggles the beeper (heard on the Lambda with Beeper Sound on).
+
+**Fixed** (2026-12-31): a `break` after each of those cases, as the
+other cases there have.  Test "ace-port-reads": with the ACE User AY
+fitted and no TS2050 or ZX Printer, ports 73h, 77h and FBh read the idle
+bus (it fails without the fix).
+
+Upstream's open PR #129 does not fix it: it turns the `return`s in the
+Ace's switch into assignments to `data`, still without `break`s, so a
+fitted TS2050's value at 73h would then be overwritten by a later
+case's fitted device.
+
+**Not reported yet** (draft ready, waiting for my OK).
+
 ## Pull requests considered
 
 ### #133 Relaxed IO port decoding of high-byte for 0xFD low-byte

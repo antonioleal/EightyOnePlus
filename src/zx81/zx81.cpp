@@ -1447,9 +1447,11 @@ BYTE ReadInputPort(int Address, int *tstates)
 
                 case 0x73:
                         if (machine.ts2050) return(d8251readDATA());
+                        break;
 
                 case 0x77:
                         if (machine.ts2050) return(d8251readCTRL());
+                        break;
 
                 case 0xbf:
                         if (machine.floppytype==FLOPPYZX1541)
@@ -1462,6 +1464,7 @@ BYTE ReadInputPort(int Address, int *tstates)
                                 if (!IECIsData()) a |= 128;
                                 return (BYTE)a;
                         }
+                        break;
 
                 case 0xf5:
                         beeper = 1-beeper;

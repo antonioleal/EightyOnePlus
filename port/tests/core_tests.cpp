@@ -1646,6 +1646,33 @@ static void scramble(int from, int to, bool spectrum)
 // routines write with OUTI, which decrements B first: LD BC,FFFDh + OUTI
 // goes to FEFDh, LD BC,BFFDh + OUTI to BEFDh.
 extern BYTE SPECLastfffd;
+// Jupiter Ace with the ACE User AY (ports DDh register, DFh data): reading
+// a port whose device is not fitted gives the idle bus, not the next
+// port's device (upstream's ace_readport fell through: port 73h without a
+// TS2050 returned the AY's register).
+#include "Ace/ace.h"
+static void testAcePortReads()
+{
+        printf("ace-port-reads\n");
+        CHECK(eo::SelectMachine(MACHINEACE), "select Jupiter Ace");
+        HW->SoundCardBox->ItemIndex = HW->SelectEntry(HW->SoundCardBox, "Ace User");
+        HW->SoundCardBoxChange(HW->SoundCardBox);
+        HW->UpdateHardwareSettings(false);
+        CHECK(machine.aytype == AY_TYPE_ACE_USER && !machine.ts2050 && !machine.zxprinter,
+              "ACE User AY, no TS2050, no ZX Printer");
+        int ts = 0;
+        ace_writeport(0x00DD, 2, &ts);          // channel B's tone, fine (8 bits)
+        ace_writeport(0x00DF, 0x5A, &ts);
+        CHECK(ace_readport(0x00DD, &ts) == 0x5A, "port DDh reads the AY's register");
+        BYTE p73 = ace_readport(0x0073, &ts);
+        BYTE p77 = ace_readport(0x0077, &ts);
+        BYTE pFB = ace_readport(0x00FB, &ts);
+        CHECK(p73 == 0x20 && p77 == 0x20 && pFB == 0x20, "ports 73h, 77h and FBh read the idle bus (20h)");
+        HW->SoundCardBox->ItemIndex = HW->SelectEntry(HW->SoundCardBox, "None");
+        HW->SoundCardBoxChange(HW->SoundCardBox);
+        HW->UpdateHardwareSettings(false);
+}
+
 static void testSpectrumAYPorts()
 {
         printf("spectrum-ay-ports\n");
@@ -2373,6 +2400,7 @@ int main()
         testUserFolders(config);
         testZXpandNames(config);
         testSpectrumAYPorts();
+        testAcePortReads();
         testZ80StackWrap();
         testAYVolume(host);
         testInverseVideo(host);

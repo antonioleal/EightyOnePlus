@@ -326,15 +326,19 @@ BYTE ReadInputPort(int Address, int *tstates)
         {
         case 0x73:
                 if (machine.ts2050) return(d8251readDATA());
+                break;
 
         case 0x77:
                 if (machine.ts2050) return(d8251readCTRL());
+                break;
 
         case 0xdd:
                 if (machine.aytype==AY_TYPE_ACE_USER) return (BYTE)(Sound.AYRead(SelectAYReg));
+                break;
 
         case 0xfb:
                 if (machine.zxprinter) return(ZXPrinterReadPort(idleDataBus));
+                break;
 
         case 0xff:
                 if (machine.aytype==AY_TYPE_BOLDFIELD) return (BYTE)(Sound.AYRead(SelectAYReg));
