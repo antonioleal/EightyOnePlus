@@ -340,7 +340,7 @@ port/compat/case-aliases/    Windows.h: the other spelling, Linux only
 port/resources/macos/        Info.plist.in
 packages/macOS/              make-dmg.sh (disk image), LICENSES.txt, README
 packages/AppImage/           make-appimage.sh (AppImage), README
-packages/Windows/            make-zip.ps1 (portable zip), make-msi.ps1 + EightyOnePlus.wxs (MSI), test-msi.ps1, README
+packages/Windows/            make-zip.ps1 (portable zip), make-msi.ps1 + EightyOnePlus.wxs + installer-*.png (MSI), test-msi.ps1, README
 deps/                        wxWidgets and SDL3 on macOS, Windows and for the AppImage, WiX (generated, not in git)
 build/forms/                 generated form code and build copies of HW_.cpp, kb_.cpp
 build/EightyOnePlus.app          the emulator on macOS (build/eightyoneplus on Linux)
@@ -1502,7 +1502,12 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    folder actions copied into the `.wxs` and "Programs" in place of its
    "Apps", in a page order of our own: welcome, the GPL-2 licence (an RTF
    made from `src/gpl.txt`), scope, folder, a desktop shortcut check box
-   (off), ready.  The Start menu shortcut, the desktop one and the
+   (off), ready.  WiX's red picture and CD-ROM are replaced by ours
+   (`packages/Windows/installer-dialog.png`: the 1981 ZX81 advert on the
+   welcome and finish pages, 173 pixels wide, as far as the text starts at
+   180; `installer-banner.png`: the program's icon at the top of the
+   other pages), turned into BMP by the script, since Windows Installer
+   shows no PNG.  The Start menu shortcut, the desktop one and the
    registry go to the machine's or the user's places (`HKMU`).  Explorer's
    "Open with" lists EightyOne+ for the macOS app's file types
    (`OpenWithProgids`, never the default program; the program opens the

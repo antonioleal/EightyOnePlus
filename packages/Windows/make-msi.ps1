@@ -108,12 +108,24 @@ try {
     $rtfText = "{\rtf1\ansi\deff0{\fonttbl{\f0 Courier New;}}\f0\fs16`n" + $text + "}"
     [IO.File]::WriteAllText($Rtf, $rtfText, [Text.Encoding]::ASCII)
 
+    # The installer's pictures, kept as PNG here: Windows Installer shows
+    # only BMP (or JPEG).  installer-dialog.png is the welcome and finish
+    # pages' background, installer-banner.png the other pages' top.
+    Add-Type -AssemblyName System.Drawing
+    $Bmp = @{}
+    foreach ($pic in 'dialog', 'banner') {
+        $Bmp[$pic] = Join-Path $Work "installer-$pic.bmp"
+        $image = [Drawing.Image]::FromFile((Join-Path $Here "installer-$pic.png"))
+        try { $image.Save($Bmp[$pic], [Drawing.Imaging.ImageFormat]::Bmp) } finally { $image.Dispose() }
+    }
+
     # WiX's debug file (.wixpdb) stays here, not beside the MSI.
     if (Test-Path $Msi) { Remove-Item -Force $Msi }
     Invoke-Wix build -acceptEula wix7 -arch $Arch `
         -ext WixToolset.UI.wixext `
         -d "Version=$MsiVersion" -d "Stage=$Stage" `
         -d "Icon=$(Join-Path $Top 'port\resources\windows\EightyOne.ico')" -d "LicenseRtf=$Rtf" `
+        -d "DialogBmp=$($Bmp['dialog'])" -d "BannerBmp=$($Bmp['banner'])" `
         -pdb (Join-Path $Work "$Name.wixpdb") -o $Msi (Join-Path $Here 'EightyOnePlus.wxs')
 } finally {
     Pop-Location

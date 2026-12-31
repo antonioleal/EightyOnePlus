@@ -10,7 +10,7 @@
 
   Variables from make-msi.ps1: Version (1.41.0 for 1.41.000), Stage (the
   folder of the portable zip: the program, its ROMs, examples and
-  documentation), Icon, LicenseRtf.
+  documentation), Icon, LicenseRtf, DialogBmp, BannerBmp.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
@@ -41,6 +41,11 @@
 
     <UIRef Id="EO_UI" />
     <WixVariable Id="WixUILicenseRtf" Value="$(LicenseRtf)" />
+    <!-- Our pictures in place of WiX's red one and its CD-ROM: the 1981
+         ZX81 advert on the welcome and finish pages, the program's icon in
+         the other pages' banner (installer-*.png, as BMP). -->
+    <WixVariable Id="WixUIDialogBmp" Value="$(DialogBmp)" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(BannerBmp)" />
   </Package>
 
   <!-- The program and its data, as in the portable zip. -->
