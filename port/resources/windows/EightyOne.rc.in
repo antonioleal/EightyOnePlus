@@ -4,8 +4,10 @@
 #define wxUSE_NO_MANIFEST 1
 #include "wx/msw/wx.rc"
 
-// The program's icon, in Explorer and on the taskbar (made from
-// port/resources/macos/EightyOne-1024.png).  Windows shows the first icon
+// The program's icon, in Explorer and on the taskbar, made from
+// port/resources/zx81.png (the icon on Linux and macOS too) with Python's
+// PIL: scaled to 256 pixels, then saved as EightyOne.ico with the sizes
+// 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256.  Windows shows the first icon
 // in the resources, where named ones come before numbered ones, sorted by
 // name: "aaaa" comes before wx.rc's (as in wxWidgets' samples).
 aaaa ICON "@EO_WIN_RESOURCES@/EightyOne.ico"

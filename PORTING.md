@@ -171,10 +171,8 @@ On macOS the `eightyoneplus` target is `EightyOnePlus.app` (`MACOSX_BUNDLE`,
   offers to open them, never becomes their default application, e.g. for
   .zip, .wav or .txt).
 - `EightyOne.icns`, made at build time with `sips` and `iconutil`, in all
-  sizes up to 1024 pixels, from `port/resources/macos/EightyOne-1024.png`.
-  That PNG is rendered from `EightyOne.svg`, a vector redrawing of the
-  port's ZX81 picture (`zx81.png` is only 128 pixels; it stays the window
-  and About box picture); the SVG says how to render it again.
+  sizes up to 1024 pixels, from `port/resources/zx81.png`, the same icon
+  as on Linux and Windows (scaled up above its 128 pixels).
 - The data (`ROMs/`, `ROM Cartridges/`, `Documentation/`, `Examples/`,
   `NV_Memory/`, `ZXpand_SD_Card/`, `Release history.txt`) is kept up to
   date in `Contents/Resources` by the `eightyoneplus-data` target at every
@@ -338,7 +336,7 @@ tools/keyboards/             keyboard scans and photos, kbtrace.py and the other
 tools/macos/build-deps.sh    downloads and builds wxWidgets and SDL3 into deps/ (macOS)
 tools/macos/get-cmake.sh     the installed cmake, or downloads CMake into deps/ (macOS)
 port/compat/case-aliases/    Windows.h: the other spelling, Linux only
-port/resources/macos/        Info.plist.in, the app icon (EightyOne.svg, EightyOne-1024.png)
+port/resources/macos/        Info.plist.in
 packages/macOS/              make-dmg.sh (disk image), LICENSES.txt, README
 deps/                        wxWidgets and SDL3 on macOS (generated, not in git)
 build/forms/                 generated form code and build copies of HW_.cpp, kb_.cpp

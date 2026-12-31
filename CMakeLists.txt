@@ -210,8 +210,11 @@ endif()
 
 # ---------------------------------------------------------------- libdsk ---
 # Bundled copy, built with a Linux config.h (see src/libdsk/config.h).
+# compbz2.c is left out: it is all inside #ifdef HAVE_LIBBZ2, which
+# config.h does not set, so it would be an object with no symbols (the
+# macOS ranlib warns about those).
 set(LIBDSK_SOURCES
-  compbz2.c compgz.c compress.c compsq.c crc16.c crctable.c
+  compgz.c compress.c compsq.c crc16.c crctable.c
   drvadisk.c drvcfi.c drvcpcem.c drvmyz80.c drvnwasp.c drvposix.c drvqm.c
   drvrcpm.c
   dskcheck.c dskcmt.c dskdirty.c dskerror.c dskfmt.c dskgeom.c dsklphys.c
@@ -240,7 +243,9 @@ endif()
 
 # ------------------------------------------------------------- emu core ---
 # Every non-form unit of EightyOne.bpr, minus the DirectX/Win32 back ends
-# (AccDraw_, sound/SoundDX, sound/midi) which the port replaces.
+# (AccDraw_, sound/SoundDX, sound/midi) which the port replaces, and
+# 1541/1541.c, which is all inside #ifdef ENABLE1541 (set nowhere, here or
+# upstream), so an object with no symbols.
 set(CORE_SOURCES
   z80/z80.c z80/z80_ops.c
   zx81/zx81.cpp zx81/snap.cpp zx81/rompatch.cpp
@@ -253,7 +258,7 @@ set(CORE_SOURCES
   zx81/zx80BasicLister.cpp zx81/zx81BasicLister.cpp
   Spectrum/spec48BasicLister.cpp Spectrum/spec128BasicLister.cpp
   zx81config.cpp Utils.cpp symbolstore.cpp kbstatus.cpp floppy.c
-  1541/1541.c 1772/1770disk.c 1772/wd1770.c IECBus/iecbus.c
+  1772/1770disk.c 1772/wd1770.c IECBus/iecbus.c
   Chroma/Chroma.cpp Spectra/Spectra.cpp
   Digitalker/Digitalk.cpp Digitalker/Digitalkdrv.cpp
   SP0256/sp0256.c SP0256/sp0256_012.cpp SP0256/sp0256_al2.cpp SP0256/sp0256drv.cpp
@@ -615,9 +620,10 @@ if(EO_BUILD_GUI)
     set(EO_PLIST ${CMAKE_CURRENT_BINARY_DIR}/Info.plist)
     configure_file(${PORT}/resources/macos/Info.plist.in ${EO_PLIST} @ONLY)
 
-    # The icon, in every size from the 1024-pixel rendering of
-    # port/resources/macos/EightyOne.svg (sips and iconutil come with macOS).
-    set(EO_ICON_PNG ${PORT}/resources/macos/EightyOne-1024.png)
+    # The icon, in every size from port/resources/zx81.png, the program's
+    # icon on Linux too (sips and iconutil come with macOS; above its 128
+    # pixels it is scaled up).
+    set(EO_ICON_PNG ${PORT}/resources/zx81.png)
     set(EO_ICONSET ${CMAKE_CURRENT_BINARY_DIR}/EightyOnePlus.iconset)
     set(EO_ICNS ${CMAKE_CURRENT_BINARY_DIR}/EightyOnePlus.icns)
     set(EO_ICON_COMMANDS)
