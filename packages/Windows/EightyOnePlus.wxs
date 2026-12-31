@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  EightyOnePlus.wxs - the Windows installer (MSI) of EightyOne+, built by
+  make-msi.ps1 with the WiX Toolset 7.
+
+  One package for both scopes: the installer asks "For all users"
+  (C:\Program Files\EightyOne+, administrator rights) or "Just for me"
+  (%LOCALAPPDATA%\Programs\EightyOne+, none).  Silently: msiexec /i ... /qn
+  ALLUSERS=1 for all users, MSIINSTALLPERUSER=1 (the default) for one.
+
+  Variables from make-msi.ps1: Version (1.41.0 for 1.41.000), Stage (the
+  folder of the portable zip: the program, its ROMs, examples and
+  documentation), Icon, LicenseRtf.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="EightyOne+" Manufacturer="Antonio Leal" Version="$(Version)"
+           UpgradeCode="E342E48C-D36F-4A22-9B61-48D620973618"
+           Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of EightyOne+ is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="EightyOnePlus.ico" SourceFile="$(Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="EightyOnePlus.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/antonioleal/EightyOnePlus" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- The program's folder: all users' or this user's, set by the scope chosen. -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="APPLICATIONFOLDER" Name="EightyOne+" />
+    </StandardDirectory>
+    <Property Id="ApplicationFolderName" Value="EightyOne+" />
+    <Property Id="WixAppFolder" Value="WixPerMachineFolder" />
+
+    <Feature Id="Main" Title="EightyOne+" AllowAdvertise="no">
+      <ComponentGroupRef Id="Program" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentGroupRef Id="OpenWith" />
+    </Feature>
+
+    <UIRef Id="EO_UI" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(LicenseRtf)" />
+  </Package>
+
+  <!-- The program and its data, as in the portable zip. -->
+  <Fragment>
+    <ComponentGroup Id="Program" Directory="APPLICATIONFOLDER">
+      <Component Id="ProgramExe">
+        <File Id="EightyOnePlusExe" Source="$(Stage)\EightyOnePlus.exe" KeyPath="yes" />
+      </Component>
+      <Files Include="$(Stage)\**">
+        <Exclude Files="$(Stage)\EightyOnePlus.exe" />
+      </Files>
+    </ComponentGroup>
+  </Fragment>
+
+  <!-- Shortcuts: in all users' or this user's Start menu and desktop, as
+       chosen; the desktop one only when its box was ticked.  Each keeps a
+       registry value (HKMU: the machine's or the user's) as its key path. -->
+  <Fragment>
+    <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
+      <Shortcut Id="StartMenuEightyOnePlus" Name="EightyOne+" Description="Sinclair ZX80, ZX81 and ZX Spectrum emulator"
+                Target="[#EightyOnePlusExe]" WorkingDirectory="APPLICATIONFOLDER" />
+      <RegistryValue Root="HKMU" Key="Software\EightyOnePlus" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+    <Component Id="DesktopShortcut" Directory="DesktopFolder" Condition="INSTALLDESKTOPSHORTCUT = 1">
+      <Shortcut Id="DesktopEightyOnePlus" Name="EightyOne+" Description="Sinclair ZX80, ZX81 and ZX Spectrum emulator"
+                Target="[#EightyOnePlusExe]" WorkingDirectory="APPLICATIONFOLDER" />
+      <RegistryValue Root="HKMU" Key="Software\EightyOnePlus" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+
+  <!-- "Open with": the program offered for its files in Explorer's Open
+       with list (OpenWithProgids), never made their default program; the
+       macOS app's list (port/resources/macos/Info.plist.in). -->
+  <Fragment>
+    <ComponentGroup Id="OpenWith" Directory="APPLICATIONFOLDER">
+      <Component Id="ProgId">
+        <RegistryValue Root="HKMU" Key="Software\Classes\EightyOnePlus.File" Value="EightyOne+ file" Type="string" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\EightyOnePlus.File\DefaultIcon" Value="[#EightyOnePlusExe],0" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\EightyOnePlus.File\shell\open\command" Value="&quot;[#EightyOnePlusExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\EightyOnePlus.exe" Name="FriendlyAppName" Value="EightyOne+" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\EightyOnePlus.exe\shell\open\command" Value="&quot;[#EightyOnePlusExe]&quot; &quot;%1&quot;" Type="string" />
+      </Component>
+      <?foreach EXT in tzx;tap;p;o;81;p81;80;t81;a83;csw;wav;z81;ace;z80;sna;zip;b80;b81;b82;bas;txt ?>
+      <Component Id="OpenWith_$(EXT)">
+        <RegistryValue Root="HKMU" Key="Software\Classes\.$(EXT)\OpenWithProgids" Name="EightyOnePlus.File" Value="" Type="string" KeyPath="yes" />
+      </Component>
+      <?endforeach?>
+    </ComponentGroup>
+  </Fragment>
+
+  <!-- The installer's pages: welcome, the licence (GPL-2), all users or
+       just me, the folder, the desktop shortcut, ready.  WiX's own dialogs
+       (WixUI), in an order of our own; the folder actions are those of
+       WixUI_Advanced, with "Programs" (as Windows' own per-user installs)
+       instead of its "Apps". -->
+  <Fragment>
+    <CustomAction Id="EO_DefaultPerUserFolder" Property="WixPerUserFolder" Value="[LocalAppDataFolder]Programs\[ApplicationFolderName]" Execute="immediate" />
+    <CustomAction Id="EO_DefaultPerMachineFolder" Property="WixPerMachineFolder" Value="[ProgramFiles64Folder][ApplicationFolderName]" Execute="immediate" />
+    <CustomAction Id="EO_SetPerUserFolder" Property="APPLICATIONFOLDER" Value="[WixPerUserFolder]" Execute="immediate" />
+    <CustomAction Id="EO_SetPerMachineFolder" Property="APPLICATIONFOLDER" Value="[WixPerMachineFolder]" Execute="immediate" />
+    <InstallExecuteSequence>
+      <Custom Action="EO_DefaultPerUserFolder" Before="CostFinalize" />
+      <Custom Action="EO_DefaultPerMachineFolder" After="EO_DefaultPerUserFolder" />
+      <Custom Action="EO_SetPerUserFolder" After="EO_DefaultPerMachineFolder" Condition="ACTION=&quot;INSTALL&quot; AND APPLICATIONFOLDER=&quot;&quot; AND (ALLUSERS=&quot;&quot; OR (ALLUSERS=2 AND (NOT Privileged)))" />
+      <Custom Action="EO_SetPerMachineFolder" After="EO_SetPerUserFolder" Condition="ACTION=&quot;INSTALL&quot; AND APPLICATIONFOLDER=&quot;&quot; AND (ALLUSERS=1 OR (ALLUSERS=2 AND Privileged))" />
+    </InstallExecuteSequence>
+    <InstallUISequence>
+      <Custom Action="EO_DefaultPerUserFolder" Before="CostFinalize" />
+      <Custom Action="EO_DefaultPerMachineFolder" After="EO_DefaultPerUserFolder" />
+      <Custom Action="EO_SetPerUserFolder" After="EO_DefaultPerMachineFolder" Condition="ACTION=&quot;INSTALL&quot; AND APPLICATIONFOLDER=&quot;&quot; AND (ALLUSERS=&quot;&quot; OR (ALLUSERS=2 AND (NOT Privileged)))" />
+      <Custom Action="EO_SetPerMachineFolder" After="EO_SetPerUserFolder" Condition="ACTION=&quot;INSTALL&quot; AND APPLICATIONFOLDER=&quot;&quot; AND (ALLUSERS=1 OR (ALLUSERS=2 AND Privileged))" />
+    </InstallUISequence>
+
+    <!-- InstallScopeDlg shows both choices when both are supported. -->
+    <WixVariable Id="WixUISupportPerUser" Value="1" />
+    <WixVariable Id="WixUISupportPerMachine" Value="1" />
+
+    <UI Id="EO_UI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <Property Id="WIXUI_INSTALLDIR" Value="APPLICATIONFOLDER" />
+
+      <DialogRef Id="BrowseDlg" />
+      <DialogRef Id="DiskCostDlg" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+
+      <!-- The desktop shortcut's page. -->
+      <Dialog Id="EO_DesktopDlg" Width="370" Height="270" Title="[ProductName] Setup">
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="no" Text="WixUI_Bmp_Banner" />
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="200" Height="15" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Shortcuts" />
+        <Control Id="Description" Type="Text" X="25" Y="23" Width="280" Height="15" Transparent="yes" NoPrefix="yes" Text="EightyOne+ is added to the Start menu." />
+        <Control Id="Desktop" Type="CheckBox" X="20" Y="60" Width="330" Height="18" Property="INSTALLDESKTOPSHORTCUT" CheckBoxValue="1" Text="Put a shortcut on the desktop too" />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="!(loc.WixUIBack)" />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)" />
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="LicenseAgreementDlg" Condition="NOT Installed" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Condition="Installed AND PATCH" />
+
+      <Publish Dialog="LicenseAgreementDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" />
+      <Publish Dialog="LicenseAgreementDlg" Control="Next" Event="NewDialog" Value="InstallScopeDlg" Condition="LicenseAccepted = &quot;1&quot;" />
+
+      <!-- All users or just me (one who cannot be administrator is offered
+           only "just me", as in WixUI_Advanced). -->
+      <Publish Dialog="InstallScopeDlg" Control="Back" Event="NewDialog" Value="LicenseAgreementDlg" />
+      <Publish Dialog="InstallScopeDlg" Control="Next" Property="WixAppFolder" Value="WixPerUserFolder" Order="1" Condition="NOT Privileged" />
+      <Publish Dialog="InstallScopeDlg" Control="Next" Property="ALLUSERS" Value="{}" Order="2" Condition="WixAppFolder = &quot;WixPerUserFolder&quot;" />
+      <Publish Dialog="InstallScopeDlg" Control="Next" Property="ALLUSERS" Value="1" Order="3" Condition="WixAppFolder = &quot;WixPerMachineFolder&quot;" />
+      <Publish Dialog="InstallScopeDlg" Control="Next" Property="APPLICATIONFOLDER" Value="[WixPerUserFolder]" Order="4" Condition="WixAppFolder = &quot;WixPerUserFolder&quot;" />
+      <Publish Dialog="InstallScopeDlg" Control="Next" Property="APPLICATIONFOLDER" Value="[WixPerMachineFolder]" Order="5" Condition="WixAppFolder = &quot;WixPerMachineFolder&quot;" />
+      <Publish Dialog="InstallScopeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="6" />
+
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="InstallScopeDlg" />
+      <Publish Dialog="InstallDirDlg" Control="Next" Event="SetTargetPath" Value="[WIXUI_INSTALLDIR]" Order="1" />
+      <Publish Dialog="InstallDirDlg" Control="Next" Event="NewDialog" Value="EO_DesktopDlg" Order="2" />
+      <Publish Dialog="InstallDirDlg" Control="ChangeFolder" Property="_BrowseProperty" Value="[WIXUI_INSTALLDIR]" Order="1" />
+      <Publish Dialog="InstallDirDlg" Control="ChangeFolder" Event="SpawnDialog" Value="BrowseDlg" Order="2" />
+      <Publish Dialog="BrowseDlg" Control="OK" Event="SetTargetPath" Value="[_BrowseProperty]" Order="3" />
+      <Publish Dialog="BrowseDlg" Control="OK" Event="EndDialog" Value="Return" Order="4" />
+
+      <Publish Dialog="EO_DesktopDlg" Control="Back" Event="NewDialog" Value="InstallDirDlg" />
+      <Publish Dialog="EO_DesktopDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" />
+
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="EO_DesktopDlg" Order="1" Condition="NOT Installed" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" Order="2" Condition="Installed AND NOT PATCH" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" Condition="Installed AND PATCH" />
+
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+    </UI>
+    <UIRef Id="WixUI_Common" />
+  </Fragment>
+</Wix>

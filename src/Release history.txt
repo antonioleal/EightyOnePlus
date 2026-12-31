@@ -43,8 +43,8 @@ Version 1.41.000 - 31/12/2026 (by Antonio Leal)
     a ZXpand), the ZX Spectrum 16K and 48K, the TC2048, the TS2068 with its TimeWord card, the
     TK85, the Lambda 8300, the Spectrum 128, +2 and +3 (English, Spanish and Arabic) and the
     128's keypads (UK and Spanish).
-  - Packages for Debian, Linux Mint, Arch Linux and Slackware, a macOS disk image and
-    Windows zip files.
+  - Packages for Debian, Linux Mint, Arch Linux and Slackware, an AppImage for most other
+    Linux distributions, a macOS disk image, and Windows zip files and installers (MSI).
 
 Version 1.41 - 02/03/2025 (by Paul Farrow and John Stroebel)
 * Bug fixes:

@@ -1,5 +1,5 @@
-EightyOne+ for Windows - portable zip
-====================================
+EightyOne+ for Windows - portable zip and installer
+===================================================
 
 make-zip.ps1 builds EightyOnePlus.exe from this source tree, as it is on disk,
 and puts it in a zip together with its ROMs, examples and documentation:
@@ -24,12 +24,41 @@ program is built in build-release-<arch>, and the tests are run when the
 machine can run them.  The zip goes to the top of the source tree (-OutDir
 for another folder).
 
-Install: unpack the zip anywhere (for example into your Documents or
+make-msi.ps1 builds the installer from the same folder (it runs make-zip.ps1
+first, so the zip is made too):
+
+    packages\Windows\make-msi.ps1                # EightyOnePlus-<version>-windows-x64.msi
+    packages\Windows\make-msi.ps1 -Arch arm64    # ...-windows-arm64.msi
+
+It is made with the WiX Toolset 7, whose command-line tools the script
+downloads and unpacks into deps\ (files only, nothing installed in
+Windows).  WiX's binaries come under the Open Source Maintenance Fee EULA
+(a fee only for revenue-generating users with US$10,000 or more a year);
+the script accepts it for its builds.  test-msi.ps1 (in an administrator
+PowerShell) installs the MSI silently for all users and for the current
+user, checks and starts each install, and uninstalls it again.
+
+Install with the MSI: run it, accept the licence (GPL-2), choose "Install
+for all users of this machine" (C:\Program Files\EightyOne+, asks for
+administrator rights) or "Install just for you" (%LOCALAPPDATA%\Programs\
+EightyOne+, no administrator rights), the folder, and whether to put a
+shortcut on the desktop.  EightyOne+ is added to the Start menu and offered
+in Explorer's "Open with" list for its files (.p, .tzx, .tap, .z80, .sna
+...), without becoming their default program.  A newer MSI replaces an
+older one.  Uninstall from Settings > Apps; that leaves the settings in
+%APPDATA%\EightyOnePlus.  Silently:
+
+    msiexec /i EightyOnePlus-<version>-windows-x64.msi /qn ALLUSERS=1 [INSTALLDESKTOPSHORTCUT=1]
+    msiexec /i EightyOnePlus-<version>-windows-x64.msi /qn MSIINSTALLPERUSER=1
+    msiexec /x EightyOnePlus-<version>-windows-x64.msi /qn
+
+Install with the zip: unpack the zip anywhere (for example into your Documents or
 C:\Program Files) and run EightyOnePlus.exe in the unpacked folder.  Keep the
 folder together: the program reads its ROMs from there.
 
-The program is not signed, so Windows warns about it when the zip was
-downloaded:
+The program and the installer are not signed, so Windows warns about them
+when downloaded (for the MSI, SmartScreen's "More info", "Run anyway" as
+below):
 
   - SmartScreen: "Windows protected your PC".  Click "More info", then
     "Run anyway".  Windows asks only once.

@@ -15,7 +15,8 @@
 #          runner, native): zlib, SDL3 and wxWidgets built once and kept
 #          in the cache, build, tests, the same screens, the portable
 #          zip, and the program unpacked from it started and its form
-#          gallery.
+#          gallery; the MSI installer, installed for all users and for
+#          one, started and uninstalled.
 name: Build
 
 # A push that changes only documentation (README.md, PORTING.md, the
@@ -474,4 +475,18 @@ jobs:
         with:
           name: EightyOnePlus-windows-${{ matrix.arch }}
           path: EightyOnePlus-*-windows-${{ matrix.arch }}.zip
+          compression-level: 0
+
+      # The installer (packages/Windows/make-msi.ps1, from the zip's folder),
+      # installed silently for all users and just for the runner's user,
+      # checked, started and uninstalled (test-msi.ps1).
+      - name: MSI installer
+        run: |
+          .\packages\Windows\make-msi.ps1 -Arch ${{ matrix.arch }} -Reuse
+          .\packages\Windows\test-msi.ps1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: EightyOnePlus-windows-${{ matrix.arch }}-msi
+          path: EightyOnePlus-*-windows-${{ matrix.arch }}.msi
           compression-level: 0

@@ -340,7 +340,8 @@ port/compat/case-aliases/    Windows.h: the other spelling, Linux only
 port/resources/macos/        Info.plist.in
 packages/macOS/              make-dmg.sh (disk image), LICENSES.txt, README
 packages/AppImage/           make-appimage.sh (AppImage), README
-deps/                        wxWidgets and SDL3 on macOS and for the AppImage (generated, not in git)
+packages/Windows/            make-zip.ps1 (portable zip), make-msi.ps1 + EightyOnePlus.wxs (MSI), test-msi.ps1, README
+deps/                        wxWidgets and SDL3 on macOS, Windows and for the AppImage, WiX (generated, not in git)
 build/forms/                 generated form code and build copies of HW_.cpp, kb_.cpp
 build/EightyOnePlus.app          the emulator on macOS (build/eightyoneplus on Linux)
 ```
@@ -1483,6 +1484,33 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    Explorer was wxWidgets' (Windows takes the first icon in the
    resources, named ones first, by name: ours is now `aaaa`, as in
    wxWidgets' samples); the About box says "EightyOne+ for Windows".
+6. **Installer (MSI).**  Later, beside the zips, `packages/Windows/make-msi.ps1`
+   makes `EightyOnePlus-<version>-windows-ARCH.msi` from the folder
+   `make-zip.ps1` gathers, with the WiX Toolset 7
+   (`packages/Windows/EightyOnePlus.wxs`).  WiX's command-line tools are
+   downloaded (pinned by SHA-256) and unpacked from their own MSI with
+   `msiexec /a` into `deps\wix-VERSION`, so nothing is installed in
+   Windows; the UI extension comes from NuGet.  WiX's binaries are under
+   the Open Source Maintenance Fee EULA, a fee only for revenue-generating
+   use, which the script accepts with `-acceptEula wix7`.  One package
+   serves both scopes (`Scope="perUserOrMachine"`): the installer asks
+   "all users" (`C:\Program Files\EightyOne+`, administrator) or "just for
+   you" (`%LOCALAPPDATA%\Programs\EightyOne+`), with the WixUI_Advanced
+   folder actions copied into the `.wxs` and "Programs" in place of its
+   "Apps", in a page order of our own: welcome, the GPL-2 licence (an RTF
+   made from `src/gpl.txt`), scope, folder, a desktop shortcut check box
+   (off), ready.  The Start menu shortcut, the desktop one and the
+   registry go to the machine's or the user's places (`HKMU`).  Explorer's
+   "Open with" lists EightyOne+ for the macOS app's file types
+   (`OpenWithProgids`, never the default program; the program opens the
+   files on its command line).  A fixed UpgradeCode with `MajorUpgrade`:
+   a newer MSI replaces an older one.  The MSI version is 1.41.0 (an MSI
+   counts three numbers).  Uninstalling leaves `%APPDATA%\EightyOnePlus`.
+   `packages/Windows/test-msi.ps1` installs it silently both ways
+   (`ALLUSERS=1`, `MSIINSTALLPERUSER=1`), checks the files, shortcuts,
+   "Open with" and Settings > Apps, starts the program, uninstalls and
+   checks that all of it is gone; the CI runs it on both architectures
+   and uploads the MSIs.
 
 **Serial ports and sockets.**  `comms.cpp` sees our `windows.h`, so its
 Windows branch calls `port/compat/win/eo_comms_win.c`, which is built
@@ -1515,8 +1543,8 @@ read the modem lines and wrote four bytes.
 
 - **Windows 11, x86_64 and ARM64**: see "Windows port" above;
   done: the build, the program, the tests, the CI on x64 and ARM64, a
-  portable zip for each, serial ports and sockets; perhaps later an
-  installer and code signing.  I build and test on my
+  portable zip and an MSI installer for each, serial ports and sockets;
+  perhaps later code signing.  I build and test on my
   Windows 11 x86_64 PC; ARM64 is tested in CI, and ikjordan (GitHub)
   built it on an ARM64 PC (2026-12): it works just like the x64 version.
   ikjordan also found two faults in `tools\windows\get-toolchain.ps1`, now fixed:
@@ -1538,10 +1566,8 @@ read the modem lines and wrote four bytes.
   uses about half a core.  A USB joystick works too (see "Game
   controllers").
 
-- **Windows MSI package**: as well as the portable zips, the option of
-  building an MSI installer (x64 and ARM64), e.g. beside
-  `packages/Windows/make-zip.ps1`: Start menu entry, uninstall from
-  Settings.  To do.
+- **Windows MSI package**: as well as the portable zips, an MSI
+  installer (x64 and ARM64): see "Windows port", step 6.  Done.
 
 - **A complete revision of the code**: go through the port's code
   (`port/`, `tools/`, `packages/`, `CMakeLists.txt`) and the port's changes to

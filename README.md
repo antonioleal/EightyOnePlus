@@ -20,8 +20,8 @@ Windows and the VCL that it uses.
 | Linux: most distributions from 2021 on (Slackware 15.0, Ubuntu 22.04, Debian 12, Fedora 34 ...) | x86_64 | an AppImage |
 | Raspberry Pi OS "trixie", 64-bit (Pi 4, Pi 400, Pi 5) | ARM64 | the Debian package |
 | macOS 11 (Big Sur) or later | Apple Silicon and Intel (one universal app) | a disk image |
-| Windows 10 or 11 | x86_64 | a portable zip |
-| Windows 11 | ARM64 | a portable zip |
+| Windows 10 or 11 | x86_64 | a portable zip or an installer (MSI) |
+| Windows 11 | ARM64 | a portable zip or an installer (MSI) |
 
 Tests are made mainly on a Slackware 15.0 machine, an old Intel Mac running Sonoma, a Windows 11 x86_64 and a Raspberry Pi 400 with "trixie".
 Additionally, every change is built and tested by GitHub's CI on the other systems of the table, ARM ones included (Debian 13 on ARM64 standing for the Pi, Apple Silicon Macs): the same test screens must come
@@ -321,7 +321,11 @@ also for signing). Or copy `build/EightyOnePlus.app` to `/Applications`.
 `EightyOnePlus-1.41.000-windows-x64.zip` (`-Arch arm64`: `...-windows-arm64.zip`),
 a portable folder with `EightyOnePlus.exe` and its ROMs, examples and
 documentation. Unpack it anywhere and run `EightyOnePlus.exe`; there is no
-installer. See `packages/Windows/README`.
+installer needed. `packages\Windows\make-msi.ps1` builds
+`EightyOnePlus-1.41.000-windows-x64.msi` (or `-arm64`), an installer that asks
+whether to install for all users or just for you, adds a Start menu entry
+(and, if you like, a desktop one) and can be uninstalled from Settings > Apps.
+See `packages/Windows/README`.
 
 The program is not signed, so the first time a downloaded copy is run,
 SmartScreen warns "Windows protected your PC": click **More info**, then
