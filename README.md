@@ -314,7 +314,7 @@ sudo cmake --install build
 ### macOS
 
 `packages/macOS/make-dmg.sh` builds a release `EightyOnePlus-1.41.000.dmg`;
-open it and drag EightyOne to Applications (see `packages/macOS/README`,
+open it and drag EightyOne+ to Applications (see `packages/macOS/README`,
 also for signing). Or copy `build/EightyOnePlus.app` to `/Applications`.
 
 ### Windows
@@ -322,14 +322,14 @@ also for signing). Or copy `build/EightyOnePlus.app` to `/Applications`.
 `packages\Windows\make-zip.ps1` builds a release
 `EightyOnePlus-1.41.000-windows-x64.zip` (`-Arch arm64`: `...-windows-arm64.zip`),
 a portable folder with `EightyOnePlus.exe` and its ROMs, examples and
-documentation. Unpack it anywhere and run `EightyOnePlus.exe`; there is no
-installer needed. `packages\Windows\make-msi.ps1` builds
+documentation. Unpack it anywhere and run `EightyOnePlus.exe`; nothing
+needs installing. Or `packages\Windows\make-msi.ps1` builds
 `EightyOnePlus-1.41.000-windows-x64.msi` (or `-arm64`), an installer that asks
 whether to install for all users or just for you, adds a Start menu entry
 (and, if you like, a desktop one) and can be uninstalled from Settings > Apps.
 See `packages/Windows/README`.
 
-The program is not signed, so the first time a downloaded copy is run,
+The program and the installer are not signed, so the first time a downloaded copy is run,
 SmartScreen warns "Windows protected your PC": click **More info**, then
 **Run anyway**. Or, before unpacking, right-click the zip, choose
 Properties, tick **Unblock** and click OK. On Windows 11 with Smart App
@@ -349,8 +349,8 @@ those of the original EightyOne. Esc toggles full screen.
 On Windows, run `EightyOnePlus.exe`, or drop files on its window; from a
 command prompt: `EightyOnePlus.exe FILE ...`.
 
-On macOS, open EightyOne from Applications, or drop files on its window or
-Dock icon; from a terminal: `open -a EightyOne FILE ...`. The Mac
+On macOS, open EightyOne+ from Applications, or drop files on its window or
+Dock icon; from a terminal: `open -a EightyOnePlus FILE ...`. The Mac
 differences:
 
 - **Keys:** the Control key is the emulator's Ctrl and Option its Alt.
@@ -396,9 +396,10 @@ build/eightyoneplus-headless --machine zx81 --frames 250 --type "p2+2|" --ppm ou
 | `port/host/` | The interface between the emulation core and its front end |
 | `port/tests/` | The regression tests run by `ctest` |
 | `tools/` | Build-time generators. `dfm2cpp.py` turns the forms' .dfm files into C++. `keyboards/` holds the scans and photos of real keyboards and the scripts that made the keyboard map's pictures (`port/resources/keyboards/`, PNG). |
+| `tools/linux/` | `build-deps.sh` builds wxWidgets and SDL3 as static libraries into `deps/` for the AppImage |
 | `tools/macos/` | `build-deps.sh` builds wxWidgets and SDL3 into `deps/`; `get-cmake.sh` finds or downloads CMake |
 | `tools/windows/` | `get-toolchain.ps1` installs Visual Studio's C++ tools, Python and Git; `build-deps.ps1` builds zlib, wxWidgets and SDL3 into `deps\`; `vsenv.ps1` sets up Visual Studio's compiler |
-| `packages/` | Slackware, Debian (and Ubuntu, Raspberry Pi OS), Linux Mint and Arch Linux packaging; the AppImage (`packages/AppImage/make-appimage.sh`); the macOS disk image (`packages/macOS/make-dmg.sh`); the Windows zips (`packages/Windows/make-zip.ps1`); licences |
+| `packages/` | Slackware, Debian (and Ubuntu, Raspberry Pi OS), Linux Mint and Arch Linux packaging; the AppImage (`packages/AppImage/make-appimage.sh`); the macOS disk image (`packages/macOS/make-dmg.sh`); the Windows zips and installers (`packages/Windows/make-zip.ps1`, `make-msi.ps1`); licences |
 | `.github/workflows/` | The CI: every push built and tested on Linux (x86_64, ARM64), macOS and Windows (x64, ARM64) |
 
 [PORTING.md](PORTING.md) describes the port in detail, feature by feature,
@@ -418,9 +419,10 @@ Every menu item of the original EightyOne is available. Known gaps:
 
 EightyOne is free software under the **GNU General Public License, version 2
 or later** (see `src/gpl.txt`). The port is under the same licence. On
-macOS and Windows, wxWidgets (wxWindows Library Licence) and SDL3 (zlib
-licence) are linked into the program; see `packages/macOS/LICENSES.txt`
-and `packages/Windows/LICENSES.txt`.
+macOS and Windows, and in the AppImage, wxWidgets (wxWindows Library Licence)
+and SDL3 (zlib licence) are linked into the program; see
+`packages/macOS/LICENSES.txt` (also in the AppImage) and
+`packages/Windows/LICENSES.txt`.
 
 - EightyOne: © 2003-2008 Michael D Wynne, © 2011-2025 Charlie Robson and Paul
   Farrow. Upstream: <https://sourceforge.net/projects/eightyone-sinclair-emulator>

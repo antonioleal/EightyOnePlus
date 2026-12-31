@@ -73,10 +73,12 @@ below):
 
 Each user's settings, writable copies of the examples, the non-volatile
 memory images and the ZXpand SD card are kept in %APPDATA%\EightyOnePlus.  To
-remove EightyOne+, delete the unpacked folder and that folder.  If the
+remove EightyOne+ completely, delete that folder too, after deleting the
+unpacked folder (zip) or uninstalling it (MSI).  If the
 program crashes it writes crash.log (and crash.dmp) there.
 
-Serial ports and TCP sockets (Interface 1 or TS2050 RS232) are not
-available on Windows yet.
+Serial ports (Interface 1 or TS2050 RS232) are the COM ports; the
+Interface 1 network (TCP) works too.
 
-Licences: Licences.txt and GPL-2.txt in the zip (LICENSES.txt here).
+Licences: Licences.txt and GPL-2.txt in the zip and in the installed
+folder (LICENSES.txt here).

@@ -11,7 +11,8 @@ enhancement, ZX81, Spectrum, ...; the newer issues have none) and the
 decision, and each pull request I considered and what I took from it.
 
 When I started on 2026-12-10, upstream had 48 issues, numbered 1 to 137
-(open and closed).
+(open and closed).  The two newer ones, #138 and #140, are my own reports
+of faults found here (see "Faults found in EightyOne+" and #31).
 
 ## Issues reviewed
 
@@ -421,6 +422,10 @@ flagged there, as `fts` is no longer 0).  It applies to every Spectrum
 model.  The pictures CI checks are unchanged.  The core tests
 (`audio-pitch`) check both tones' pitch and that every period is steady.
 
+**Reported** upstream as issue #140 (2026-12-30).  Upstream's open pull
+request #129 reworks the Spectrum's frame timing (2a203d5): to be
+rechecked when it is merged.
+
 ### #29 Cannot save to or load from Tape Manager from ZX80 running the ZX81 ROM
 
 <https://github.com/charlierobson/EightyOne/issues/29> (closed, 2018-02-17)
@@ -650,8 +655,8 @@ Issues labelled enhancement are not reviewed.  None left (2026-12-30).
 
 ## Faults found in EightyOne+
 
-Faults in the code EightyOne+ shares with EightyOne, found here and not
-(yet) reported upstream.
+Faults in the code EightyOne+ shares with EightyOne, found here; each
+says whether and how I reported it upstream.
 
 ### EX (SP),HL with SP at FFFFh reads and writes past the end of memory
 
@@ -668,6 +673,9 @@ second and crashes; the write can overwrite other memory.
 **Fixed** (2026-12-13): `(WORD)(SP+1)`.  The core tests
 (`z80-stack-wrap`) run the three instructions with SP at FFFFh on a 48K
 Spectrum: the low byte comes from FFFFh, the high one from 0000h.
+
+**Reported** upstream as issue #138 (2026-12-13); upstream's open pull
+request #129 says it fixes it too.
 
 ### Reads past the ends of tape buffers, and an overlapping copy
 
@@ -728,6 +736,8 @@ and ae8d8a2: the beeper, speech and SpecDrum adjusted to that (at
 **Taken:** all three, for issue #51 (2026-12-13).
 
 ## Pull requests still to consider
+
+On hold (2026-12-30): none is taken for now.
 
 - Merged upstream after the 1.41 release (2 March 2025), and apparently
   not in EightyOne+, which starts from that release:

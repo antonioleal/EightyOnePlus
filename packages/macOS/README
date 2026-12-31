@@ -16,7 +16,7 @@ Build (needs only Xcode or its command line tools, "xcode-select
 The first run downloads and builds wxWidgets 3.2.12 and SDL3 3.4.22 into
 deps/ (tools/macos/build-deps.sh; about 15 minutes, done once).
 
-Install: open the disk image and drag EightyOne to Applications.
+Install: open the disk image and drag EightyOne+ to Applications.
 
 Without an Apple Developer ID the app is signed "ad hoc", so when the disk
 image was downloaded, the first launch is refused by Gatekeeper ("Apple
@@ -25,7 +25,7 @@ could not verify..."):
   - macOS 15 (Sequoia) or later: try to open it once, then System
     Settings > Privacy & Security > "Open Anyway" (near the bottom), and
     confirm.
-  - macOS 11 to 14: right-click EightyOne in Applications, choose Open,
+  - macOS 11 to 14: right-click EightyOne+ in Applications, choose Open,
     and confirm (or Open Anyway in Privacy & Security, as above).
   - Or, in Terminal, remove the download mark once:
         xattr -dr com.apple.quarantine /Applications/EightyOnePlus.app
@@ -36,7 +36,7 @@ lets it open at once.
 
 Each user's settings, writable copies of the examples, the non-volatile
 memory images and the ZXpand SD card are kept in
-~/Library/Application Support/EightyOnePlus.  To remove EightyOne, delete the
+~/Library/Application Support/EightyOnePlus.  To remove EightyOne+, delete the
 app and that folder.
 
 Serial ports (Interface 1 or TS2050 RS232) are listed as the /dev/cu.*

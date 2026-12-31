@@ -1,13 +1,17 @@
-# EightyOne+ – EightyOne 1.41 for Linux and macOS
+# EightyOne+ – EightyOne 1.41 for Linux, macOS and Windows
 
-Linux: Slackware64 15.0, Debian 13, Linux Mint 27, Arch Linux.  macOS: 11
-or later, Apple Silicon and Intel.
+Linux: Slackware64 15.0, Debian 13, Ubuntu 26.04, Linux Mint 27, Arch
+Linux, Raspberry Pi OS "trixie", and most other distributions through the
+AppImage.  macOS: 11 or later, Apple Silicon and Intel.  Windows: 10 or
+11 on x86_64, 11 on ARM64.
 
-Stack: **CMake + GCC or Clang, wxWidgets 3.2 (GUI; GTK 3 on Linux, Cocoa
-on macOS), SDL3 (sound and game controllers)**.  On macOS, wxWidgets and
-SDL3 are built by the project and linked statically into a universal
-(arm64 + x86_64) `EightyOnePlus.app`; the section "macOS port" lists what
-differs there, and the rest of this document holds for both.  The emulation core and almost all of the original's
+Stack: **CMake + GCC, Clang or Visual Studio, wxWidgets 3.2 (GUI; GTK 3
+on Linux, Cocoa on macOS, Win32 on Windows), SDL3 (sound and game
+controllers)**.  On macOS and Windows, and in the AppImage, wxWidgets and
+SDL3 are built by the project and linked statically (on macOS into a
+universal, arm64 + x86_64, `EightyOnePlus.app`); the sections "macOS
+port" and "Windows port" list what differs there, and the rest of this
+document holds for all.  The emulation core and almost all of the original's
 forms are compiled from the Borland C++ Builder / VCL code base against a
 headless VCL (`port/compat`), and shown by a wxWidgets front end.  Every
 menu item of the Windows version is available.
@@ -30,8 +34,9 @@ menu item of the Windows version is available.
 | Tools: BASIC lister, sound output, WAV loader, screenshots, memory blocks | working |
 | Upstream forms in the GUI (`port/gui/formview.cpp`) | generic: any headless form is shown as a wx dialog built from its .dfm (scaled to the GTK or Cocoa font); input drives the upstream event handlers and the widgets follow the model; menus, grids, list views, tool bars, glyphs, canvases (GDI emulation), question boxes |
 | Help: documentation, examples, release history, About, splash screen | working |
-| Packages | Slackware (`packages/Slackware`, used; also built on -current), Debian 13 (`packages/Debian`), Linux Mint 27 (`packages/Mint`) and Arch Linux (`packages/Arch`): I ran first tests on each |
+| Packages | Slackware (`packages/Slackware`, used; also built on -current), Debian 13 (`packages/Debian`), Linux Mint 27 (`packages/Mint`) and Arch Linux (`packages/Arch`): I ran first tests on each; the AppImage (`packages/AppImage`), x86_64 built on Slackware 15.0 and started on Ubuntu 22.04, Debian 13 and Fedora, ARM64 built and run on the Pi 400 |
 | macOS app and disk image | `EightyOnePlus.app` (universal), `packages/macOS/make-dmg.sh`; checked on an Intel iMac (macOS 14): ZX81 typing, menus, Hardware and debugger windows, Spectrum games, sound (Automania's music), a USB joystick; built and tested on Apple Silicon by GitHub Actions (`.github/workflows/build.yml`) |
+| Windows program, zips and installers | `EightyOnePlus.exe` (x64 and ARM64), `packages/Windows/make-zip.ps1` and `make-msi.ps1`; used on my Windows 11 x86_64 PC (the MSI installed for all users and for one), ARM64 tested by GitHub Actions and by ikjordan on an ARM64 PC |
 
 Continuous integration: `.github/workflows/build.yml` runs on every push
 (see the Actions tab on GitHub).  Linux: Debian 13 (x86-64 and 64-bit ARM,
@@ -46,10 +51,14 @@ with the screens).  Linux Mint 27, in Linux Mint's own image
 EightyOne+'s package, it is installed, the tests run and the installed
 program starts.  macOS: the same on GitHub's Apple Silicon Macs (macOS
 15 and 26), plus a check that the program is universal, and the disk
-image.
+image.  Windows (x64 and ARM64): the build, the tests, the test screens,
+the portable zip, whose program is started and makes the form gallery,
+and the MSI, installed for all users and for one, started and
+uninstalled.  The AppImage: built in `aclemons/slackware:15.0-full` and
+started on bare Ubuntu 22.04, Debian 13 and Fedora.
 
 Tests: `ctest` in the build directory runs `eo-core-tests` (one test per
-feature, 39: Z80 core, machines booting, tapes and listings,
+feature, 41: Z80 core, machines booting, tapes and listings,
 snapshots, hardware and sound settings, the AY's volumes, inverse video, Interface 1, ZX Printer, ports,
 game controllers, debugger, memory viewer, menus, question boxes ...)
 and `eo-gamepad-tests` (SDL3 virtual gamepads).
@@ -234,8 +243,8 @@ name shows in
 the window title ("EightyOne+ - ZX81"), the desktop entry, the macOS app's
 menu (`CFBundleName`), the About box (its title, "EightyOne+", set in
 `About_.cpp`: this port is the original program plus improvements of its
-own; and "© 2026-2027 Antonio Leal (EightyOne+ for Linux)", or "for macOS")
-and the disk image.  Where a `+` is not
+own; and "© 2026-2027 Antonio Leal (EightyOne+ for Linux)", "for macOS" or
+"for Windows") and the disk image.  Where a `+` is not
 allowed or awkward it is written `EightyOnePlus` / `eightyoneplus`
 (packages, bundle id, file names).
 
@@ -245,8 +254,9 @@ A release of EightyOne+ raises the counter (1.41.001, ...); a new
 EightyOne release brought in starts it again at 000.  The one source is
 `project(EightyOne VERSION 1.41.000)` in CMakeLists.txt: the About box
 ("Version 1.41.000"), the Windows resources (1,41,0,0; the counter as a
-number), the macOS Info.plist, and the names of the dmg, the zips and the
-Debian, Mint and Arch packages follow it.  Raising it also takes a new
+number), the macOS Info.plist, the MSI (1.41.0: an MSI counts three
+numbers), and the names of the dmg, the zips, the MSIs, the AppImage and
+the Debian, Mint and Arch packages follow it.  Raising it also takes a new
 entry in `packages/Debian/debian/changelog` and
 `packages/Mint/debian/changelog` (`1.41.001-1`, `1.41.001-1~mint27`),
 `pkgver` in `packages/Arch/PKGBUILD` (with `pkgrel=1`), and `VERSION` in
@@ -287,7 +297,9 @@ At run time the emulator finds its ROMs in `EO_DATADIR` or
 `EO_DATADIR` (CMake cache variable) points to the directory containing `ROMs/`.
 It defaults to the tree's `src/`, compiled in *relative to the programs*
 (`build/` -> `../src/`, resolved at run time from `/proc/self/exe`); an
-install sets an absolute path, e.g. `-DEO_DATADIR=/usr/share/eightyoneplus`.
+install sets an absolute path, e.g. `-DEO_DATADIR=/usr/share/eightyoneplus`,
+or one relative to the install prefix (`share/eightyoneplus`, the
+AppImage's), compiled in relative to the program.
 
 The tree is relocatable: it can be moved or copied anywhere, with or without
 `build/`.  Already-built programs keep working (their data directory is
@@ -336,14 +348,16 @@ tools/keyboards/             keyboard scans and photos, kbtrace.py and the other
 tools/macos/build-deps.sh    downloads and builds wxWidgets and SDL3 into deps/ (macOS)
 tools/linux/build-deps.sh    the same, static for GTK 3, for the AppImage (deps/linux-ARCH)
 tools/macos/get-cmake.sh     the installed cmake, or downloads CMake into deps/ (macOS)
+tools/windows/               get-toolchain.ps1 (Visual Studio, Python, Git), build-deps.ps1 (zlib, wxWidgets, SDL3), vsenv.ps1
 port/compat/case-aliases/    Windows.h: the other spelling, Linux only
 port/resources/macos/        Info.plist.in
+packages/Slackware/, Debian/, Mint/, Arch/   the Linux packages (see "Installing and the Slackware package")
 packages/macOS/              make-dmg.sh (disk image), LICENSES.txt, README
 packages/AppImage/           make-appimage.sh (AppImage), README
 packages/Windows/            make-zip.ps1 (portable zip), make-msi.ps1 + EightyOnePlus.wxs + installer-*.png (MSI), test-msi.ps1, README
 deps/                        wxWidgets and SDL3 on macOS, Windows and for the AppImage, WiX (generated, not in git)
 build/forms/                 generated form code and build copies of HW_.cpp, kb_.cpp
-build/EightyOnePlus.app          the emulator on macOS (build/eightyoneplus on Linux)
+build/EightyOnePlus.app      the emulator on macOS (build/eightyoneplus on Linux, build-x64\EightyOnePlus.exe on Windows)
 ```
 
 ## How the port works
@@ -583,7 +597,7 @@ above and below its keys (`keypad.py finish`); the UK keypad's (`KeypadUk`) is t
 the UK words, made of the keypad's own letters (`keypad.py KeypadUk`).
 CMake embeds
 every PNG of that folder and generates a table of them
-(`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)
+(`port_pictures.cpp`); `UsePortPictures` (port/forms/forms.cpp)
 gives each keyboard, keypad and ZX80 functions picture of that name the
 PNG instead of its bitmap, which FormView scales smoothly.  The .dfm is
 unchanged.  Test: all 31 pictures are PNGs, and the Ace's is the one
@@ -810,8 +824,9 @@ source tree it lives in (`../..`, as it is on disk), as do the Debian, Mint
 and Arch scripts: all four copy it with the same `tar` exclusions (git data,
 build output, `packages/`, the top-level upstream zips, the files
 `.gitignore` keeps out), so no source tarball is used.  Requires wxWidgets 3.2 and SDL3
-(SBo).  The other packages: see "Debian package", "Linux Mint package"
-and "Arch Linux package".
+(SBo).  The other packages: see "Debian package", "Linux Mint package",
+"Arch Linux package", "AppImage", "The macOS disk image, end to end"
+and "Windows port".
 
 ## Game controllers
 
@@ -1103,7 +1118,7 @@ distributions).
 
 `packages/Arch/` holds a `PKGBUILD` (Arch's own `wxwidgets-gtk3` and
 `sdl3`), `ROMs-license.txt` and `build-pkg.sh`, which copies the source
-tree to `eightyoneplus-1.41/` next to the PKGBUILD in a build directory
+tree to `eightyoneplus-<version>/` next to the PKGBUILD in a build directory
 and runs `makepkg --syncdeps` (and `--install`, unless `--noinstall`).  The
 PKGBUILD builds from that copy (`$startdir`), so its only source entry is
 the licence file (its SHA-256 is in the PKGBUILD: update it when the file
@@ -1435,7 +1450,7 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    and winmm have them (`port/compat/eo_win_names.h`).  Settings in
    `%APPDATA%\EightyOnePlus`; crash reports (`crashhandler_win.cpp`) as
    `crash.log` with "module+offset" addresses and a `crash.dmp`
-   minidump; `port/resources/windows`: the icon (the Mac's), version and a
+   minidump; `port/resources/windows`: the icon (`zx81.png`, as everywhere), version and a
    manifest (Common Controls 6, per-monitor DPI, UTF-8).  Programs started
    over SSH run in a hidden session: I start them in the desktop session
    with a scheduled task, and a minimised or closed remote session draws
@@ -1582,15 +1597,19 @@ read the modem lines and wrote four bytes.
   (`port/`, `tools/`, `packages/`, `CMakeLists.txt`) and the port's changes to
   upstream's, for faults, dead code and what can be simpler.  To do.
 
+- **Compiler warnings**: check the builds' warnings on every system (the
+  CI's logs too) and make an audit with all warnings on (`./build.sh -w`,
+  `.\build.ps1 -AllWarnings`).  To do.
+
 - **The documentation brought up to date**: recheck README.md, PORTING.md,
   UPSTREAM.md, the packages' READMEs, `Release history.txt` and the other
   text files for anything the latest work (keypads, About box, icons, the
-  AppImage ...) left out of date.  To do.
+  AppImage, the MSI ...) left out of date.  Done (2026-12-31).
 
 - **Upstream's reported issues**: look through the issues reported for
   EightyOne (github.com/charlierobson/EightyOne/issues) and see which
   apply to EightyOne+ (in upstream's code, which the port shares, or in
-  what the port replaced).  Discuss each one before changing anything.
+  what the port replaced).  Done: every issue reviewed, see UPSTREAM.md.
 
 Deferred (I said "forget it for now"):
 
