@@ -578,7 +578,8 @@ is a photo of the real keypad, straightened, levelled and cut to
 upstream's 600x892 by `tools/keyboards/keypad.py`, then evened, retouched
 and darkened like the 128's by hand, its orange arrows copies of its
 white ones; the UK keypad's (`KeypadUk`) is the same with the UK words,
-made of the keypad's own letters (`keypad.py KeypadUk`).
+made of the keypad's own letters (`keypad.py KeypadUk`), then given the
+128's key shape, finish and grey, with the case above and below its keys.
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)
