@@ -288,19 +288,26 @@ static void AddPortCredit(TAbout* about)
         link->Height = home->Height;
         link->OnClick = [](TObject*) { ShellExecute(NULL, NULL, EO_HOME_PAGE, NULL, NULL, SW_NORMAL); };
 
-        // Who ported it, at the end of the releases' paragraph (Label20, which
-        // wraps): "... Charlie Robson and Paul Farrow. Porting to ... done by
-        // Antonio Leal.", a line longer.
+        // Who ported it, a line of its own at the end of the releases'
+        // paragraph (Label19, Label20), as far below Label20 as Label20 is
+        // below Label19 (a wrapped second line of Label20 came out closer
+        // than the paragraph's other lines).
         TLabel* releases = about->Label20;
-#ifdef __APPLE__
-        releases->Caption = releases->Caption + " Porting to macOS done by Antonio Leal.";
-#elif defined(_WIN32)
-        releases->Caption = releases->Caption + " Porting to Windows 64 bits done by Antonio Leal.";
-#else
-        releases->Caption = releases->Caption + " Porting to Linux done by Antonio Leal.";
-#endif
-        releases->Height = releases->Height + line;
         MakeRoomBelow(about, releases, line);
+        TLabel* port = new TLabel(about);
+        port->Name = "PortPorting";
+        port->Parent = about;
+#ifdef __APPLE__
+        port->Caption = "Porting to macOS done by Antonio Leal.";
+#elif defined(_WIN32)
+        port->Caption = "Porting to Windows 64 bits done by Antonio Leal.";
+#else
+        port->Caption = "Porting to Linux done by Antonio Leal.";
+#endif
+        port->Left = releases->Left;
+        port->Top = releases->Top + (releases->Top - about->Label19->Top);
+        port->Width = releases->Width;
+        port->Height = releases->Height;
 
         // A thank-you just above the dk'tronics line (Label13), a paragraph
         // of its own: everything from that line down moves down to make room.
@@ -321,8 +328,16 @@ static void AddPortCredit(TAbout* about)
         about->Label17->Caption = "Original Icon designed by Paul E Collins.";
         about->Label17->Width = about->Label2->Width;
 
+        // The last paragraphs (lib765, speech, icon, dedication) as far apart
+        // as the others: upstream has them 23, 23 and 22 pixels apart, not 24.
+        // The OK button moves with the dedication.
+        const int apart = about->Label7->Top - about->Label14->Top;    // 24
+        TControl* last[] = { about->Label7, about->Label22, about->Label17, about->Label18 };
+        for (int i = 1; i < 4; i++)
+                MakeRoomBelow(about, last[i - 1], last[i - 1]->Top + apart - last[i]->Top);
+
         // The OK button a little lower, beside the dedication's text.
-        const int lower = 4;
+        const int lower = 10;
         about->ClientHeight = about->ClientHeight + lower;
         about->Button1->Top = about->Button1->Top + lower;
 }
