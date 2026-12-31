@@ -573,7 +573,12 @@ Spectrum +3's (`specPlus3kb`, the +2A's too) is likewise a photo of the
 real computer, with the +2's border and tint, and the Spanish +3's
 (`specPlus3kbSpanish`) likewise; the Arabic +3's (`specPlus3kbArabic`) is
 the English +3 with the Arabic legends drawn on it in yellow, as the real
-computer's stickers have them.
+computer's stickers have them.  The Spanish 128's keypad (`KeypadSpanish`)
+is a photo of the real keypad, straightened, levelled and cut to
+upstream's 600x892 by `tools/keyboards/keypad.py`, then evened, retouched
+and darkened like the 128's by hand, its orange arrows copies of its
+white ones; the UK keypad's (`KeypadUk`) is the same with the UK words,
+made of the keypad's own letters (`keypad.py KeypadUk`).
 CMake embeds
 every PNG of that folder and generates a table of them
 (`keyboard_pictures.cpp`); `UseKeyboardPictures` (port/forms/forms.cpp)

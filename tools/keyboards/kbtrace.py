@@ -251,6 +251,13 @@ LAYOUTS = {
     # The Arabic Spectrum +3: the English +3 with the Arabic legends drawn on
     # it in yellow (spec128.py specPlus3kbArabic).  Never traced.
     "specPlus3kbArabic": dict(retouched=True),
+    # The Spanish 128 keypad: a photo of the real keypad
+    # (scans/KeypadSpanish.jpg) straightened and cut by keypad.py, then
+    # evened, retouched and darkened by hand.  Never traced.
+    "KeypadSpanish": dict(retouched=True),
+    # The UK 128 keypad: the Spanish one with the UK words made of its own
+    # letters (keypad.py KeypadUk), then retouched by hand.  Never traced.
+    "KeypadUk": dict(retouched=True),
     "acekb_traced": dict(scan="Jupiter_ACE.png", style="keys", keys=40, graphic_keys=set(range(0, 7)),
                   corners=0.8, case_from_scan=True, sticker=True, full_frame=True, photo_look=True,
                   level=True),

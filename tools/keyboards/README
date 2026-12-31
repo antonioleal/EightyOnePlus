@@ -27,7 +27,7 @@ pictures, see tools/pictures/README): enlarged four times with Scale2x, as the
 program used to do when showing them large: sharp edges, rounded letters.
 With no NAME it converts every picture without a PNG yet; bmp2png.py NAME
 redoes one from upstream's (replacing a traced one).  Still from upstream:
-KeypadUk, KeypadSpanish and zx80IntegralFunctions.
+zx80IntegralFunctions.
 
 Done so far: zx81kb (ZX81), zx81zxpandkb (ZX81 with a ZXpand), ts1000kb
 (Timex Sinclair 1000), ts1000zxpandkb (TS1000 with a ZXpand) and
@@ -128,6 +128,24 @@ dust and the grey flecks between the keys removed; specPlus3kbArabic
 it in yellow (spec128.py specPlus3kbArabic), as the real computer's clear
 stickers have them, each moved with its key, and ) on 8 and ( on 9 (a
 photo of a real one checked, its reflections too strong to cut it out).
+KeypadSpanish (the Spanish 128's keypad), a photo of the real keypad
+(scans/KeypadSpanish.jpg; KeypadSpanish_2.jpg, more slanted, not used)
+made into the picture by tools/keyboards/keypad.py: straightened (its
+keys' characters put where upstream's drawing has them), levelled (the
+gaps between the keys made a square grid) and cut to upstream's 600x892;
+then by hand: the reflections on the keys toned down and the dust taken
+off, the flat tops of the top three rows made one even grey like the 0
+key's, retouched, made as dark as spec128kb, and the four orange cursor
+arrows replaced by copies of the white arrows under BORR., turned to
+point each way and painted in the keypad's orange.  Running keypad.py
+again overwrites all of that.  KeypadUk (the UK 128's keypad), the
+Spanish one with the UK words (keypad.py KeypadUk; no photo of a real
+one): the Spanish words cleared and the UK ones made of the keypad's own
+white letters, copied (D from CMND, E, T, N, R, S and I from INSERTAR, O
+and C from CAMBIO; L and F the E without arms, H two of the I's stems
+joined by the E's middle arm, G the C with an upright and a bar): DEL
+where BORR. is, TOGGLE where INSERTAR is, SHIFT where CAMBIO is, ENTER
+down the ENTER key in place of its arrow; then retouched by hand.
 
 
 Adding a keyboard
