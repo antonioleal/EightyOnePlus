@@ -26,6 +26,7 @@ namespace {
 // Time for the windows to appear and be drawn between steps.
 const int StepMilliseconds = 250;
 
+// Text made safe for the index page (& < > " escaped).
 wxString Html(const wxString& s)
 {
         wxString out;

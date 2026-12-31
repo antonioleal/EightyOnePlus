@@ -58,7 +58,7 @@ public:
 
 private:
         void UpdateStatus();            // machine, tape state and fps (or "Paused")
-        void UpdateTitle();             // "EightyOne - <machine>"
+        void UpdateTitle();             // "EightyOne+ - <machine>"
         // The window follows the menus' state: pause, status bar, full
         // screen, picture fit, zoom.
         void ApplyWindowState();

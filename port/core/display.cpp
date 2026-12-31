@@ -263,6 +263,11 @@ bool SaveScreenShot(const char* fileName)
 
 int AccurateDraw(SCANLINE *Line)
 {
+        // FrameNo: the interlaced field being drawn (0 or 1: odd fields go
+        // one row down).  Shade: 0 or 8, added to the colour index, so that
+        // alternate rows (or fields) use the palette's second set of eight,
+        // the TV emulation's darker scan lines.  LastVSyncLen: the previous
+        // frame-sync line's length, to keep the fields in step.
         static int FrameNo = 0;
         static int LastVSyncLen = 0, Shade = 0;
         int i, c;

@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string>
 
+// "9600" -> br9600; brCustom when the component has no name for the rate.
 TBaudRate StrToBaudRate(const AnsiString& s)
 {
         static const struct { int baud; TBaudRate rate; } rates[] = {
@@ -96,8 +97,6 @@ static speed_t Speed(int baud)
                 if (abs(s.baud - baud) < distance) { distance = abs(s.baud - baud); best = s.speed; }
         return best;
 }
-
-// "9600" -> br9600; brCustom when the component has no name for the rate.
 
 void TComPort::ModemLine(int bit, bool on)
 {

@@ -20,7 +20,7 @@
 #define HAVE_STRICMP 1
 
 #elif defined(__linux__) || defined(__APPLE__)
-/* Auto-configuration for Linux (EightyOne Linux port) */
+/* Linux and macOS (EightyOne+): the portable drivers */
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

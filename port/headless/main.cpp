@@ -21,6 +21,7 @@
 #include "emulator.h"
 #include "host.h"
 #include "zx81config.h"
+#include "vkcodes.h"
 
 // Keeps the last frame (for the PPM / ASCII output) and counts frames and
 // sound; everything else is the default host's (messages to stderr).
@@ -176,17 +177,17 @@ int main(int argc, char** argv)
         {
                 int vk = 0;
                 bool shift = false;
-                if (c == '|') vk = 0x0D;
+                if (c == '|') vk = VK_RETURN;
                 else if (c == ' ') vk = ' ';
                 else if (c == '+') { vk = 'K'; shift = true; }
                 else if (c >= 'a' && c <= 'z') vk = c - 'a' + 'A';
                 else vk = (unsigned char)c;
 
-                if (shift) eo::KeyDown(0x10);
+                if (shift) eo::KeyDown(VK_SHIFT);
                 eo::KeyDown(vk);
                 for (int f = 0; f < 8; f++) eo::RunFrame();
                 eo::KeyUp(vk);
-                if (shift) eo::KeyUp(0x10);
+                if (shift) eo::KeyUp(VK_SHIFT);
                 for (int f = 0; f < 8; f++) eo::RunFrame();
         }
         if (!typeText.empty())

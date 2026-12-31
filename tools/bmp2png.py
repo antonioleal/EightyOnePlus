@@ -63,9 +63,11 @@ def form_pictures(form, qualified):
     found = {}
 
     def hexbytes(v):
+        """A binary property's bytes (hex text in the .dfm, or a list)."""
         return bytes.fromhex(v) if isinstance(v, str) else bytes(v)
 
     def walk(o):
+        """o's picture (a TImage's bitmap) into 'found', then its children's."""
         name = f"{root.name}.{o.name}" if qualified else o.name
         if o.cls == "TImage" and "Picture.Data" in o.props:
             data = hexbytes(o.props["Picture.Data"][1])

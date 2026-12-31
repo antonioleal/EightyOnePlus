@@ -1,3 +1,6 @@
+# Run by installpkg after unpacking: the desktop menu and icon caches
+# refreshed for the new entry and icons.
+
 if [ -x /usr/bin/update-desktop-database ]; then
   /usr/bin/update-desktop-database -q usr/share/applications >/dev/null 2>&1
 fi

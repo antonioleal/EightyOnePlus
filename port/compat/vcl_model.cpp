@@ -245,6 +245,9 @@ ComboIndexProperty::operator int() const { return o_->index_; }
 ComboIndexProperty& ComboIndexProperty::operator=(int index) { o_->SetIndex(index); return *this; }
 
 
+// The combo box's item list changed: its selected index follows the item
+// (cleared, deleted: none; an item inserted before it: one further on), and
+// a drop-down list's text follows the selected item.
 void TComboBoxStrings::Cleared()
 {
         o_->index_ = -1;

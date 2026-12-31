@@ -54,6 +54,7 @@ def fill_plate(x0, x1, y0, y1, src, width):
         im[y0:y1 + 1, x] = im[y0:y1 + 1, src + (x - x0) % width]
 
 def font_for(path, text, cap):
+    """The smallest size of the font at path whose text is cap pixels tall."""
     for size in range(6, 60):
         f = ImageFont.truetype(path, size)
         b = f.getbbox(text)

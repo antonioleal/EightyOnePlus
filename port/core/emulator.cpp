@@ -48,8 +48,6 @@ extern "C" char** environ;
 #include "ZipFile_.h"
 #include "FullScreen.h"
 #include "WavFile.h"
-
-extern TWavFile Wav;           // the WAV deck's tape (wavload_.cpp)
 #include "forms.h"
 #include "tzx/TZXMan.h"
 #include "TZXFILE.h"
@@ -65,7 +63,8 @@ extern TWavFile Wav;           // the WAV deck's tape (wavload_.cpp)
 #include <unistd.h>
 #include "host.h"
 
-extern int frametstates;
+extern TWavFile Wav;           // the WAV deck's tape (wavload_.cpp)
+extern int frametstates;       // T-states run in the current frame (zx81.cpp, spec48.cpp ...)
 extern void HWSetMachine(int machine, int speccy);
 extern void spec_load_z80(char *fname);
 extern void spec_load_sna(char *fname);
@@ -77,9 +76,11 @@ extern int AutoLoadCount;
 
 namespace eo {
 
+// The scan line the machines draw into, one at a time (do_scanline), and
+// that AccurateDraw then copies to the frame buffer.
 static SCANLINE Video;
 static SCANLINE* BuildLine = &Video;
-static bool initialised = false;
+static bool initialised = false;       // Initialise succeeded, Shutdown not yet called
 
 // 'dir' with a trailing '/' ("./" for an empty one).
 static std::string withSlash(const std::string& dir)
@@ -179,10 +180,10 @@ static void seedUserFolders(const std::string& data, const std::string& config)
         }
 }
 
-// Copies 'src' into one of the emulator's fixed-size path fields.
+// Copies 'src' into one of the emulator's path fields (EMULATOR's cwd,
+// temppath, inipath and configpath are char[256]), cut short if longer.
 static void copyPath(char* dst, const std::string& src)
 {
-        // EMULATOR path fields are char[256].
         strncpy(dst, src.c_str(), 255);
         dst[255] = '\0';
 }
@@ -270,6 +271,8 @@ bool Initialise(const std::string& dataDir, const std::string& configDir)
         std::string data = withSlash(dataDir);
         std::string config = withSlash(configDir);
 
+        // The paths go into char[256] fields (copyPath), and upstream
+        // appends file and folder names to them in buffers of that size.
         if (data.size() > 200 || config.size() > 200)
         {
                 GetHost()->ShowMessage("EightyOne", "Installation or configuration path is too long.", HostError);
@@ -285,9 +288,8 @@ bool Initialise(const std::string& dataDir, const std::string& configDir)
         const char* profile = getenv("USERPROFILE");
         if (!(home && *home) && profile && *profile)
                 _putenv_s("HOME", forwardSlashes(profile).c_str());
-#endif
 
-#ifdef _WIN32
+        // The temporary folder (zip archives are expanded there).
         const char* tmp = getenv("TEMP");
         std::string temp = withSlash(forwardSlashes(tmp && *tmp ? tmp : "C:/Windows/Temp")) + temporaryFolder;
 #else
@@ -370,7 +372,16 @@ void PowerCycle()
 
 /* ------------------------------------------------------------- snapshots */
 
-static std::string upperExt(const std::string& path);
+// The file's extension with the dot, upper case (".TZX"); "" if none.
+static std::string upperExt(const std::string& path)
+{
+        std::string::size_type dot = path.find_last_of('.');
+        std::string::size_type slash = path.find_last_of('/');
+        if (dot == std::string::npos || (slash != std::string::npos && dot < slash)) return "";
+        std::string e = path.substr(dot);
+        for (char& c : e) c = (char)toupper((unsigned char)c);
+        return e;
+}
 
 // TForm1::LoadSnapshot1Click
 bool LoadSnapshot(const std::string& path)
@@ -412,21 +423,11 @@ bool SaveSnapshot(const std::string& path)
 
 /* ------------------------------------------------------------------ tape */
 
-// The file's extension with the dot, upper case (".TZX"); "" if none.
-static std::string upperExt(const std::string& path)
-{
-        std::string::size_type dot = path.find_last_of('.');
-        std::string::size_type slash = path.find_last_of('/');
-        if (dot == std::string::npos || (slash != std::string::npos && dot < slash)) return "";
-        std::string e = path.substr(dot);
-        for (char& c : e) c = (char)toupper((unsigned char)c);
-        return e;
-}
-
 std::string ExpandZip(const std::string& path)
 {
-        // The kinds of file the port loads (main_.cpp's list for dropped
-        // files, less the disk and cartridge images not ported yet).
+        // The kinds of file OpenFile loads (main_.cpp's list for dropped
+        // files, less the disk, microdrive, hard disk and RZX files, which
+        // the port opens only from their own windows).
         static const char* filter = "*.tzx;*.tap;*.t81;*.p;*.p81;*.o;*.81;*.80;*.a83;*.wav;*.csw;"
                                     "*.b80;*.b81;*.b82;*.bas;*.txt;*.z81;*.ace;*.z80;*.sna";
         PCAllKeysUp();
@@ -657,13 +658,16 @@ int FramesPerSecond()
         return machine.fps ? machine.fps : 50;
 }
 
-// TForm1::RunFrame, without the GUI parts (shift-key polling, status bar,
-// Kempston mouse, auto-load).
+// TForm1::RunFrame without its GUI parts (status bar, Kempston mouse):
+// the Shift keys polled, the sound's frame, the pending auto-load keys,
+// then scan lines until the frame's T-states are used up.
 void RunFrame()
 {
+        // Minus the T-states the last frame's final scan line ran past its
+        // end (0 or less): the next frame is that much shorter, as upstream.
         static int borrow = 0;
-        static bool LShift = false, RShift = false;
-        int j;
+        static bool LShift = false, RShift = false;    // last polled state
+        int j;          // T-states still to run in this frame
 
         if (emulator.UseRShift)
         {
@@ -720,14 +724,12 @@ void CloseSplash() { ::CloseSplash(); }
 void Shutdown()
 {
         if (!initialised) return;
+        // TForm1::FormClose saves every form's settings (not when they were
+        // reset: Options > Configuration).
+        if (!Restart)
         {
-                // TForm1::FormClose saves every form's settings (not when
-                // they were reset: Options > Configuration).
-                if (!Restart)
-                {
-                        TIniFile ini(emulator.inipath);
-                        SaveFormSettings(&ini);
-                }
+                TIniFile ini(emulator.inipath);
+                SaveFormSettings(&ini);
         }
         if (machine.exit) machine.exit();
         Sound.End();

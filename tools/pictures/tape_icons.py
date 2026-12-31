@@ -25,11 +25,13 @@ SHADE = "#5f6873"
 
 
 def svg(w, h, body):
+    """An SVG document w x h icon pixels, drawn SCALE times larger."""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
             f'width="{w * SCALE}" height="{h * SCALE}">\n{body}\n</svg>\n')
 
 
 def tri(points):
+    """A filled polygon in the ink colour, corners rounded."""
     pts = " ".join(f"{x},{y}" for x, y in points)
     return (f'<polygon points="{pts}" fill="{INK}" stroke="{INK}" stroke-width="1.2" '
             'stroke-linejoin="round"/>')

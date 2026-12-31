@@ -8,9 +8,13 @@
  *     tzx/TZXMan.cpp, TLoadBasicListingOptionsForm): controls created
  *     from their .dfm by generated code;
  *   - facade forms (port/facade/): only what the core uses, with the
- *     relevant upstream methods ported below;
- *   - peripherals whose emulation still lives in an unported form are inert
- *     stubs, each marked TODO(port).
+ *     relevant upstream methods ported below (TForm1, the main window);
+ *   - the other forms are upstream's code, compiled with the generated
+ *     controls of their .dfm too.
+ *
+ * It also holds the port's additions to upstream's forms: the pictures
+ * replaced by PNGs, the About box's credits, the 300% zoom, and the
+ * menu handlers of main_.cpp.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -85,6 +89,7 @@
 #include <map>
 #include <vector>
 #include <algorithm>
+#include <new>
 #include <dirent.h>
 #include <sys/stat.h>
 
@@ -342,8 +347,6 @@ static void AddPortCredit(TAbout* about)
         about->Button1->Top = about->Button1->Top + lower;
 }
 
-#include <new>
-
 // The splash screen (splashImpl.cpp): upstream's caption for each form as
 // it is created, keyed by the form's global pointer.
 bool ShowSplash = true;         // EightyOne.cpp; View > Show Splash Screen
@@ -384,7 +387,8 @@ static const char* SplashCaption(const void* formPointer)
 
 // As the VCL's Application->CreateForm: the global form pointer is set
 // before the constructor runs (upstream constructors use it, e.g. TDbg's
-// ResetLastIOAccesses), and the object starts zero-filled.  With the
+// ResetLastIOAccesses), and the object starts zero-filled (TObject's
+// operator new, vcl_model.h).  With the
 // splash screen up, it first shows the form's step.
 template <class T> static void CreateForm(T*& form)
 {
@@ -400,6 +404,7 @@ template <class T> static void CreateForm(T*& form)
         UsePortPictures(form);
 }
 
+// Creates every upstream form, as the program's start-up did (see forms.h).
 void CreateForms()
 {
         // Same order as splashImpl.cpp (THW last: its constructor configures
@@ -538,6 +543,7 @@ bool SplashShown()
         return Splash && Splash->Visible;
 }
 
+// See forms.h.
 void CloseSplash()
 {
         if (SplashShown()) Splash->Close();
@@ -2300,21 +2306,6 @@ void TForm1::SaveSettings(TIniFile* ini)
         ini->WriteBool("MAIN", "ZXCFUploadJumperClosed", ZXCFUploadJumperClosed->Checked);
         ini->WriteBool("MAIN", "SimpleIdeRomEnabled",    SimpleIdeRomEnabled->Checked);
 }
-
-/* ============================================== debugger (stand-ins) */
-
-
-/* ========================================================= other forms */
-
-
-/* ===================================================== peripheral stubs */
-
-extern "C" {
-
-
-
-}
-
 
 /* =============================================================== misc */
 

@@ -256,6 +256,7 @@ __fastcall TSerialConfig::TSerialConfig(TComponent* Owner)
         SendTo=SERIALCOM;
 
 #ifdef EO_LINUX_PORT
+        // in the user's folder ($HOME; on Windows set from USERPROFILE at start-up)
         FileNameBox->Text=AnsiString(getenv("HOME") ? getenv("HOME") : ".") + "/rs232.txt";
 #else
         FileNameBox->Text="c:\\rs232.txt";

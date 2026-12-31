@@ -433,8 +433,9 @@ int MainFrame::ShowModalForm(TForm* form)
         FormView* view = ViewFor(form);
         if (!view->HasControls())
         {
-                // TODO(port): this dialog has no GUI yet (e.g. Interface 1
-                // or serial port settings).
+                // A form with no controls would show as an empty window.
+                // Every form has its .dfm's controls now, so this is only
+                // a safeguard.
                 wxMessageBox("This settings dialog is not available in EightyOne+ yet.",
                              "EightyOne", wxOK | wxICON_INFORMATION, this);
                 return 2;       // mrCancel

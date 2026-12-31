@@ -55,7 +55,8 @@ public:
 
         // Audio output.  AudioOpen() is called when the sound system starts
         // (or restarts with new parameters); AudioFrame() once per emulated
-        // video frame with interleaved signed 16-bit samples.
+        // video frame with that frame's sound: 'frames' sample frames of
+        // 'channels' interleaved signed 16-bit samples each.
         virtual bool AudioOpen(int sampleRate, int channels, int fps);
         virtual void AudioFrame(const int16_t* samples, int frames, int channels);
         virtual void AudioClose();

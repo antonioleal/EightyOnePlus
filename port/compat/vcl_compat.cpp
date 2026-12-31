@@ -407,6 +407,8 @@ TApplication* Application = &theApplication;
 /* ----------------------------------------------------------------- TIniFile */
 
 // Helpers for case-insensitive section and key names.
+// The INI file's helpers: lower case, spaces trimmed, equal ignoring case
+// (Windows' INI files ignore the case of sections and keys).
 static std::string lower(const std::string& s)
 {
         std::string r = s;

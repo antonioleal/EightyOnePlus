@@ -63,6 +63,7 @@ def cut(im, platew, S=1.5, PAD=80):
     return im.crop((x0, y0, x1, y1))
 
 def finish(im):
+    """The cropped photograph cleaned up into the map: the steps below."""
     a=np.asarray(im).astype(float); H,W,_=a.shape
     # 1. the top band, down to the bezel's shadow: one smooth cream.  The
     # case's sloping top (rows 0-62) and the front (63-109, with dust and a

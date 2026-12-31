@@ -44,8 +44,10 @@ void CDSnd::Frame(unsigned char *data, unsigned int len)
         GetHost()->AudioFrame((const int16_t*)data, frames, m_Channels);
 }
 
-/* MIDI output (AY register 14 bit-banging on the ZX Spectrum 128).  Not yet
- * implemented on Linux; ALSA sequencer support can be added here later. */
+/* MIDI output (the Spectrum 128's AY register 14 bit-banged as a serial
+ * MIDI port).  Not implemented on any system (README, "Status"): every
+ * call does nothing, and the sound form lists no MIDI device (only
+ * upstream's "Nothing" and "Midi Mapper": midiOutGetNumDevs returns 0). */
 CMidi Midi;
 
 CMidi::CMidi() : Device(-1), MidiSerialCount(0), MidiByte(0), MidiBufferLen(0), outHandle(0) {}

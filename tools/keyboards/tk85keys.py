@@ -28,6 +28,7 @@ def find_keys(a):
     rows=[(23,76,13,10),(123,176,64,10),(223,276,88,9),(324,377,None,None)]
     P=100.65; W0=78
     def darkest(profile, centre, span=7):
+        # the darkest point (a gap between keys) within span of centre
         lo=max(int(round(centre))-span,0); hi=int(round(centre))+span+1
         seg=profile[lo:hi]; return lo+int(np.argmin(seg))
     keys=[]
@@ -155,6 +156,8 @@ img=np.zeros((H2,W2,3)); img[:]=PLATE
 rng=np.random.default_rng(85)
 img+=rng.normal(0,1.2,(H2,W2,1))
 def sdf(l,t,r,b):
+    # signed distance of every pixel to a rounded key (corner radius RAD):
+    # negative inside
     cx=(l+r)/2; cy=(t+b)/2; hw=(r-l)/2; hh=(b-t)/2
     qx=np.abs(px-cx)-(hw-RAD); qy=np.abs(py-cy)-(hh-RAD)
     return np.sqrt(np.maximum(qx,0)**2+np.maximum(qy,0)**2)+np.minimum(np.maximum(qx,qy),0)-RAD

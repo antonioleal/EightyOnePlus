@@ -208,6 +208,7 @@ int eo_ser_list(char* names, int size)
 
 /* ----------------------------------------------------------- TCP client */
 
+/* Winsock started (once, on first use); 1 if it is. */
 static int winsock_ready(void)
 {
         static int started;

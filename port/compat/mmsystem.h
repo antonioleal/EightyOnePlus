@@ -40,8 +40,8 @@ typedef struct
         UINT wCaps, wMaxAxes, wNumAxes, wMaxButtons;
 } JOYCAPS;
 
-/* MIDI output devices (sound/SoundForm.cpp lists them).  None yet:
-   TODO(port): ALSA sequencer output, see port/host/sound_host.cpp. */
+/* MIDI output devices (sound/SoundForm.cpp lists them).  None: MIDI
+   output is not implemented (port/host/sound_host.cpp). */
 typedef struct
 {
         WORD wMid, wPid;

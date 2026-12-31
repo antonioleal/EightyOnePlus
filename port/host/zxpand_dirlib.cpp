@@ -109,8 +109,9 @@ typedef struct _FILINFO_ {
 #define AM_HID 0x02
 #define AM_DIR 0x10
 
-// The next entry into the FILINFO at 'fil' (size, date, attributes, 8.3
-// name); an empty name at the end of the directory.
+// The next entry into the FILINFO at 'fil': size, attributes and name (8.3
+// at most; the date and time are not set, as upstream does not); an empty
+// name at the end of the directory.
 void dirReadNext(void* fil)
 {
         FILINFO* fileinfo = reinterpret_cast<FILINFO*>(fil);

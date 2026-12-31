@@ -38,6 +38,7 @@ intptr_t eo_test_listen(int* port)
         return (intptr_t)s;
 }
 
+/* Accept, send, receive and close: Winsock's calls on the test's sockets. */
 intptr_t eo_test_accept(intptr_t server)
 {
         SOCKET s = accept((SOCKET)server, NULL, NULL);

@@ -1595,7 +1595,18 @@ read the modem lines and wrote four bytes.
 
 - **A complete revision of the code**: go through the port's code
   (`port/`, `tools/`, `packages/`, `CMakeLists.txt`) and the port's changes to
-  upstream's, for faults, dead code and what can be simpler.  To do.
+  upstream's, for faults, dead code and what can be simpler, with better
+  comments on functions, classes and variables.  Done (2026-12-31):
+  comments added or corrected everywhere (stale ones fixed, e.g. the
+  window title, libdsk's config.h, Windows' install), dead sections and
+  a stray brace block removed, key codes by name in the headless program;
+  no fault found that changes what the program does.
+
+- **Dropped disk files**: dropping a disk image, microdrive cartridge,
+  hard disk image or RZX file on the main window opens it, as upstream
+  does (its main window's WM_DROPFILES); here a drop opens only tapes,
+  programs, BASIC listings and snapshots (`FileDropTarget`,
+  `port/gui/mainframe.cpp`).  To do.
 
 - **Compiler warnings**: check the builds' warnings on every system (the
   CI's logs too) and make an audit with all warnings on (`./build.sh -w`,

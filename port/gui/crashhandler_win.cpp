@@ -53,6 +53,7 @@ void putAddress(HANDLE file, DWORD64 address)
         put(file, line);
 }
 
+// A readable name for a structured exception's code.
 const char* ExceptionName(DWORD code)
 {
         switch (code)
@@ -105,6 +106,7 @@ void Backtrace(HANDLE file, CONTEXT context)
         }
 }
 
+// crash.dmp: a minidump (threads, stacks, modules) for a debugger.
 void WriteDump(EXCEPTION_POINTERS* pointers)
 {
         HANDLE dump = CreateFileW(dumpPath, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -143,6 +145,7 @@ void Report(const char* what, DWORD64 address, const CONTEXT* context, EXCEPTION
         fputs(note, stderr);
 }
 
+// The unhandled exception filter: reports the first crash only.
 LONG WINAPI OnException(EXCEPTION_POINTERS* pointers)
 {
         static LONG reported;
@@ -155,6 +158,7 @@ LONG WINAPI OnException(EXCEPTION_POINTERS* pointers)
         return EXCEPTION_CONTINUE_SEARCH;       // the program dies, as it would have
 }
 
+// abort() (e.g. a failed assertion): reported, then the default action.
 void OnAbort(int)
 {
         CONTEXT context;

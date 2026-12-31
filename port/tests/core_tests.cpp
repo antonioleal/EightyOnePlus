@@ -1118,6 +1118,8 @@ int eo_test_recv(intptr_t s, void* buffer, int count);
 void eo_test_close(intptr_t s);
 }
 #else
+// A server on 127.0.0.1, on a free port (*port); accept, send, receive and
+// close on it.
 static intptr_t eo_test_listen(int* port)
 {
         int server = socket(AF_INET, SOCK_STREAM, 0);
@@ -1209,7 +1211,6 @@ static void testSerialPortsWindows()
 #endif
 
 // Drives > New hard disk: MakeHDF.cpp writes an RS-IDE .hdf image.
-
 static void testMakeHDF(const std::string& dir)
 {
         printf("make-hdf\n");
@@ -1791,6 +1792,9 @@ static void testInverseVideo(QuietHost& host)
         }
 }
 
+// Snapshots saved and loaded again: the ZX81's .z81 and the Spectrum's
+// formats bring back the RAM and the Z80's registers, and the machine
+// runs on from where it was.
 static void testSnapshots(const std::string& dir)
 {
         printf("snapshots\n");

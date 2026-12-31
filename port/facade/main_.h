@@ -4,8 +4,11 @@
  * generated code (tools/dfm2cpp.py): every menu item of the original, with
  * its caption, shortcut and check mark.  The items the port uses by name
  * are declared here; the handlers ported from main_.cpp are in
- * port/forms/forms.cpp, and items whose handler is not ported yet call
- * NotPorted() with the handler's name.  The GUI renders the menu bar from
+ * port/forms/forms.cpp.  Events whose handler is not ported call
+ * NotPorted() with the handler's name: only items upstream hides too
+ * (Control > RZX > Play, Help Topics, Check For Updates) and Timer2,
+ * upstream's start-up and frame-rate timer (enabled by EightyOne.cpp,
+ * which the port replaces: the GUI's own timer runs the frames).  The GUI renders the menu bar from
  * MainMenu1.  GPL v2 or later. */
 #ifndef EO_FACADE_MAIN_H
 #define EO_FACADE_MAIN_H

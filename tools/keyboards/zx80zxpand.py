@@ -23,6 +23,7 @@ blue = (a[..., 2] > 150) & (a[..., 0] < 120)
 white = (a.min(axis=2) > 140) & (np.abs(a[..., 2] - a[..., 0]) < 50)   # white print, not the yellow or blue
 
 def runs(v):
+    # the (first, last) runs of true values in v
     xs = np.where(v)[0]
     out, s, p = [], xs[0], xs[0]
     for x in xs[1:]:

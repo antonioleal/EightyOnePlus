@@ -209,7 +209,8 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT EO_ALL_WARNINGS)
 endif()
 
 # ---------------------------------------------------------------- libdsk ---
-# Bundled copy, built with a Linux config.h (see src/libdsk/config.h).
+# Bundled copy, built with the port's config.h (src/libdsk/config.h: Linux
+# and macOS, or Windows).
 # compbz2.c is left out: it is all inside #ifdef HAVE_LIBBZ2, which
 # config.h does not set, so it would be an object with no symbols (the
 # macOS ranlib warns about those).
@@ -721,7 +722,8 @@ endif()
 # to (and the examples) are copied to each user's ~/.config/EightyOnePlus on
 # first run (seedUserFolders in port/core/emulator.cpp).
 if(WIN32)
-  # Windows: packaging comes later (PORTING.md, "Windows port (plan)").
+  # Windows: no install; packages/Windows makes the zip and the MSI from
+  # the build (make-zip.ps1, make-msi.ps1).
   return()
 endif()
 if(APPLE)

@@ -95,6 +95,7 @@ wxString W(const AnsiString& s)
         return wxString(s.c_str(), wxConvISO8859_1);
 }
 
+// And back: wx text to the forms' Latin-1.
 AnsiString A(const wxString& s)
 {
         return AnsiString(s.mb_str(wxConvISO8859_1).data());

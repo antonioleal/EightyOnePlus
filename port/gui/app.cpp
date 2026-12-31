@@ -78,6 +78,8 @@ static const struct PreferX11
 
 extern bool Restart;    // forms.cpp: Options > Configuration > Reset to Default Settings
 
+// The event loop; with the form gallery, its exit status says whether
+// every picture was made (1 if one failed).
 int EightyOneApp::OnRun()
 {
         int code = wxApp::OnRun();
@@ -146,6 +148,7 @@ static std::string ConfigDir()
         return base + "/EightyOnePlus";
 }
 
+// The command line: --form-gallery DIR, and files to open.
 void EightyOneApp::OnInitCmdLine(wxCmdLineParser& parser)
 {
         wxApp::OnInitCmdLine(parser);
@@ -155,6 +158,7 @@ void EightyOneApp::OnInitCmdLine(wxCmdLineParser& parser)
                         wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL | wxCMD_LINE_PARAM_MULTIPLE);
 }
 
+// Keeps the gallery folder and the files, as absolute paths.
 bool EightyOneApp::OnCmdLineParsed(wxCmdLineParser& parser)
 {
         wxString gallery;
@@ -165,6 +169,9 @@ bool EightyOneApp::OnCmdLineParsed(wxCmdLineParser& parser)
         return wxApp::OnCmdLineParsed(parser);
 }
 
+// Start-up: the settings folder and the crash handler, the ROMs checked,
+// the main window started and shown, then the files of the command line
+// opened (or the form gallery run).
 bool EightyOneApp::OnInit()
 {
         if (!wxApp::OnInit()) return false;
@@ -212,6 +219,7 @@ bool EightyOneApp::OnInit()
 }
 
 #ifdef __WXOSX__
+// Files opened from the Finder or dropped on the Dock icon.
 void EightyOneApp::MacOpenFiles(const wxArrayString& names)
 {
         if (!frame_)

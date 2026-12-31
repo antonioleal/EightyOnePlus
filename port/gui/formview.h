@@ -20,7 +20,7 @@ class wxStaticText;
 class wxListCtrl;
 
 // Builds wx widgets for a form's controls at their .dfm positions (scaled
-// to the GTK font) and keeps them in sync with the model:
+// to the toolkit's font) and keeps them in sync with the model:
 //   user input  -> model property + the control's event (Click/Change),
 //   any change  -> every widget refreshed from the model,
 // so upstream's form code decides what is shown, enabled and selected.
@@ -98,7 +98,7 @@ private:
         // A grid / list view's rows and texts into its wxListCtrl.
         void SyncGrid(TStringGrid* grid, wxListCtrl* list);
         void ContextMenu(TStringGrid* grid, int row, wxWindow* widget);
-        void SyncListView(TListView* view, wxListCtrl* list);
+        void SyncListView(TListView* view, wxListCtrl* list);  // as SyncGrid, for a TListView
         TPoint GridRowPoint(TStringGrid* grid, int row);
         void BindMouseAndKeys(TControl* c, wxWindow* w);
         // A right click on 'c' at 'local' (control pixels): Mouse->CursorPos,

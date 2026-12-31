@@ -32,7 +32,7 @@ TAbout *About;
 
 //---------------------------------------------------------------------------
 
-#ifndef EO_LINUX_PORT  // Linux: no version resources; see port/forms/forms.cpp
+#ifndef EO_LINUX_PORT  // the port reads no version resources; see port/forms/forms.cpp
 static AnsiString ExtractPart(AnsiString versionNumber, int& s, int&e)
 {
         AnsiString part;

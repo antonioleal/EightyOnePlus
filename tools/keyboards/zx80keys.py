@@ -25,6 +25,7 @@ bgm = (a.max(axis=2) < 100)
 BG = np.median(a[bgm], axis=0)
 print('key', K, 'background', BG)
 def runs(v):
+    # the (first, last) runs of true values in v
     xs = np.where(v)[0]; out = []; s = p = xs[0]
     for x in xs[1:]:
         if x != p + 1: out.append((s, p)); s = x

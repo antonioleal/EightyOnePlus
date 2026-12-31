@@ -91,6 +91,7 @@ double AudioOutput::QueuedFrames() const
         return bytes / bytesPerVideoFrame;
 }
 
+// Stops or restarts the device; the queued sound waits meanwhile.
 void AudioOutput::Pause(bool paused)
 {
         if (!stream_) return;

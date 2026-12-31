@@ -27,12 +27,21 @@
 extern void HWSetMachine(int machine, int speccy);
 extern int frametstates;
 
-// main_.cpp: auto-load step counter (see DoAutoLoad below)
+// The auto-load's progress (main_.cpp's variable): 0 when idle; the tape
+// decks set it to 2 when a tape is inserted with auto-load on (TZXMan.cpp,
+// wavload_.cpp), and DoAutoLoad advances it every frame.
 int AutoLoadCount = 0;
 
 /* ======================================================================
  * Auto-load (TForm1::DoAutoLoad): reset, then type the machine's LOAD
- * command.  Called once per frame while AutoLoadCount is non-zero.
+ * command.  Called once per frame while AutoLoadCount is non-zero.  The
+ * count goes up 2 a frame at 50 Hz and 1 at 60 Hz; at 2 the machine is
+ * reset, from AUTOINC(0) (340) a key goes down or up every 10, which
+ * leaves the ROM time to start and to see each key; at 1000 it is idle
+ * again.  The keys type LOAD "" and Enter: J, Shift+P twice (on the
+ * Spectrum Symbol Shift, Ctrl here), Enter; the ZX80's own ROM: W (LOAD),
+ * Enter; the Lambda: L, O, A, D, Shift+5 twice, Enter; the Spectrum 128
+ * and later: Enter on the menu's first item, Tape Loader.
  * ==================================================================== */
 
 namespace eo { void Reset(); }
@@ -41,6 +50,8 @@ void DoAutoLoad(void)
 {
 #define AUTOINC(i)  (340+i*10)
 
+        // The Ace's Forth has no LOAD "" to type.  (Upstream returns
+        // without resetting the count, so it is called every frame.)
         if (emulator.machine == MACHINEACE)
         {
                 AutoLoadCount = 0;

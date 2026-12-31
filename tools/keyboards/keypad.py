@@ -124,6 +124,7 @@ def components(m):
     return out
 
 def trim(m):
+    """m cut to the columns with any coverage."""
     xs = np.nonzero((m > 0.02).any(0))[0]
     return m[:, xs.min():xs.max() + 1]
 
@@ -138,6 +139,7 @@ def stem(m):
     return full.min(), full.max()
 
 def runs(v):
+    """The (start, end) runs of true values in v (end exclusive)."""
     out, y = [], 0
     while y < len(v):
         if v[y]:
@@ -201,6 +203,7 @@ def word(text, LET):
     return c, body(c)[1]
 
 def blur3(x):
+    """x averaged over 3x3 pixels (edges repeated)."""
     p = np.pad(x, 1, mode='edge')
     return sum(p[dy:dy + x.shape[0], dx:dx + x.shape[1]] for dy in range(3) for dx in range(3)) / 9
 
@@ -235,6 +238,8 @@ def erase(a, L, med, rng, x0, y0, x1, y1, lo=70, over=18, grow=5):
     a[Y0:Y1, X0:X1] = reg
 
 def uk(src, dst):
+    """KeypadUk from the Spanish keypad's picture: the Spanish words erased,
+    the UK words put in their places, built from the picture's own letters."""
     a = np.asarray(Image.open(src).convert('RGB')).astype(float)
     L = a.mean(2).copy()
     LET = letters(L)
@@ -291,6 +296,7 @@ TOPH = H - round(H * F) - BOT   # ... and 112 above
 TINT = {'KeypadSpanish': ('spec128kbSpanish.png', 1.0), 'KeypadUk': ('spec128kb.png', 2.0)}
 
 def grey(L):
+    """A grey picture (RGB) from lightness values."""
     return Image.fromarray(np.repeat(L.clip(0, 255)[..., None], 3, 2).round().astype(np.uint8))
 
 def smooth(a, sr=10.0, keep=0.5):
@@ -389,6 +395,8 @@ def straighten(a):
             + a[y0 + 1, x0] * (1 - fx) * fy + a[y0 + 1, x0 + 1] * fx * fy)
 
 def finish(name, src, dst):
+    """The last steps for a keypad: smoothed, keys squared, tinted like the
+    128's map (TINT), rows and columns straightened."""
     ref, k = TINT[name]
     a = smooth(np.asarray(Image.open(src).convert('RGB')).astype(float))
     a = straighten(tint(square(a), os.path.join(HERE, 'png', ref), k))
