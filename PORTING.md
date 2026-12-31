@@ -1552,7 +1552,8 @@ read the modem lines and wrote four bytes.
 - **Windows 11, x86_64 and ARM64**: see "Windows port" above;
   done: the build, the program, the tests, the CI on x64 and ARM64, a
   portable zip and an MSI installer for each, serial ports and sockets;
-  perhaps later code signing.  I build and test on my
+  no code signing (not planned: the README explains Windows' warnings).
+  I build and test on my
   Windows 11 x86_64 PC; ARM64 is tested in CI, and ikjordan (GitHub)
   built it on an ARM64 PC (2026-12): it works just like the x64 version.
   ikjordan also found two faults in `tools\windows\get-toolchain.ps1`, now fixed:
