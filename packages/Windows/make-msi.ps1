@@ -108,12 +108,13 @@ try {
     $rtfText = "{\rtf1\ansi\deff0{\fonttbl{\f0 Courier New;}}\f0\fs16`n" + $text + "}"
     [IO.File]::WriteAllText($Rtf, $rtfText, [Text.Encoding]::ASCII)
 
+    # WiX's debug file (.wixpdb) stays here, not beside the MSI.
     if (Test-Path $Msi) { Remove-Item -Force $Msi }
     Invoke-Wix build -acceptEula wix7 -arch $Arch `
         -ext WixToolset.UI.wixext `
         -d "Version=$MsiVersion" -d "Stage=$Stage" `
         -d "Icon=$(Join-Path $Top 'port\resources\windows\EightyOne.ico')" -d "LicenseRtf=$Rtf" `
-        -o $Msi (Join-Path $Here 'EightyOnePlus.wxs')
+        -pdb (Join-Path $Work "$Name.wixpdb") -o $Msi (Join-Path $Here 'EightyOnePlus.wxs')
 } finally {
     Pop-Location
 }

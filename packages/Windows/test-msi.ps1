@@ -43,6 +43,14 @@ function Test-OpenWith([string] $root) {
     [bool](Get-ItemProperty "$($root):\Software\Classes\.tzx\OpenWithProgids" -Name 'EightyOnePlus.File' -ErrorAction SilentlyContinue)
 }
 
+# Settings > Apps lists what Windows Installer records for the machine
+# (S-1-5-18) and for each user (their SID); Get-Package sees it only in
+# Windows PowerShell 5.1, not in PowerShell 7.
+function Test-Apps {
+    [bool](Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Installer\UserData\*\Products\*\InstallProperties' -ErrorAction SilentlyContinue |
+           Where-Object DisplayName -eq 'EightyOne+')
+}
+
 function Test-Install([string] $title, [string[]] $properties, [string] $dir, [string] $menu,
                       [string] $desktop, [bool] $withDesktop, [string] $root) {
     "== $title"
@@ -53,7 +61,7 @@ function Test-Install([string] $title, [string[]] $properties, [string] $dir, [s
     Expect "desktop shortcut $(if ($withDesktop) { 'made' } else { 'not made' })" ((Test-Path "$desktop\EightyOne+.lnk") -eq $withDesktop)
     Expect '"Open with" for .tzx' (Test-OpenWith $root)
     Expect '.tzx not taken over' ((Get-ItemProperty "$($root):\Software\Classes\.tzx" -ErrorAction SilentlyContinue).'(default)' -ne 'EightyOnePlus.File')
-    Expect 'in Settings > Apps' ([bool](Get-Package -Name 'EightyOne+' -ErrorAction SilentlyContinue))
+    Expect 'in Settings > Apps' (Test-Apps)
     $p = Start-Process "$dir\EightyOnePlus.exe" -PassThru
     Start-Sleep 10
     Expect 'program still running after 10 s' (-not $p.HasExited)
@@ -62,6 +70,7 @@ function Test-Install([string] $title, [string[]] $properties, [string] $dir, [s
     Expect 'uninstalled: folder gone' (-not (Test-Path $dir))
     Expect 'uninstalled: shortcuts gone' (-not (Test-Path "$menu\EightyOne+.lnk") -and -not (Test-Path "$desktop\EightyOne+.lnk"))
     Expect 'uninstalled: "Open with" gone' (-not (Test-OpenWith $root))
+    Expect 'uninstalled: not in Settings > Apps' (-not (Test-Apps))
 }
 
 "MSI: $Msi"

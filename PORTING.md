@@ -1129,7 +1129,10 @@ appimagetool and the type 2 runtime, both pinned and checked by SHA-256.
 I build it on Slackware 15.0 (glibc 2.33, so it runs on Ubuntu 22.04
 and later too); the CI builds it in `aclemons/slackware:15.0-full` and
 starts it on bare Ubuntu 22.04, Debian 13 and Fedora with only GTK 3
-added.
+added.  On ARM64 the same script makes an `aarch64` AppImage (built
+and run on the Pi 400 with "trixie"); with no Slackware 15.0 for ARM64 it
+reaches only as far back as the system it is built on, and the CI does
+not build it.
 
 ## Fixes from the first builds on other distributions
 

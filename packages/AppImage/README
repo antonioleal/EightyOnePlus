@@ -27,6 +27,13 @@ those of the system it was built on.  I build it on Slackware 15.0
 aclemons/slackware:15.0-full), so it runs on Slackware 15.0, Ubuntu 22.04,
 Debian 12, Fedora 34, Linux Mint 21, Arch and later.
 
+On ARM64 the script builds EightyOnePlus-<version>-aarch64.AppImage the
+same way; I built and ran one on a Raspberry Pi 400 with Raspberry Pi OS
+"trixie".  There is no Slackware 15.0 for ARM64, so such a file runs only
+on systems as new as the one it was built on (from "trixie": glibc 2.41,
+Debian 13, Ubuntu 25.04 and later); built on an older one, such as
+Debian 12, it reaches that far back.
+
 Run:
 
     chmod +x EightyOnePlus-1.41.000-x86_64.AppImage

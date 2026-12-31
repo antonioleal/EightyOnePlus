@@ -18,6 +18,7 @@ Windows and the VCL that it uses.
 |---|---|---|
 | Linux: Debian 13, Ubuntu 26.04, Linux Mint 27, Arch, Slackware 15.0 | x86_64, ARM64 | a package for each distribution |
 | Linux: most distributions from 2021 on (Slackware 15.0, Ubuntu 22.04, Debian 12, Fedora 34 ...) | x86_64 | an AppImage |
+| Linux: distributions as new as the one it is built on (e.g. Raspberry Pi OS "trixie") | ARM64 | an AppImage, built yourself |
 | Raspberry Pi OS "trixie", 64-bit (Pi 4, Pi 400, Pi 5) | ARM64 | the Debian package |
 | macOS 11 (Big Sur) or later | Apple Silicon and Intel (one universal app) | a disk image |
 | Windows 10 or 11 | x86_64 | a portable zip or an installer (MSI) |
@@ -298,8 +299,9 @@ icon is added.
 
 Or, without installing anything, `packages/AppImage/make-appimage.sh`
 builds `EightyOnePlus-1.41.000-x86_64.AppImage`, one file with wxWidgets
-and SDL3 linked in, that runs on most distributions (see
-`packages/AppImage/README`).
+and SDL3 linked in, that runs on most distributions; on ARM64 (I tried it on the Pi 400) it builds
+`EightyOnePlus-1.41.000-aarch64.AppImage`, which runs on distributions as new
+as the one it was built on (see `packages/AppImage/README`).
 
 To install without a package:
 
