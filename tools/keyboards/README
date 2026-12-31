@@ -137,8 +137,10 @@ then by hand: the reflections on the keys toned down and the dust taken
 off, the flat tops of the top three rows made one even grey like the 0
 key's, retouched, made as dark as spec128kb, and the four orange cursor
 arrows replaced by copies of the white arrows under BORR., turned to
-point each way and painted in the keypad's orange.  Running keypad.py
-again overwrites all of that.  KeypadUk (the UK 128's keypad), the
+point each way and painted in the keypad's orange; then given the same
+key shape, finish and case as KeypadUk below (its tint spec128kbSpanish's,
+once) and retouched by hand again.  Running keypad.py again overwrites
+all of that.  KeypadUk (the UK 128's keypad), the
 Spanish one with the UK words (keypad.py KeypadUk; no photo of a real
 one): the Spanish words cleared and the UK ones made of the keypad's own
 white letters, copied (D from CMND, E, T, N, R, S and I from INSERTAR, O
@@ -151,7 +153,8 @@ smoothed (an edge-keeping blur) and its glow halved, the keys squashed
 to 0.838 of their height (rows as far apart as columns, as on the real
 keypad), the photo's case put above them (112 px) and below them
 (32 px), the grey given twice spec128kb's slight cool tint, each row and
-column of keys made straight, and retouched by hand again.
+column of keys made straight, and retouched by hand again (the scripts
+for these steps are not in keypad.py).
 
 
 Adding a keyboard
