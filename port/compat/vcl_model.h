@@ -155,6 +155,9 @@ public:
         {
         public:
                 Element(TStrings* o, int i) : o_(o), i_(i) {}
+                // A copy refers to the same item (Strings[i] is returned by
+                // value); assigning one Element to another copies the text.
+                Element(const Element&) = default;
                 const AnsiString& Ref() const { return o_->Get(i_); }
                 Element& operator=(const AnsiString& v) { o_->Put(i_, v); return *this; }
                 Element& operator=(const Element& e) { o_->Put(i_, e.Ref()); return *this; }

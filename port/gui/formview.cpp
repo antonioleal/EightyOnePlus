@@ -1677,13 +1677,13 @@ void FormView::Sync()
                 }
                 else if (StatusLine* st = dynamic_cast<StatusLine*>(w))
                         st->SyncTexts();
-                else if (wxGauge* g = wxDynamicCast(w, wxGauge))
+                else if (wxGauge* ga = wxDynamicCast(w, wxGauge))
                 {
                         TProgressBar* pb = As<TProgressBar>(c);
                         int range = std::max(pb->Max - pb->Min, 1);
-                        if (g->GetRange() != range) g->SetRange(range);
+                        if (ga->GetRange() != range) ga->SetRange(range);
                         int value = std::min(std::max(pb->Position - pb->Min, 0), range);
-                        if (g->GetValue() != value) g->SetValue(value);
+                        if (ga->GetValue() != value) ga->SetValue(value);
                 }
                 else if (wxSlider* sl = wxDynamicCast(w, wxSlider))
                         sl->SetValue(As<TTrackBar>(c)->Position);

@@ -1201,6 +1201,29 @@ When I added it (2026-12-08), an audit showed 1024 warnings on Linux,
 2298 on macOS and about 1300 on Windows, mostly unused parameters (from
 `-Wextra`) and C++Builder's pragmas.
 
+The audit again (2026-12-31): the normal builds have no warnings on any
+system, the CI's 13 jobs included (their logs read, not only their
+results), nor has a local build with the packages' hardening (`-O2
+-D_FORTIFY_SOURCE=2 -fstack-protector-strong -flto=auto`).  With all
+warnings on: 1024 on Linux (GCC 11), 2296 on macOS (Clang) and 1296 on
+Windows (MSVC level 4), as before, all in upstream's code once the port's
+last few were fixed: Clang's deprecated implicit copy of `Element`
+(`vcl_model.h`), three serial error counters unused on macOS (`CPort.hpp`:
+read on Linux only), and MSVC's names hiding others (`display.cpp`,
+`forms.cpp`, `formview.cpp`) and a conversion to `char` (`forms.cpp`).
+In upstream's code, the warnings that can hide a fault were read one by
+one: missing initialisers, unused variables, misleading indentation, a
+`|` without parentheses, MSVC's "potentially uninitialised" (all false
+alarms) are harmless; of the switch cases that fall through, two are
+faults, left as they are (upstream's code): reading an Interface port
+that is not fitted goes on to the next case.  On the Jupiter Ace
+(`ace.cpp`, `ace_readport`), reading port 73h or 77h without a TS2050,
+DDh without the ACE User AY or FBh without a ZX Printer returns, if
+fitted, a later port's device (the AY's register, the ZX Printer's
+state) instead of the idle bus; on the ZX81 family (`zx81.cpp`,
+`zx81_readport`), reading 73h, 77h without a TS2050 or BFh without a
+ZX1541 toggles the Lambda's beeper (port F5h).
+
 Upstream's file loaders ignored what `fread`, `read`, `write` and `fgets`
 return in 42 places, which GCC reports when glibc's `_FORTIFY_SOURCE` is
 on (the packages, Ubuntu).  They are all checked now, so a file cut short
@@ -1625,7 +1648,8 @@ read the modem lines and wrote four bytes.
 
 - **Compiler warnings**: check the builds' warnings on every system (the
   CI's logs too) and make an audit with all warnings on (`./build.sh -w`,
-  `.\build.ps1 -AllWarnings`).  To do.
+  `.\build.ps1 -AllWarnings`).  Done (2026-12-31): see "Compiler
+  warnings (port)", the audit again.
 
 - **The documentation brought up to date**: recheck README.md, PORTING.md,
   UPSTREAM.md, the packages' READMEs, `Release history.txt` and the other

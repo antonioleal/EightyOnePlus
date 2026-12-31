@@ -111,7 +111,13 @@ private:
         bool sending_;                  // written bytes not yet drained (for OnTxEmpty)
         bool updating_ = false;
         int lastLines_ = -1;            // TIOCM_* bits last seen
-        int lastFrame_ = -1, lastOverrun_ = 0, lastParity_ = 0, lastBreaks_ = 0;
+        // The driver's error and break counters last seen (-1: not yet),
+        // read on Linux only (TIOCGICOUNT): elsewhere no line errors or
+        // breaks are reported.
+        int lastFrame_ = -1;
+#ifdef __linux__
+        int lastOverrun_ = 0, lastParity_ = 0, lastBreaks_ = 0;
+#endif
         int lastBaud_ = -1;             // CustomBaudRate last applied
 #ifdef _WIN32
         bool dtr_ = true, rts_ = true;  // the output lines (the settings set them too)

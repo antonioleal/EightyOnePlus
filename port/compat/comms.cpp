@@ -216,8 +216,8 @@ void TComPort::Poll(TObject*)
                 if ((changed & TIOCM_CTS) && OnCTSChange) OnCTSChange(this, (lines & TIOCM_CTS) != 0);
                 if ((changed & TIOCM_DSR) && OnDSRChange) OnDSRChange(this, (lines & TIOCM_DSR) != 0);
         }
-        // Line errors and breaks (the driver's counters)
-#ifdef TIOCGICOUNT
+        // Line errors and breaks (the driver's counters, Linux only)
+#if defined(__linux__) && defined(TIOCGICOUNT)
         struct serial_icounter_struct counts;
         if (ioctl(fd_, TIOCGICOUNT, &counts) == 0)
         {

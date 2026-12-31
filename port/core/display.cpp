@@ -91,10 +91,10 @@ DWORD Palette[256], Colours[256];       // BGR from the TV form; RGB for the hos
 static std::vector<DWORD> frame;        // the frame buffer
 static BYTE *dest = NULL, *buffer = NULL;       // the beam's row; the buffer's start
 
-// Appends 'tstates' T-states (two pixels each) of 'colour' to a scan line.
-void add_blank(SCANLINE *CurScanLine, int tstates, BYTE colour)
+// Appends 'count' T-states (two pixels each) of 'colour' to a scan line.
+void add_blank(SCANLINE *CurScanLine, int count, BYTE colour)
 {
-        while (tstates-- > 0)
+        while (count-- > 0)
         {
                 CurScanLine->scanline[CurScanLine->scanline_len++] = colour;
                 CurScanLine->scanline[CurScanLine->scanline_len++] = colour;

@@ -398,9 +398,9 @@ template <class T> static void CreateForm(T*& form)
                         Splash->IncProgress(caption);
                         GetHost()->UpdateForms();
                 }
-        void* memory = T::operator new(sizeof(T));
-        form = static_cast<T*>(memory);
-        ::new (memory) T(NULL);
+        void* storage = T::operator new(sizeof(T));
+        form = static_cast<T*>(storage);
+        ::new (storage) T(NULL);
         UsePortPictures(form);
 }
 
@@ -753,7 +753,7 @@ static void SelectBorder(TForm1* f, TMenuItem* item, int size)
                 if (m != item) m->Checked = false;
         if (item->Checked) return;
         item->Checked = true;
-        emulator.bordersize = size;
+        emulator.bordersize = (CFGBYTE)size;  // BORDERNONE ... BORDERFULL
         AccurateInit(true);
 }
 
