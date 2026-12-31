@@ -342,8 +342,11 @@ in Windows Security > App & browser control.
 eightyoneplus [FILE ...]
 ```
 
-`FILE` can be a tape, program, BASIC listing, snapshot or .zip archive. You
-can also drop files on the window. The menus and keyboard shortcuts are
+`FILE` can be a tape, program, BASIC listing, snapshot, disk image
+(floppy drive A), microdrive cartridge (microdrive 1), hard disk image
+(hard disk 0), debugger symbol file (.sym, .map) or .zip archive; a disk
+needs a machine with that kind of drive (Options > Hardware). You can
+also drop files on the window. The menus and keyboard shortcuts are
 those of the original EightyOne. Esc toggles full screen.
 
 On Windows, run `EightyOnePlus.exe`, or drop files on its window; from a

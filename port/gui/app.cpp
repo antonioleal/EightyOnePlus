@@ -154,7 +154,7 @@ void EightyOneApp::OnInitCmdLine(wxCmdLineParser& parser)
         wxApp::OnInitCmdLine(parser);
         parser.AddOption("", "form-gallery", "save a picture of every form in DIR (see index.html there), then quit",
                          wxCMD_LINE_VAL_STRING);
-        parser.AddParam("file to load (tape, program, BASIC listing or snapshot)",
+        parser.AddParam("file to open (tape, program, BASIC listing, snapshot, disk image, microdrive cartridge, hard disk image or symbol file)",
                         wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL | wxCMD_LINE_PARAM_MULTIPLE);
 }
 

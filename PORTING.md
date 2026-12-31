@@ -28,7 +28,7 @@ menu item of the Windows version is available.
 | Tapes: TZX deck = upstream Tape Manager (.tzx .tap .p .o .81 .p81 .80 .t81 .a83), WAV deck and WAV loader (.wav .csw), BASIC listings (.b80 .b81 .b82 .bas .txt), tape block editors | working: flash and real-time loading, flash saving, auto-load, saving the deck in every format |
 | Snapshots (.z81 .ace .z80 .sna), ZIP archives | working (snapshots tested: saved and reloaded unchanged) |
 | Hardware dialog (`HW_.cpp`, compiled unchanged), keyboard, sound, speed, ZX97 options; configurations | working; settings kept in `EightyOne.ini`, named configurations saved, loaded, deleted, reset |
-| Drives window: +3 / +D / DISCiPLE / Opus / Beta / ZX1541 / Larken floppies, Interface 1 microdrives, IDE .hdf/.vhd images, new images (MakeHDF), ZXpand SD | working (microdrive and new .hdf covered by the tests); physical drives not supported |
+| Drives window: +3 / +D / DISCiPLE / Opus / Beta / ZX1541 / Larken floppies, Interface 1 microdrives, IDE .hdf/.vhd images, new images (MakeHDF), ZXpand SD | working (microdrive and new .hdf covered by the tests); images also inserted by dropping them on the window or on the command line (test "dropped-files"); physical drives not supported |
 | Interface 1 RS232 (serial device or TCP), TS2050, Centronics port, ZX Printer | working: output to a file, TCP or a serial device (termios, or Windows' COM ports); ZX Printer paper on screen, saved as .bmp |
 | Debugger: registers, breakpoints, step/run, history, symbols, profiler and plot, memory viewer, live memory overview | working |
 | Tools: BASIC lister, sound output, WAV loader, screenshots, memory blocks | working |
@@ -657,7 +657,8 @@ appends digits, as in the VCL.
 `ZipFile_.cpp` is upstream's, compiled unchanged with the minizip copy in
 `src/zlib/minizip` (`unzip.c`, `ioapi.c`) against the system zlib.  Opening
 a `.zip` (File > Open Tape, Load Snapshot, the Tape Manager, drag-and-drop
-and the command line through `eo::ExpandZip`) extracts the archive's program
+and the command line through `eo::ExpandZip`, which also takes the disk
+images drag-and-drop inserts) extracts the archive's program
 to the temporary folder, or first asks which one when there are several
 (the form's list box: `TListBox` in the headless VCL, a `wxListBox` in
 FormView).  Disk and cartridge images in archives wait for their devices.
@@ -1603,10 +1604,24 @@ read the modem lines and wrote four bytes.
   no fault found that changes what the program does.
 
 - **Dropped disk files**: dropping a disk image, microdrive cartridge,
-  hard disk image or RZX file on the main window opens it, as upstream
-  does (its main window's WM_DROPFILES); here a drop opens only tapes,
-  programs, BASIC listings and snapshots (`FileDropTarget`,
-  `port/gui/mainframe.cpp`).  To do.
+  hard disk image or symbol file on the main window (or giving it on the
+  command line) opens it, as upstream does (its main window's
+  WM_DROPFILES).  Done (2026-12-31): `eo::InsertDrive` puts a floppy in
+  drive A (as the Drives window does after its file chooser: upstream's
+  drop opens the chooser instead), a cartridge in microdrive 1, a hard
+  disk image in hard disk 0, when the machine has such a drive (else a
+  message points to Options > Hardware); a floppy from a .zip is
+  read-only, as in the Drives window.  `eo::LoadSymbols` loads .sym and
+  .map files; a dropped .p brings its .p.sym / .p.map too.  Test
+  "dropped-files".  RZX recordings are left out: upstream hides its RZX
+  menu, its playback being unfinished (e.g. the IRB callback sets the
+  frame's T-states to the frame count).
+
+- **Downloads on GitHub**: plan how the AppImages, the macOS dmg and the
+  Windows MSIs (and zips) can be offered on GitHub, so that people can
+  download the program and run it, and how that can be set up as part of
+  a release (e.g. a tag starting a workflow that builds them and attaches
+  them to a GitHub Release).  To do: the plan first.
 
 - **Compiler warnings**: check the builds' warnings on every system (the
   CI's logs too) and make an audit with all warnings on (`./build.sh -w`,

@@ -119,12 +119,31 @@ bool SaveSnapshot(const std::string& path);
 // Insert a tape image or program: .tzx .tap .p .o .81 .p81 .80 .t81 .a83
 // (TZX deck), .wav .csw (WAV deck), or a BASIC listing .b80 .b81 .b82
 // .bas .txt.  With auto-load on, the machine is reset and LOAD "" typed.
+// A .p program's symbols come too, from <name>.p.sym or .p.map beside it.
 bool InsertTape(const std::string& path);
 
 // A .zip archive: extract the program, tape, listing or snapshot in it to
 // the temporary folder and return its path ("" if there is none or the
 // user cancelled the choice between several; TZipFile::ExpandZIP).
 std::string ExpandZip(const std::string& path);
+
+/* ---------------------------------------------------------------- drives */
+
+// A disk image (.dsk .mgt .img .opd .opu .trd .lar) into floppy drive A, a
+// microdrive cartridge (.mdr .mdv) into microdrive 1, or a hard disk image
+// (.hdf .vhd) into hard disk 0: what upstream's main window does with a
+// dropped file.  The machine must have that kind of drive (Options >
+// Hardware).  'readOnly' for a floppy taken out of a zip (as the Drives
+// window does).  (RZX recordings, which upstream also opens when dropped,
+// are left out: upstream hides their menu, its playback being unfinished.)
+enum DriveResult { DriveInserted, DriveNotADisk, DriveUnreadable, DriveNone };
+DriveResult InsertDrive(const std::string& path, bool readOnly = false);
+
+// A symbol file for the debugger, replacing the program's symbols: .sym
+// ("hhhh NAME" lines: the address in hex, then the name) or .map (z88dk: "NAME = $xxxx ;
+// ..."), as when dropped on upstream's main window.  False if it is
+// neither or cannot be read.
+bool LoadSymbols(const std::string& path);
 
 // Empty TZX deck (and stop the WAV deck).
 void EjectTape();

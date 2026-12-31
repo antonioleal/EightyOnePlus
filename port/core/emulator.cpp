@@ -60,6 +60,11 @@ extern "C" char** environ;
 #include "snap.h"
 #include "Utils.h"
 #include "BasicLister/BasicLister_.h"
+#include "Plus3Drives.h"
+#include "Interface1.h"
+#include "floppy.h"
+#include "symbolstore.h"
+#include "SymBrowse.h"
 #include <unistd.h>
 #include "host.h"
 
@@ -72,6 +77,7 @@ extern void spec_save_z80(char *fname);
 extern void spec_save_sna(char *fname);
 extern TTZXFile TZXFile;
 extern void DoAutoLoad(void);
+extern void loadFileSymbolsProxy(const char* path);     // symbolstore.cpp
 extern int AutoLoadCount;
 
 namespace eo {
@@ -426,10 +432,10 @@ bool SaveSnapshot(const std::string& path)
 std::string ExpandZip(const std::string& path)
 {
         // The kinds of file OpenFile loads (main_.cpp's list for dropped
-        // files, less the disk, microdrive, hard disk and RZX files, which
-        // the port opens only from their own windows).
+        // files, less RZX recordings: see InsertDrive).
         static const char* filter = "*.tzx;*.tap;*.t81;*.p;*.p81;*.o;*.81;*.80;*.a83;*.wav;*.csw;"
-                                    "*.b80;*.b81;*.b82;*.bas;*.txt;*.z81;*.ace;*.z80;*.sna";
+                                    "*.b80;*.b81;*.b82;*.bas;*.txt;*.z81;*.ace;*.z80;*.sna;"
+                                    "*.mdr;*.mdv;*.hdf;*.vhd;*.dsk;*.mgt;*.img;*.opd;*.opu;*.trd;*.lar";
         PCAllKeysUp();
         AnsiString file = ZipFile->ExpandZIP(path.c_str(), filter);
         return file.c_str();
@@ -459,7 +465,55 @@ bool InsertTape(const std::string& path)
         Form1->OutTZXManagerClick(NULL);
         // Converted BASIC listings leave no file name: name the tape.
         if (TZXFile.FileName.IsEmpty()) TZXFile.FileName = path.c_str();
+        // A program's symbols, from <name>.p.sym or <name>.p.map beside it.
+        loadFileSymbolsProxy(path.c_str());
         return true;
+}
+
+/* ---------------------------------------------------------------- drives */
+
+DriveResult InsertDrive(const std::string& path, bool readOnly)
+{
+        std::string ext = upperExt(path);
+        bool cartridge = ext == ".MDR" || ext == ".MDV";
+        bool hardDisk = ext == ".HDF" || ext == ".VHD";
+        bool floppy = ext == ".DSK" || ext == ".MGT" || ext == ".IMG" || ext == ".OPD"
+                   || ext == ".OPU" || ext == ".TRD" || ext == ".LAR";
+        if (!cartridge && !hardDisk && !floppy) return DriveNotADisk;
+        if (access(path.c_str(), R_OK) != 0) return DriveUnreadable;
+
+        // The drives the machine has, as the Drives window shows them
+        // (TP3Drive's Configure...Group).
+        if (cartridge && !(machine.floppytype == FLOPPYIF1 && IF1->MDVNoDrives > 0)) return DriveNone;
+        if (hardDisk && machine.HDType == HDNONE) return DriveNone;
+        if (floppy && (machine.floppytype == FLOPPYNONE || machine.floppytype == FLOPPYIF1
+                       || (machine.floppytype == FLOPPYPLUS3 && machine.driveatype == DRIVENONE)))
+                return DriveNone;
+
+        PCAllKeysUp();
+        if (floppy)
+        {
+                // Drive A, as the Drives window's open button does once its
+                // file chooser is closed (DriveAFSBtnClick; for a dropped
+                // floppy, upstream's InsertFile opens the chooser instead).
+                P3Drive->DriveAText->Text = path.c_str();
+                strcpy(machine.driveaimg, path.c_str());        // < 256: see copyPath
+                floppy_setimage(0, machine.driveaimg, readOnly ? 1 : 0);
+        }
+        else
+                P3Drive->InsertFile(path.c_str());      // microdrive 1, hard disk 0
+        return DriveInserted;
+}
+
+bool LoadSymbols(const std::string& path)
+{
+        std::string ext = upperExt(path);
+        if (ext != ".SYM" && ext != ".MAP") return false;
+        if (access(path.c_str(), R_OK) != 0) return false;
+        char* file = const_cast<char*>(path.c_str());
+        bool ok = ext == ".SYM" ? symbolstore::loadSymFileSymbols(file) : symbolstore::loadZ88FileSymbols(file);
+        SymbolBrowser->RefreshContent();
+        return ok;
 }
 
 void EjectTape()

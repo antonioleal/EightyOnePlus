@@ -32,8 +32,10 @@ public:
         // Starts the emulator; false if it could not be initialised.
         bool Start();
 
-        // Load a tape, program, listing or snapshot (by extension; a .zip:
-        // the program in it).  False (after a message) if it failed.
+        // Load a tape, program, listing or snapshot, insert a disk image,
+        // microdrive cartridge or hard disk image, or load a symbol file
+        // (by extension; a .zip: the file in it).  False (after a message)
+        // if it failed.
         bool OpenFile(const wxString& path);
 
         // "--form-gallery DIR": a picture of every form in DIR (gallery.h),

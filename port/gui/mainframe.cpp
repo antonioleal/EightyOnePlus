@@ -469,14 +469,32 @@ bool MainFrame::OpenFile(const wxString& path)
 {
         std::string p = path.ToStdString();
         wxString file = path;
-        if (wxFileName(path).GetExt().Lower() == "zip")
+        bool zipped = wxFileName(path).GetExt().Lower() == "zip";
+        if (zipped)
         {
                 // As upstream: the archive's program, or a choice of them.
                 p = eo::ExpandZip(p);
                 if (p.empty()) return false;    // none, or cancelled (already said)
                 file = wxString(p);
         }
-        bool ok = IsSnapshot(file) ? eo::LoadSnapshot(p) : eo::InsertTape(p);
+        bool ok;
+        switch (eo::InsertDrive(p, zipped))
+        {
+        case eo::DriveInserted:
+                ok = true;
+                break;
+        case eo::DriveNone:
+                wxMessageBox("The machine has no drive for\n" + wxFileName(file).GetFullName() +
+                             "\n\nChoose one in Options > Hardware.", "EightyOne", wxOK | wxICON_INFORMATION, this);
+                return false;
+        case eo::DriveUnreadable:
+                ok = false;
+                break;
+        default:                        // not a disk
+                if (eo::LoadSymbols(p)) ok = true;
+                else ok = IsSnapshot(file) ? eo::LoadSnapshot(p) : eo::InsertTape(p);
+                break;
+        }
         if (!ok)
         {
                 wxMessageBox("Could not load\n" + path, "EightyOne", wxOK | wxICON_ERROR, this);

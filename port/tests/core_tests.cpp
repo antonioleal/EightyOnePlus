@@ -56,6 +56,7 @@
 #include "zx97Config.h"
 #include "Interface1.h"
 #include "Plus3Drives.h"
+#include "symbolstore.h"
 #include "MakeHDF.h"
 #include "DebugWin/Debug.h"
 #include "memoryWindow.h"
@@ -1236,6 +1237,61 @@ static void testMakeHDF(const std::string& dir)
         CHECK(CreateHDF->Progress->Max == 20, "progress bar counts the tracks");
 }
 
+// Files dropped on the main window (eo::InsertDrive, eo::LoadSymbols):
+// a floppy disk image into drive A, a cartridge into microdrive 1, a hard
+// disk image into hard disk 0, only on a machine with such a drive; a
+// symbol file into the debugger's symbols.
+static void testDroppedFiles(const std::string& config)
+{
+        printf("dropped-files\n");
+        std::string dsk = config + "/Examples/Spectrum Programs/Storage (Removable)/ZX Spectrum+3 (Amstrad)/"
+                                   "Spectrum+3 Single-Sided 3 inch (180K) Blank Disk.dsk";
+        std::string mdr = config + "/dropped.mdr", hdf = config + "/new.hdf";   // (testMakeHDF's)
+        writeBytes(mdr, std::vector<unsigned char>(254 * 543 + 1, 0xFC), 254 * 543 + 1);
+
+        CHECK(eo::SelectMachine(MACHINESPECTRUM, SPECCY48), "select Spectrum 48K");
+        CHECK(eo::InsertDrive(dsk) == eo::DriveNone, "48K, no disk interface: a .dsk is refused");
+        CHECK(eo::InsertDrive(mdr) == eo::DriveNone, "48K, no Interface 1: a .mdr is refused");
+        CHECK(eo::InsertDrive(hdf) == eo::DriveNone, "48K, no IDE interface: a .hdf is refused");
+        CHECK(eo::InsertDrive(config + "/none.dsk") == eo::DriveUnreadable, "a missing .dsk is refused");
+        CHECK(eo::InsertDrive(config + "/game.tap") == eo::DriveNotADisk, "a .tap is not a disk");
+
+        HW->FDCBox->ItemIndex = HW->SelectEntry(HW->FDCBox, "ZX Interface 1");
+        HW->FDCBoxChange(HW->FDCBox);
+        HW->UpdateHardwareSettings(false);
+        CHECK(eo::InsertDrive(mdr) == eo::DriveInserted && IF1->MDVGetFileName(0)
+              && !strcmp(IF1->MDVGetFileName(0), mdr.c_str()) && P3Drive->MDV0Text->Text == mdr.c_str(),
+              "Interface 1: the .mdr is in microdrive 1 (and the Drives window shows it)");
+        IF1->MDVSetFileName(0, NULL);
+        HW->FDCBox->ItemIndex = HW->SelectEntry(HW->FDCBox, "None");
+        HW->FDCBoxChange(HW->FDCBox);
+        HW->IDEBox->ItemIndex = HW->SelectEntry(HW->IDEBox, "divIDE 57 (R Gal)");
+        HW->IDEBoxChange(HW->IDEBox);
+        HW->UpdateHardwareSettings(false);
+        CHECK(eo::InsertDrive(hdf) == eo::DriveInserted && P3Drive->HD0Text->Text == hdf.c_str(),
+              "divIDE: the .hdf is hard disk 0");
+        P3Drive->HD0EjectBtnClick(NULL);
+        HW->IDEBox->ItemIndex = HW->SelectEntry(HW->IDEBox, "None");
+        HW->IDEBoxChange(HW->IDEBox);
+        HW->UpdateHardwareSettings(false);
+
+        CHECK(eo::SelectMachine(MACHINESPECTRUM, SPECCYPLUS3), "select Spectrum +3");
+        CHECK(eo::InsertDrive(dsk, true) == eo::DriveInserted && !strcmp(machine.driveaimg, dsk.c_str())
+              && P3Drive->DriveAText->Text == dsk.c_str(), "+3: the .dsk is in drive A");
+        P3Drive->DriveAEjectBtnClick(NULL);
+        CHECK(eo::SelectMachine(MACHINESPECTRUM, SPECCY48), "back to the Spectrum 48K");
+        remove(mdr.c_str());
+
+        std::string sym = config + "/dropped.sym";
+        FILE* f = fopen(sym.c_str(), "w");
+        if (f) { fputs("; symbols\n8000 START\n", f); fclose(f); }
+        int address = 0;
+        CHECK(eo::LoadSymbols(sym) && symbolstore::symbolToAddress("START", address) && address == 32768,
+              ".sym (8000 START): START is 32768 for the debugger");
+        CHECK(!eo::LoadSymbols(config + "/none.sym"), "a missing .sym is refused");
+        remove(sym.c_str());
+}
+
 // Game controllers: what the GUI's SDL3 code publishes (EO_SetJoystick)
 // appears under Control > Joystick 1 and drives the emulated joystick.
 static TMenuItem* findEntry(TMenuItem* menu, const char* captionStart)
@@ -2310,6 +2366,7 @@ int main()
         testSerialPortsWindows();
 #endif
         testMakeHDF(config);
+        testDroppedFiles(config);
         testGameControllers();
         testZXPrinter(config);
         testPorts(config);
