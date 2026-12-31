@@ -299,7 +299,7 @@ icon is added.
 
 Or, without installing anything, `packages/AppImage/make-appimage.sh`
 builds `EightyOnePlus-1.41.000-x86_64.AppImage`, one file with wxWidgets
-and SDL3 linked in, that runs on most distributions; on ARM64 (I tried it on the Pi 400) it builds
+and SDL3 linked in, that runs on most distributions; on ARM64 it is also possible to build an AppImage.
 `EightyOnePlus-1.41.000-aarch64.AppImage`, which runs on distributions as new
 as the one it was built on (see `packages/AppImage/README`).
 
