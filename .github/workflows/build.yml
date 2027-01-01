@@ -21,9 +21,13 @@ name: Build
 
 # A push that changes only documentation (README.md, PORTING.md, the
 # packages' READMEs) builds nothing: no run.  One that also changes
-# anything else runs everything.
+# anything else runs everything.  A tag v<version> (tools/release.sh)
+# runs everything too (GitHub does not apply paths-ignore to tags), and
+# then the release job makes a draft release of the files built.
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
     paths-ignore: ['**.md', 'packages/*/README']
   pull_request:
     paths-ignore: ['**.md', 'packages/*/README']
@@ -490,3 +494,70 @@ jobs:
           name: EightyOnePlus-windows-${{ matrix.arch }}-msi
           path: EightyOnePlus-*-windows-${{ matrix.arch }}.msi
           compression-level: 0
+
+  # On a tag v<version> (tools/release.sh), when every job above passed: a
+  # draft GitHub Release with the AppImage, the disk image, the Windows zips
+  # and MSIs and their SHA256SUMS, its text from packages/release-notes.md.
+  # I look at the draft and publish it myself.  A tag v<version>-test...
+  # makes a draft pre-release, to try this job out.  macos-26 may fail to
+  # get a runner: it is not waited for, the disk image comes from macos-15.
+  release:
+    name: release
+    needs: [linux, appimage, appimage-start, macos, windows]
+    if: >-
+      !cancelled() && startsWith(github.ref, 'refs/tags/v') &&
+      needs.linux.result == 'success' && needs.appimage.result == 'success' &&
+      needs.appimage-start.result == 'success' && needs.windows.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write     # to create the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+
+      # The tag must name the version in CMakeLists.txt, and the notes must
+      # be this version's.
+      - name: Check the tag and the notes
+        id: check
+        run: |
+          VERSION=$(sed -n 's/^project(EightyOne VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          TAG=$GITHUB_REF_NAME
+          case "$TAG" in
+          "v$VERSION")        echo "prerelease=" >> "$GITHUB_OUTPUT" ;;
+          "v$VERSION"-test*)  echo "prerelease=--prerelease" >> "$GITHUB_OUTPUT" ;;
+          *) echo "::error::tag $TAG does not match the version $VERSION in CMakeLists.txt"; exit 1 ;;
+          esac
+          grep -q "$VERSION" packages/release-notes.md ||
+            { echo "::error::packages/release-notes.md does not mention $VERSION"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
+        with:
+          pattern: EightyOnePlus-*
+          path: dist
+          merge-multiple: true
+
+      # Every file there, or no release (e.g. macos-15 cancelled: rerun its
+      # failed jobs, tools/release.sh --retry, and this job runs again).
+      - name: Check the files
+        working-directory: dist
+        run: |
+          V=${{ steps.check.outputs.version }}
+          ok=1
+          for f in EightyOnePlus-$V-x86_64.AppImage EightyOnePlus-$V.dmg \
+                   EightyOnePlus-$V-windows-x64.zip EightyOnePlus-$V-windows-x64.msi \
+                   EightyOnePlus-$V-windows-arm64.zip EightyOnePlus-$V-windows-arm64.msi; do
+            [ -s "$f" ] || { echo "::error::missing $f"; ok=0; }
+          done
+          [ "$ok" = 1 ]
+          chmod +x EightyOnePlus-$V-x86_64.AppImage
+          sha256sum EightyOnePlus-* > SHA256SUMS
+          ls -l; cat SHA256SUMS
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+            ${{ steps.check.outputs.prerelease }} \
+            --title "EightyOne+ ${{ steps.check.outputs.version }}" \
+            --notes-file packages/release-notes.md
