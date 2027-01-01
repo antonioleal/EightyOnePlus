@@ -28,7 +28,7 @@
 # origin/main (the commit is on GitHub), the tag and its release not there
 # yet, packages/release-notes.md naming the version, and the last CI run
 # of main green for this commit (or for an earlier one, when only
-# documentation changed since).  Then it asks before tagging.
+# documentation or this script changed since).  Then it asks before tagging.
 
 set -euo pipefail
 
@@ -140,7 +140,8 @@ gh release view "$TAG" >/dev/null 2>&1 && die "a release $TAG already exists (--
 grep -q "$VERSION" packages/release-notes.md || die "packages/release-notes.md does not name $VERSION"
 
 # The last run of main: for this commit, or for an earlier one when only
-# files the workflow ignores (Markdown, the packages' READMEs) changed since.
+# files the workflow ignores (Markdown, the packages' READMEs, this script)
+# changed since.
 read -r RUN RUN_SHA RUN_STATUS < <(gh run list -w "$WORKFLOW" -b main -e push -L 1 \
         --json databaseId,headSha,status -q '.[0] | "\(.databaseId) \(.headSha) \(.status)"')
 [ -n "${RUN:-}" ] || die "no CI run of main found"
@@ -148,7 +149,7 @@ read -r RUN RUN_SHA RUN_STATUS < <(gh run list -w "$WORKFLOW" -b main -e push -L
 if [ "$RUN_SHA" != "$HEAD_SHA" ]; then
         git merge-base --is-ancestor "$RUN_SHA" "$HEAD_SHA" 2>/dev/null ||
                 die "the last CI run ($RUN) is not for this commit or an earlier one"
-        others=$(git diff --name-only "$RUN_SHA" "$HEAD_SHA" | grep -v -E '\.md$|^packages/[^/]+/README$' || true)
+        others=$(git diff --name-only "$RUN_SHA" "$HEAD_SHA" | grep -v -E '\.md$|^packages/[^/]+/README$|^tools/release\.sh$' || true)
         [ -z "$others" ] || die "the last CI run ($RUN) is for ${RUN_SHA:0:7}, and files CI builds changed since: push so that CI runs"
 fi
 # Every job passed, or a macOS job never started (no runner: the tag's run

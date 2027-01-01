@@ -1174,7 +1174,7 @@ Making a release: raise the version (see "Version" above) and write
 clean, on main and equal to origin/main, that the tag and its release do
 not exist yet, that the notes name the version, and that the last CI run
 of main passed for this commit (or for an earlier one with only
-documentation changed since; a macOS job that got no runner is let
+documentation or `tools/release.sh` changed since, files CI ignores; a macOS job that got no runner is let
 through, the tag's run builds it again), and asks.  `--dry-run` only
 checks; `--test` tags `v<version>-test<date>`, a draft pre-release to try
 the job out; `--retry` reruns a tag's failed jobs (the release job runs

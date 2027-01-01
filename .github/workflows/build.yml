@@ -17,10 +17,13 @@
 #          zip, and the program unpacked from it started and its form
 #          gallery; the MSI installer, installed for all users and for
 #          one, started and uninstalled.
+#   release  only on a tag v<version> (tools/release.sh): a draft GitHub
+#          Release with the files above, when they all passed.
 name: Build
 
 # A push that changes only documentation (README.md, PORTING.md, the
-# packages' READMEs) builds nothing: no run.  One that also changes
+# packages' READMEs, packages/release-notes.md) or tools/release.sh, which
+# the builds do not use, builds nothing: no run.  One that also changes
 # anything else runs everything.  A tag v<version> (tools/release.sh)
 # runs everything too (GitHub does not apply paths-ignore to tags), and
 # then the release job makes a draft release of the files built.
@@ -28,9 +31,9 @@ on:
   push:
     branches: ['**']
     tags: ['v*']
-    paths-ignore: ['**.md', 'packages/*/README']
+    paths-ignore: ['**.md', 'packages/*/README', 'tools/release.sh']
   pull_request:
-    paths-ignore: ['**.md', 'packages/*/README']
+    paths-ignore: ['**.md', 'packages/*/README', 'tools/release.sh']
   workflow_dispatch:      # the "Run workflow" button in the Actions tab
 
 env:
