@@ -88,7 +88,7 @@ jobs:
           pkg-config --modversion sdl3
 
       - name: Build and test
-        run: ./build.sh -t
+        run: tools/build.sh -t
 
       - name: Same screens as on the Mac
         run: |
@@ -279,7 +279,7 @@ jobs:
           key: deps-${{ matrix.os }}-${{ hashFiles('tools/macos/build-deps.sh', 'tools/macos/get-cmake.sh') }}
 
       - name: Build and test
-        run: ./build.sh -t
+        run: tools/build.sh -t
 
       - name: Universal program
         run: |
@@ -384,7 +384,7 @@ jobs:
           key: deps-windows-${{ matrix.arch }}-${{ hashFiles('tools/windows/build-deps.ps1') }}
 
       - name: Build and test
-        run: .\build.ps1 -Arch ${{ matrix.arch }} -Test
+        run: .\tools\build.ps1 -Arch ${{ matrix.arch }} -Test
 
       # The machine code of every program (the PE header's machine field).
       - name: Programs

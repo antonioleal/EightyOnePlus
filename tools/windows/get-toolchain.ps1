@@ -20,7 +20,7 @@ from Microsoft's, Python's and Git's own installers, through winget
 
 Visual Studio asks for administrator rights once (the Windows prompt) and
 downloads a few GB.  Afterwards, open a new PowerShell window (so that it
-sees Python and Git) and run .\build.ps1.  See README.md, "Windows".
+sees Python and Git) and run .\tools\build.ps1.  See README.md, "Windows".
 #>
 param(
     [switch] $Check,
@@ -118,7 +118,7 @@ if (-not $python) { $todo += "Python 3 ($PythonId)" }
 if (-not $git) { $todo += "Git ($GitId)" }
 
 if (-not $todo) {
-    Write-Host '==> Everything needed is installed: run .\build.ps1'
+    Write-Host '==> Everything needed is installed: run .\tools\build.ps1'
     exit 0
 }
 Write-Host '==> To install:'
@@ -178,4 +178,4 @@ Show-State
 if (-not $vs -or $vs.Missing -or -not $python -or -not $git) {
     throw 'Something is still missing (see above); run this again, or install it by hand (README.md, "Windows")'
 }
-Write-Host '==> Done.  Open a new PowerShell window, then run .\build.ps1 in the source folder.'
+Write-Host '==> Done.  Open a new PowerShell window, then run .\tools\build.ps1 in the source folder.'

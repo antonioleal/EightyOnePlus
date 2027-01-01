@@ -2,7 +2,7 @@ EightyOne+ licences
 ===================
 
 EightyOne (src/*) and the port (port/*, tools/*, packages/*,
-CMakeLists.txt, build.sh): GPL-2.0-or-later, see GPL-2.
+CMakeLists.txt): GPL-2.0-or-later, see GPL-2.
   Copyright 2003-2025 Michael D Wynne, Charlie Robson, Paul Farrow and the
   EightyOne contributors; EightyOne+ port copyright 2026-2027 Antonio Leal.
 

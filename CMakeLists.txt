@@ -71,7 +71,7 @@ endif()
 # redistributable.  The script does nothing when they are already built.
 if(WIN32)
   if(NOT MSVC)
-    message(FATAL_ERROR "On Windows, build with Visual Studio's compiler (build.ps1)")
+    message(FATAL_ERROR "On Windows, build with Visual Studio's compiler (tools/build.ps1)")
   endif()
   set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
   string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" EO_WINDOWS_ARCH)
@@ -173,7 +173,7 @@ endif()
 
 # Warnings.  Normally the build is quiet: the warnings below are left out
 # because upstream's code is full of them by its style, not its faults.
-# EO_ALL_WARNINGS=ON (build.sh -w, build.ps1 -AllWarnings) leaves nothing
+# EO_ALL_WARNINGS=ON (tools/build.sh -w, tools\build.ps1 -AllWarnings) leaves nothing
 # out, and adds -Wextra (MSVC: level 4), for an occasional audit, e.g.
 # before a release.  Either way the bundled libraries (libdsk, minizip)
 # stay quiet, and so does Clang about upstream's Latin-1 bytes (above).

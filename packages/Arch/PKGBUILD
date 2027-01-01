@@ -33,7 +33,7 @@ build() {
 }
 
 # The core tests read the ROMs from EO_DATADIR, which only exists once the
-# package is installed; run ./build.sh -t in the source tree instead.
+# package is installed; run tools/build.sh -t in the source tree instead.
 
 package() {
   DESTDIR="$pkgdir" cmake --install build

@@ -1,6 +1,6 @@
 # vsenv.ps1 - Visual Studio's C++ build environment in this PowerShell
 # process: what vcvarsall.bat sets for the architecture (cl, link, the
-# Windows SDK, CMake and Ninja on the path).  Dot-sourced by build.ps1 and
+# Windows SDK, CMake and Ninja on the path).  Dot-sourced by tools\build.ps1 and
 # tools/windows/build-deps.ps1:
 #
 #   . tools\windows\vsenv.ps1
@@ -29,7 +29,7 @@ function Restore-Environment([hashtable] $Saved) {
 
 function Enter-VsEnv([ValidateSet('x64', 'arm64')] [string] $Arch) {
     # Already set up for this architecture (a script started by one that
-    # entered it, e.g. build-deps.ps1 by build.ps1): running vcvarsall.bat
+    # entered it, e.g. build-deps.ps1 by tools\build.ps1): running vcvarsall.bat
     # again would only lengthen PATH.
     if ($env:VSCMD_ARG_TGT_ARCH -eq $Arch -and $env:VCToolsInstallDir -and
         (Get-Command cl -ErrorAction SilentlyContinue)) { return }

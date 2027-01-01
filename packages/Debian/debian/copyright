@@ -7,7 +7,7 @@ Copyright: 2003-2025 Michael D Wynne
            Charlie Robson, Paul Farrow and the EightyOne contributors
 License: GPL-2+
 
-Files: port/* tools/* packages/* CMakeLists.txt build.sh
+Files: port/* tools/* packages/* CMakeLists.txt
 Copyright: 2026-2027 Antonio Leal
 License: GPL-2+
 

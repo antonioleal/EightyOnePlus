@@ -41,7 +41,7 @@ menu item of the Windows version is available.
 Continuous integration: `.github/workflows/build.yml` runs on every push
 (see the Actions tab on GitHub).  Linux: Debian 13 (x86-64 and 64-bit ARM,
 the latter standing for Raspberry Pi OS "trixie"), Ubuntu 26.04 LTS and
-Arch Linux containers (GitHub's Ubuntu 24.04 has no SDL3) build with `./build.sh -t`,
+Arch Linux containers (GitHub's Ubuntu 24.04 has no SDL3) build with `tools/build.sh -t`,
 draw the ZX81 and Spectrum 48K test screens with `eightyoneplus-headless` and
 compare them with the Mac's (same SHA-256), run the program for 15 seconds
 under Xvfb (no crash log allowed), make the form gallery (below), and
@@ -158,11 +158,11 @@ media, OpenGL, AUI, ribbon, property grid, rich text and XRC are left out.
 `deps/macos/.stamp` records versions and architectures: the script does
 nothing when they match, and rebuilds when a version changes.
 `deps/downloads` keeps the archives (put them there to build offline);
-`./build.sh -x` removes the rest of `deps/`.
+`tools/build.sh -x` removes the rest of `deps/`.
 
 CMake runs the script at configure time when the GUI is built, then finds
 wxWidgets through `deps/macos/bin/wx-config --static=yes` and SDL3 through
-its CMake package.  `build.sh` runs it first, so its progress shows (about
+its CMake package.  `tools/build.sh` runs it first, so its progress shows (about
 15 minutes on an Intel iMac, once).  The program links only to system
 libraries and frameworks (`otool -L`).
 
@@ -173,7 +173,7 @@ On macOS the `eightyoneplus` target is `EightyOnePlus.app` (`MACOSX_BUNDLE`,
 
 - `Info.plist` from `port/resources/macos/Info.plist.in`: bundle id
   `io.github.antonioleal.EightyOnePlus` (`EO_BUNDLE_ID`; a cache variable,
-  so a build directory made before keeps the old id: `./build.sh -c`),
+  so a build directory made before keeps the old id: `tools/build.sh -c`),
   name "EightyOne+", version from
   `project()`, minimum macOS, Retina capable, and document types for the
   tape, snapshot and listing extensions with `LSHandlerRank` Alternate (it
@@ -210,7 +210,7 @@ and with `NOTARY_PROFILE` also notarises and staples the disk image.
 ### Building on macOS
 
 ```sh
-./build.sh -t              # wxWidgets/SDL3 if needed, configure, compile, run the tests
+tools/build.sh -t          # wxWidgets/SDL3 if needed, configure, compile, run the tests
 open build/EightyOnePlus.app   # the emulator
 open -a EightyOne FILE     # with a tape, program, listing or snapshot
 ```
@@ -221,12 +221,12 @@ form code at build time).  Nothing else: the scripts set up the rest in
 `deps/`.  `tools/macos/get-cmake.sh` prints the cmake to use: the installed
 one if it is 3.16 or later, else Kitware's universal CMake 4.4.5 (pinned
 and SHA-256-checked like the libraries; a patch release over a month old
-when pinned), downloaded once into `deps/cmake`.  `build.sh`,
+when pinned), downloaded once into `deps/cmake`.  `tools/build.sh`,
 `build-deps.sh` and `make-dmg.sh` use it (as `$CMAKE`; CMakeLists.txt
 passes its own `CMAKE_COMMAND` to `build-deps.sh`).  wxWidgets and SDL3
 come from `tools/macos/build-deps.sh` (above).  `-DEO_BUILD_GUI=OFF` builds
 without the GUI (and without wx/SDL3, so without building `deps/`).
-`build.sh` tells the systems apart with `uname -s` (Darwin: get-cmake.sh and
+`tools/build.sh` tells the systems apart with `uname -s` (Darwin: get-cmake.sh and
 build-deps.sh first), counts CPUs with `sysctl` where there is no `nproc`,
 and falls back to the path as given where `readlink -f` is missing (before
 macOS 12.3).
@@ -275,7 +275,7 @@ folder, and the `EO_LINUX_PORT` guards in `src/` (on macOS too).
 ## Building
 
 ```sh
-./build.sh -t            # configure, compile and run the tests (-c clean, -d debug, -h help)
+tools/build.sh -t        # configure, compile and run the tests (-c clean, -d debug, -h help)
 build/eightyoneplus [FILE]   # the emulator; FILE = tape, program, listing or snapshot
 
 # or by hand:
@@ -303,7 +303,7 @@ AppImage's), compiled in relative to the program.
 
 The tree is relocatable: it can be moved or copied anywhere, with or without
 `build/`.  Already-built programs keep working (their data directory is
-relative), and `./build.sh` notices that `build/` belongs to another location
+relative), and `tools/build.sh` notices that `build/` belongs to another location
 (its CMake cache) and starts it afresh.  Nothing records the tree's absolute
 path: generated form code includes headers relatively, and
 `-ffile-prefix-map` (plus DWARF 4, as GCC 11's DWARF 5 line tables store the
@@ -311,7 +311,7 @@ build directory anyway) keeps it out of the programs' debug information,
 where sources appear relative to `build/` (`../src/...`, generated forms
 `./forms/...`): run gdb from `build/`.
 
-`./build.sh -x` (`--distclean`) removes everything generated (the build
+`tools/build.sh -x` (`--distclean`) removes everything generated (the build
 directory, editor and Python caches, stray `.o`/`.ppm` files) and stops,
 leaving only what is needed to build from source; untracked files of your
 own (release archives, `test/`) are kept and listed.
@@ -342,6 +342,7 @@ port/gui/            wxWidgets front end: app.cpp, mainframe.cpp (menus, timing,
                      for upstream forms)
 port/headless/       command-line runner
 port/tests/          CTest regression tests
+tools/build.sh               configure, compile, test (Linux, macOS); tools\build.ps1 on Windows
 tools/fix-includes.py        include rewriter (case + '\' → '/')
 tools/dfm2cpp.py             .dfm (text or binary) → C++ that creates a form's controls
 tools/keyboards/             keyboard scans and photos, kbtrace.py and the other scripts → port/resources/keyboards/*.png
@@ -788,7 +789,7 @@ installed, as `<image>.tar.xz` (GNU tar `--sparse`, xz: 724 bytes to
 265 KB); each user's copy of the examples (below) has them unpacked by
 `tar`, sparse (about 1 MB on disk).  To add another large file:
 `tar -C <dir> --sparse --owner=0 --group=0 -cJf <file>.tar.xz <file>`.
-(Earlier builds unpacked them in the source tree; `build.sh -x` removes
+(Earlier builds unpacked them in the source tree; `tools/build.sh -x` removes
 those copies, and `.gitignore` lists them.)
 
 ## Installing and the Slackware package
@@ -1193,8 +1194,8 @@ optimisation, and Xcode's newer linker found a false alarm in
 `TObject`'s inlined `new`/`delete` (now in `vcl_model.cpp`), a
 declaration of `SpectrumMem` with the wrong size, and upstream's large C
 globals as common symbols, which Apple's linker had to realign (C is now
-compiled with `-fno-common` there, as GCC does).  The CMake option `EO_ALL_WARNINGS` (`build.sh -w`,
-`build.ps1 -AllWarnings`) leaves nothing out and adds `-Wextra` (MSVC:
+compiled with `-fno-common` there, as GCC does).  The CMake option `EO_ALL_WARNINGS` (`tools/build.sh -w`,
+`tools\build.ps1 -AllWarnings`) leaves nothing out and adds `-Wextra` (MSVC:
 level 4), for an occasional audit, e.g. before a release; only the
 bundled libdsk and minizip stay quiet, and Clang about the Latin-1 bytes.
 When I added it (2026-12-08), an audit showed 1024 warnings on Linux,
@@ -1423,7 +1424,7 @@ Windows, like macOS, does not tell upper from lower case in file names, so
    `deps/windows-arm64`, rebuilt only when the versions change.
    `CMakeLists.txt` gets a Windows branch: MSVC with the static runtime
    (no Visual C++ redistributable needed), the Latin-1 sources read as
-   Windows-1252, no GTK parts.  `build.ps1` does what `build.sh` does
+   Windows-1252, no GTK parts.  `tools\build.ps1` does what `tools/build.sh` does
    (`-Arch x64|arm64`, `-Test`, `-Clean`, `-Debug`, `-Release`, and
    `-NoGui` for the core and tests alone), into `build-x64` or
    `build-arm64`.  *Done:* zlib 1.4, SDL3 and wxWidgets build in about
@@ -1648,8 +1649,8 @@ read the modem lines and wrote four bytes.
   them to a GitHub Release).  To do: the plan first.
 
 - **Compiler warnings**: check the builds' warnings on every system (the
-  CI's logs too) and make an audit with all warnings on (`./build.sh -w`,
-  `.\build.ps1 -AllWarnings`).  Done (2026-12-31): see "Compiler
+  CI's logs too) and make an audit with all warnings on (`tools/build.sh -w`,
+  `.\tools\build.ps1 -AllWarnings`).  Done (2026-12-31): see "Compiler
   warnings (port)", the audit again.
 
 - **The documentation brought up to date**: recheck README.md, PORTING.md,

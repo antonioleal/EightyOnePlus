@@ -10,7 +10,7 @@ override_dh_auto_configure:
 	dh_auto_configure -- -DEO_DATADIR=/usr/share/eightyoneplus
 
 # The core tests read the ROMs from EO_DATADIR, which only exists once
-# the package is installed; run ./build.sh -t in the source tree instead.
+# the package is installed; run tools/build.sh -t in the source tree instead.
 override_dh_auto_test:
 
 override_dh_installdocs:

@@ -128,7 +128,7 @@ sudo pacman -S --needed base-devel cmake python pkgconf wxwidgets-gtk3 sdl3
 >   the app (`tools/macos/build-deps.sh`; about 15 minutes, once)
 >
 > Nothing is installed outside the source tree: no Homebrew, no
-> `/usr/local`, no admin password. `./build.sh -x` removes what was built
+> `/usr/local`, no admin password. `tools/build.sh -x` removes what was built
 > there and keeps the downloads, so a later build works offline.
 
 ### Windows
@@ -195,7 +195,7 @@ Setting up a Windows PC to build EightyOne+, step by step:
    - **Python 3** (for your user only) and **Git**, if missing.
 
    At the end the script checks again and prints
-   `==> Done.  Open a new PowerShell window, then run .\build.ps1 in the source folder.`
+   `==> Done.  Open a new PowerShell window, then run .\tools\build.ps1 in the source folder.`
    When everything is already there it says so and installs nothing.
    `-Check` only reports what is missing (and installs nothing); `-Yes`
    installs without asking.
@@ -205,7 +205,7 @@ Setting up a Windows PC to build EightyOne+, step by step:
 
    ```powershell
    cd $HOME\Documents\EightyOnePlus
-   powershell -ExecutionPolicy Bypass -File build.ps1 -Test
+   powershell -ExecutionPolicy Bypass -File tools\build.ps1 -Test
    ```
 
    The first build also downloads and builds zlib, wxWidgets and SDL3
@@ -225,31 +225,31 @@ Setting up a Windows PC to build EightyOne+, step by step:
 ## Building
 
 ```sh
-./build.sh          # configure and compile into build/
-./build.sh -t       # ... and run the test suite
+tools/build.sh      # configure and compile into build/
+tools/build.sh -t   # ... and run the test suite
 build/eightyoneplus     # Linux: run the emulator from the source tree
 open build/EightyOnePlus.app    # macOS
 ```
 
-On macOS, `build.sh` first sets up CMake, wxWidgets and SDL3 if needed.
+On macOS, `tools/build.sh` first sets up CMake, wxWidgets and SDL3 if needed.
 
 On Windows, in PowerShell:
 
 ```powershell
-.\build.ps1 -Test                # build into build-x64 (or build-arm64) and test
+.\tools\build.ps1 -Test          # build into build-x64 (or build-arm64) and test
 .\build-x64\EightyOnePlus.exe        # run the emulator from the source tree
-.\build.ps1 -Arch arm64          # ARM64, cross-compiled on an x64 PC
+.\tools\build.ps1 -Arch arm64    # ARM64, cross-compiled on an x64 PC
 ```
 
-`Get-Help .\build.ps1` lists the options. If scripts are not allowed to run,
-use `powershell -ExecutionPolicy Bypass -File build.ps1 ...`.
+`Get-Help .\tools\build.ps1` lists the options. If scripts are not allowed to run,
+use `powershell -ExecutionPolicy Bypass -File tools\build.ps1 ...`.
 
-`./build.sh -h` lists the options: clean, debug or release build, jobs,
+`tools/build.sh -h` lists the options: clean, debug or release build, jobs,
 distclean, and all warnings.
 
 The build is normally quiet: the compiler warnings that upstream's style
 produces by the hundred are left out.  For an audit, e.g. before a
-release, `./build.sh -w` (Windows: `.\build.ps1 -AllWarnings`; by hand:
+release, `tools/build.sh -w` (Windows: `.\tools\build.ps1 -AllWarnings`; by hand:
 `-DEO_ALL_WARNINGS=ON`) shows every warning, with `-Wextra` (MSVC: `/W4`);
 the next build without it is quiet again.
 

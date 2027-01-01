@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-build.ps1 - configure and compile EightyOne+ on Windows (what build.sh does
+tools\build.ps1 - configure and compile EightyOne+ on Windows (what build.sh does
 on Linux and macOS).
 
 .DESCRIPTION
-Usage: .\build.ps1 [options]
+Usage: .\tools\build.ps1 [options]   (from any folder)
 
   -Arch x64|arm64  the architecture to build for (default: this machine's);
                    ARM64 is cross-compiled on an x64 machine
@@ -18,9 +18,9 @@ Usage: .\build.ps1 [options]
                    audit, e.g. before a release
   -Jobs N          parallel jobs (default: number of CPUs)
 
-Output goes to .\build-ARCH: the emulator (EightyOnePlus.exe),
+Output goes to build-ARCH in the source tree: the emulator (EightyOnePlus.exe),
 eightyoneplus-headless.exe and eo-core-tests.exe.  The first build also builds
-zlib, SDL3 and wxWidgets into .\deps (tools\windows\build-deps.ps1; once
+zlib, SDL3 and wxWidgets into deps (tools\windows\build-deps.ps1; once
 per architecture).  Needs Visual Studio 2022 or its Build Tools, with the
 C++ tools for the architecture and the C++ CMake tools, and Python 3:
 tools\windows\get-toolchain.ps1 installs what is missing.
@@ -36,8 +36,10 @@ param(
     [int] $Jobs = [Environment]::ProcessorCount
 )
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
-. (Join-Path $PSScriptRoot 'tools\windows\vsenv.ps1')
+# The source tree, one level up from tools\.
+$Root = Split-Path -Parent $PSScriptRoot
+Set-Location $Root
+. (Join-Path $Root 'tools\windows\vsenv.ps1')
 
 if (-not $Arch) { $Arch = Get-HostArch }
 $BuildDir = "build-$Arch"
@@ -56,7 +58,7 @@ if ($Clean -and (Test-Path $BuildDir)) {
 $Cache = Join-Path $BuildDir 'CMakeCache.txt'
 if (Test-Path $Cache) {
     $cacheText = Get-Content $Cache -Raw
-    $home_ = ($PSScriptRoot -replace '\\', '/')
+    $home_ = ($Root -replace '\\', '/')
     if ($cacheText -notmatch "(?m)^CMAKE_HOME_DIRECTORY:INTERNAL=$([regex]::Escape($home_))\r?$") {
         Write-Host "==> Source tree moved, removing the old $BuildDir"
         Remove-Item -Recurse -Force $BuildDir

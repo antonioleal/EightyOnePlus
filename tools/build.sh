@@ -1,8 +1,8 @@
 #!/bin/bash
 #
-# build.sh - configure and compile EightyOne on Linux or macOS.
+# tools/build.sh - configure and compile EightyOne on Linux or macOS.
 #
-# Usage: ./build.sh [options]
+# Usage: tools/build.sh [options]   (from any folder)
 #
 #   -c, --clean     remove the build directory first (full rebuild)
 #   -x, --distclean remove everything generated (build directories, caches,
@@ -17,16 +17,20 @@
 #   -j N            parallel jobs (default: number of CPUs)
 #   -h, --help      show this help
 #
-# Output goes to ./build: the emulator (eightyoneplus on Linux, EightyOnePlus.app on
+# Output goes to build/ in the source tree: the emulator (eightyoneplus on Linux, EightyOnePlus.app on
 # macOS), eightyoneplus-headless and eo-core-tests.  On macOS the first build
-# also builds wxWidgets and SDL3 into ./deps (tools/macos/build-deps.sh;
+# also builds wxWidgets and SDL3 into deps/ (tools/macos/build-deps.sh;
 # once, ~15 minutes); on Linux they come from the distribution.
 
 set -euo pipefail
 
-# readlink -f: the real tree when build.sh is run through a link (older
-# macOS has no -f: there, the directory as given).
-cd "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")"
+# The script's own path, whole (usage reads it after the cd), then the
+# source tree, one level up from tools/.  readlink -f: the real tree when
+# the script is run through a link (older macOS has no -f: there, the
+# directory as given).
+SELF=$(readlink -f "$0" 2>/dev/null || echo "$0")
+SELF="$(cd "$(dirname "$SELF")" && pwd)/$(basename "$SELF")"
+cd "$(dirname "$SELF")/.."
 
 MACOS=0
 [ "$(uname -s)" = Darwin ] && MACOS=1
@@ -40,7 +44,7 @@ TEST=0
 ALL_WARNINGS=OFF
 
 usage() {
-        sed -n '3,23p' "$0" | sed 's/^# \{0,1\}//'
+        sed -n '3,23p' "$SELF" | sed 's/^# \{0,1\}//'
 }
 
 while [ $# -gt 0 ]; do
