@@ -92,7 +92,8 @@ show_result() {
         if gh release view "$tag" >/dev/null 2>&1; then
                 echo "==> Draft release ready: $(gh release view "$tag" --json url -q .url)"
                 gh release view "$tag" --json assets \
-                        -q '.assets[] | "    \(.name)  \(.size / 1048576 * 10 | floor / 10) MB"'
+                        -q '.assets[] | "    \(.name)  " + (if .size < 1048576 then "\(.size / 1024 | ceil) KB"
+                                                    else "\(.size / 1048576 * 10 | floor / 10) MB" end)'
                 echo "    Check it, then publish it on GitHub (Edit > Publish release)."
         else
                 echo "==> No release made.  Jobs that did not pass in run $run:"
