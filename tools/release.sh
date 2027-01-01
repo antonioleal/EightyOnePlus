@@ -97,7 +97,7 @@ show_result() {
         else
                 echo "==> No release made.  Jobs that did not pass in run $run:"
                 gh run view "$run" --json jobs \
-                        -q '.jobs[] | select(.conclusion != "success") | "    \(.name): \(.conclusion)"'
+                        -q '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | "    \(.name): \(.conclusion)"'
                 echo "    $(gh run view "$run" --json url -q .url)"
                 echo "    A job that got no runner: tools/release.sh --retry $tag"
         fi
@@ -152,11 +152,11 @@ if [ "$RUN_SHA" != "$HEAD_SHA" ]; then
         [ -z "$others" ] || die "the last CI run ($RUN) is for ${RUN_SHA:0:7}, and files CI builds changed since: push so that CI runs"
 fi
 # Every job passed, or a macOS job never started (no runner: the tag's run
-# builds it again).
-bad=$(gh run view "$RUN" --json jobs -q '.jobs[] | select(.conclusion != "success") |
+# builds it again); the release job is skipped on main.
+bad=$(gh run view "$RUN" --json jobs -q '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") |
         select((.name | startswith("macos")) and (.steps | length) == 0 | not) | .name')
 [ -z "$bad" ] || die "CI run $RUN has jobs that did not pass: $(echo $bad)"
-gh run view "$RUN" --json jobs -q '.jobs[] | select(.conclusion != "success") |
+gh run view "$RUN" --json jobs -q '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") |
         "    (\(.name) got no runner in run '"$RUN"': the release run builds it again)"'
 
 echo "    version $VERSION, commit ${HEAD_SHA:0:7} ($(git log -1 --format=%s | cut -c1-60)), CI run $RUN green"
