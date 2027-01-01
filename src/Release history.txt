@@ -4,7 +4,7 @@ This can be done manually or via Options > Configuration > Reset To Default Sett
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Version 1.41.000 - 31/12/2026 (by Antonio Leal)
+Version 1.41.000 - 01/01/2027 (by Antonio Leal)
 * Bug fixes:
   - Tape, WAV, CSW, RZX, hard disk and cartridge files that are cut short or damaged are
     refused, or loaded as far as they are valid, instead of being read past their end.
@@ -27,6 +27,8 @@ Version 1.41.000 - 31/12/2026 (by Antonio Leal)
   - Stepping in the debugger with Skip NMI or Skip INT did not come back to the program.
   - Some TZX blocks (generalized data, turbo, Edit Block) were read past their ends.
   - Shift on the keyboard map window did not reach the machine.
+  - Reading the port of an interface that is not fitted (TS2050, ACE User AY, ZX Printer,
+    ZX1541) gave another device's value, or toggled the beeper on the ZX81 and Lambda.
 * Changes:
   - EightyOne+ runs natively on Linux, macOS and Windows (x64 and ARM64), built with
     wxWidgets and SDL3 instead of C++Builder. The emulation, the dialogs and the settings file
@@ -35,6 +37,8 @@ Version 1.41.000 - 31/12/2026 (by Antonio Leal)
   - The programs are named eightyoneplus, EightyOnePlus.exe and EightyOnePlus.app.
   - Settings and non-volatile memory are kept in the user's settings folder, in EightyOnePlus.
   - Help > Check For Updates is hidden. MIDI output is not available.
+  - A floppy disk image dropped on the window goes straight into drive A, as after the
+    Drives window's file chooser, instead of opening the chooser.
   - The About box shows a ZX81 picture and a link to EightyOne+ on GitHub, names who ported
     EightyOne+ and thanks the LoadZX Museum for some of the keyboard images.
 * Enhancements:
