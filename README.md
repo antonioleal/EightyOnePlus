@@ -28,6 +28,16 @@ Tests are made mainly on a Slackware 15.0 machine, an old Intel Mac running Sono
 Additionally, every change is built and tested by GitHub's CI on the other systems of the table, ARM ones included (Debian 13 on ARM64 standing for the Pi, Apple Silicon Macs): the same test screens must come
 out pixel for pixel on every system.
 
+## Downloads
+
+The AppImage (Linux x86_64), the disk image (macOS) and the installers and
+portable zips (Windows x64 and ARM64) of each version are on the
+[Releases](https://github.com/antonioleal/EightyOnePlus/releases) page, built
+and tested by GitHub's CI. They are not signed, so macOS and Windows ask once
+before the first start (see the release's notes). The distribution packages
+and the ARM64 AppImage are built from the source (see "Building" and
+"Installing").
+
 ## Features
 
 - **Machines:**

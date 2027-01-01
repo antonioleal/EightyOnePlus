@@ -343,6 +343,7 @@ port/gui/            wxWidgets front end: app.cpp, mainframe.cpp (menus, timing,
 port/headless/       command-line runner
 port/tests/          CTest regression tests
 tools/build.sh               configure, compile, test (Linux, macOS); tools\build.ps1 on Windows
+tools/release.sh             tags v<version>: CI makes a draft GitHub Release (packages/release-notes.md)
 tools/fix-includes.py        include rewriter (case + '\' → '/')
 tools/dfm2cpp.py             .dfm (text or binary) → C++ that creates a form's controls
 tools/keyboards/             keyboard scans and photos, kbtrace.py and the other scripts → port/resources/keyboards/*.png
@@ -1151,6 +1152,37 @@ and run on the Pi 400 with "trixie"); with no Slackware 15.0 for ARM64 it
 reaches only as far back as the system it is built on, and the CI does
 not build it.
 
+## Releases on GitHub
+
+A release is a tag `v<version>` (the version in CMakeLists.txt), made and
+pushed by `tools/release.sh`.  The tag runs the whole CI (GitHub does not
+apply `paths-ignore` to tags), and at the end the `release` job, when
+every other job passed (macos-26, which often gets no runner, is not
+waited for), makes a **draft** GitHub Release: the x86_64 AppImage, the
+dmg (from macos-15), the Windows x64 and ARM64 zips and MSIs, and
+`SHA256SUMS`, the text from `packages/release-notes.md`.  The job checks
+that the tag names CMakeLists.txt's version, that the notes name it, and
+that every file is there; only it may write to the repository
+(`contents: write`).  I look at the draft and publish it myself.  The
+binaries all come from CI; the distribution packages and the ARM64
+AppImage are left out (each distribution's package is built from the
+source, the ARM64 AppImage reaches only as far back as its build system).
+
+Making a release: raise the version (see "Version" above) and write
+`packages/release-notes.md`, commit, push, wait for CI to be green, then
+`tools/release.sh --watch`.  Before tagging it checks that the tree is
+clean, on main and equal to origin/main, that the tag and its release do
+not exist yet, that the notes name the version, and that the last CI run
+of main passed for this commit (or for an earlier one with only
+documentation changed since; a macOS job that got no runner is let
+through, the tag's run builds it again), and asks.  `--dry-run` only
+checks; `--test` tags `v<version>-test<date>`, a draft pre-release to try
+the job out; `--retry` reruns a tag's failed jobs (the release job runs
+again after them); `--delete TAG` removes a release and its tag, on GitHub
+and here.  A published release is better left and followed by the next
+version than deleted.  The repository's "immutable releases" setting is
+off (checked 2027-01-01), so a tag can be deleted and made again.
+
 ## Fixes from the first builds on other distributions
 
 - Newer GCC (16) deleted the `memset` in `TObject::operator new` that gives
@@ -1646,7 +1678,9 @@ read the modem lines and wrote four bytes.
   Windows MSIs (and zips) can be offered on GitHub, so that people can
   download the program and run it, and how that can be set up as part of
   a release (e.g. a tag starting a workflow that builds them and attaches
-  them to a GitHub Release).  To do: the plan first.
+  them to a GitHub Release).  Done (2027-01-01): see "Releases on GitHub"
+  (`tools/release.sh`, the CI's release job); the first release not made
+  yet.
 
 - **Compiler warnings**: check the builds' warnings on every system (the
   CI's logs too) and make an audit with all warnings on (`tools/build.sh -w`,
