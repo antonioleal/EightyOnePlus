@@ -732,7 +732,7 @@ Ace's switch into assignments to `data`, still without `break`s, so a
 fitted TS2050's value at 73h would then be overwritten by a later
 case's fitted device.
 
-**Not reported yet** (draft ready, waiting for my OK).
+**Reported** upstream as issue #141 (2027-01-01).
 
 ## Pull requests considered
 
